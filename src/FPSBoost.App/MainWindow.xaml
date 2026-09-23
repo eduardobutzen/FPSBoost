@@ -1,0 +1,90 @@
+<Window x:Class="FPSBoost.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FPSBoost.App.ViewModels"
+        Title="FPSBoost"
+        Width="1180"
+        Height="760"
+        MinWidth="980"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= Navegacao ================= -->
+        <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}">
+            <Grid Margin="14,20,14,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Marca -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="12,0,0,26">
+                    <Border Width="10" Height="10"
+                            CornerRadius="5"
+                            VerticalAlignment="Center"
+                            Background="{StaticResource AccentBrush}" />
+                    <TextBlock Margin="9,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}">
+                        <Run Text="FPS" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- Secoes -->
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding Sections}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton Style="{StaticResource NavItem}"
+                                         GroupName="Nav"
+                                         IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                         Command="{Binding DataContext.SelectCommand,
+                                                   RelativeSource={RelativeSource AncestorType=Window}}"
+                                         CommandParameter="{Binding}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="15"
+                                               Width="24"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding Glyph}" />
+                                    <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Rodape -->
+                <StackPanel Grid.Row="2" Margin="14,0,0,4">
+                    <TextBlock Style="{StaticResource Caption}"
+                               FontWeight="Normal"
+                               Opacity="0.6"
+                               Text="Nada e alterado sem copia de seguranca." />
+                    <TextBlock Style="{StaticResource Caption}"
+                               Margin="0,6,0,0"
+                               FontWeight="Normal"
+                               Opacity="0.4"
+                               Text="versao 0.1.0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= Conteudo ================= -->
+        <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
+    </Grid>
+</Window>

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FPSBoost.App/FPSBoost.App.csproj" />
+    <Project Path="src/FPSBoost.Core/FPSBoost.Core.csproj" />
+    <Project Path="src/FPSBoost.Hardware/FPSBoost.Hardware.csproj" />
+  </Folder>
+</Solution>
