@@ -7,284 +7,336 @@
              d:DataContext="{d:DesignInstance Type=vm:OptimizationsViewModel}"
              mc:Ignorable="d">
 
+    <UserControl.Resources>
+        <!-- Item da barra lateral: icone, nome e quantas otimizacoes ha ali -->
+        <DataTemplate x:Key="FilterTemplate">
+            <RadioButton Style="{StaticResource FilterItem}"
+                         GroupName="Filtros"
+                         IsChecked="{Binding IsSelected, Mode=OneWay}"
+                         Command="{Binding DataContext.SelectFilterCommand,
+                                   RelativeSource={RelativeSource AncestorType=UserControl}}"
+                         CommandParameter="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Margin="0,0,10,0"
+                               VerticalAlignment="Center"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Text="{Binding Glyph}" />
+
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               FontSize="12.5"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               Text="{Binding Label}" />
+
+                    <Border Grid.Column="2"
+                            Background="{StaticResource SurfaceHoverBrush}"
+                            CornerRadius="9"
+                            Padding="7,1"
+                            VerticalAlignment="Center">
+                        <TextBlock FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Text="{Binding Count}" />
+                    </Border>
+                </Grid>
+            </RadioButton>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="32,26,26,20">
-            <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+        <!-- ================= Barra lateral de filtros ================= -->
+        <Grid Grid.Column="0" Margin="20,4,0,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-                <TextBlock Style="{StaticResource H1}" Text="Otimizacoes" />
-                <TextBlock Style="{StaticResource Body}"
-                           Margin="0,6,0,0"
-                           MaxWidth="640"
-                           HorizontalAlignment="Left"
-                           Text="Ajustes do Windows, do driver de video e dos proprios jogos. Cada item mostra para qual jogo vale. Antes de alterar qualquer coisa, o painel guarda o estado atual para conseguir devolver tudo depois." />
+            <Border Grid.Row="0" Style="{StaticResource Card}" Padding="10,14" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}"
+                               Margin="11,0,0,8"
+                               Opacity="0.7"
+                               Text="POR JOGO" />
 
-                <!-- Perfis -->
-                <ItemsControl ItemsSource="{Binding Profiles}" Margin="0,22,0,0">
+                    <ItemsControl ItemsSource="{Binding GameFilters}"
+                                  ItemTemplate="{StaticResource FilterTemplate}" />
+
+                    <TextBlock Style="{StaticResource Caption}"
+                               Margin="11,18,0,8"
+                               Opacity="0.7"
+                               Text="POR TIPO" />
+
+                    <ItemsControl ItemsSource="{Binding CategoryFilters}"
+                                  ItemTemplate="{StaticResource FilterTemplate}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Rodape com o resumo e a acao -->
+            <StackPanel Grid.Row="1" Margin="0,14,0,0">
+                <TextBlock Style="{StaticResource Caption}"
+                           Margin="4,0,0,10"
+                           FontWeight="Normal"
+                           Opacity="0.7"
+                           Text="{Binding SidebarSummary}" />
+
+                <Button Style="{StaticResource GhostButton}"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,0,8"
+                        Content="Limpar selecao"
+                        Command="{Binding ClearSelectionCommand}" />
+
+                <Button Style="{StaticResource PrimaryButton}"
+                        HorizontalAlignment="Stretch"
+                        FontSize="14"
+                        Padding="0,13"
+                        Content="{Binding ApplyButtonText}"
+                        Command="{Binding ApplyCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ================= Lista ================= -->
+        <Grid Grid.Column="1" Margin="18,4,20,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Perfis prontos -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                <ItemsControl ItemsSource="{Binding Profiles}">
                     <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="3" />
-                        </ItemsPanelTemplate>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Button Margin="0,0,12,0"
-                                    HorizontalContentAlignment="Stretch"
-                                    Cursor="Hand"
-                                    Command="{Binding DataContext.SelectProfileCommand,
-                                              RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Root"
-                                                Background="{StaticResource SurfaceBrush}"
-                                                BorderBrush="{StaticResource BorderBrush2}"
-                                                BorderThickness="1"
-                                                CornerRadius="10"
-                                                Padding="16">
-                                            <StackPanel>
-                                                <TextBlock Style="{StaticResource H2}" Text="{Binding Name}" />
-                                                <TextBlock Style="{StaticResource Caption}"
-                                                           Margin="0,5,0,0"
-                                                           FontWeight="Normal"
-                                                           Text="{Binding Tagline}" />
-                                                <TextBlock Style="{StaticResource Body}"
-                                                           Margin="0,9,0,0"
-                                                           FontSize="12"
-                                                           Text="{Binding Description}" />
-                                            </StackPanel>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
-                                            </Trigger>
-                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
-                                            </DataTrigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
+                            <RadioButton Style="{StaticResource SegmentButton}"
+                                         GroupName="Perfis"
+                                         Content="{Binding Name}"
+                                         ToolTip="{Binding Description}"
+                                         IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                         Command="{Binding DataContext.SelectProfileCommand,
+                                                   RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                         CommandParameter="{Binding}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Filtro por jogo -->
-                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                    <TextBlock Style="{StaticResource Caption}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,12,0"
-                               Opacity="0.7"
-                               Text="MOSTRAR" />
+                <Button Style="{StaticResource GhostButton}"
+                        Padding="16,9"
+                        Content="Atualizar"
+                        Command="{Binding LoadCommand}" />
+            </StackPanel>
 
-                    <ItemsControl ItemsSource="{Binding GameFilters}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Margin="0,0,8,0"
-                                        Cursor="Hand"
-                                        Command="{Binding DataContext.SelectGameCommand,
-                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border x:Name="Chip"
-                                                    Background="Transparent"
-                                                    BorderBrush="{StaticResource BorderBrush2}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="20"
-                                                    Padding="14,6">
-                                                <TextBlock x:Name="ChipText"
-                                                           FontSize="12"
-                                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                                           Text="{Binding Label}" />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Chip" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
-                                                </Trigger>
-                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                    <Setter TargetName="Chip" Property="Background" Value="#1A22D3A5" />
-                                                    <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                                    <Setter TargetName="ChipText" Property="Foreground" Value="{StaticResource AccentBrush}" />
-                                                    <Setter TargetName="ChipText" Property="FontWeight" Value="SemiBold" />
-                                                </DataTrigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+            <!-- Estado e aviso de reinicio -->
+            <StackPanel Grid.Row="1" Margin="0,14,0,0">
+                <TextBlock Style="{StaticResource Body}"
+                           FontSize="12"
+                           Text="{Binding StatusMessage}" />
 
-                <!-- Aviso de reinicio -->
-                <Border Margin="0,18,12,0"
-                        Background="#1AF5B841"
+                <Border Margin="0,10,0,0"
+                        Background="#26FFA84D"
                         BorderBrush="{StaticResource WarningBrush}"
                         BorderThickness="1"
                         CornerRadius="10"
-                        Padding="16,13"
+                        Padding="14,10"
                         Visibility="{Binding RebootPending, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Style="{StaticResource Body}"
+                               FontSize="12"
                                Foreground="{StaticResource TextPrimaryBrush}"
                                Text="Algumas otimizacoes so passam a valer depois de reiniciar o Windows." />
                 </Border>
+            </StackPanel>
 
-                <!-- Lista -->
-                <ItemsControl ItemsSource="{Binding Tweaks}" Margin="0,18,12,0">
+            <!-- Linhas -->
+            <ScrollViewer Grid.Row="2" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                <ItemsControl ItemsSource="{Binding Tweaks}">
                     <ItemsControl.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <StackPanel Margin="0,16,0,10">
-                                        <TextBlock Style="{StaticResource H2}"
-                                                   FontSize="14"
-                                                   Foreground="{StaticResource AccentBrush}"
-                                                   Text="{Binding Name}" />
-                                        <Border Height="1"
-                                                Margin="0,7,0,0"
-                                                Background="{StaticResource BorderBrush2}" />
-                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Caption}"
+                                               Margin="2,12,0,8"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               Text="{Binding Name}" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
                     </ItemsControl.GroupStyle>
+
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="16">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource TweakRow}">
+                                <StackPanel>
+                                    <!-- Linha fechada -->
+                                    <Grid MinHeight="46">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                                    <CheckBox Grid.Column="0"
-                                              Margin="0,2,14,0"
-                                              VerticalAlignment="Top"
-                                              IsChecked="{Binding IsSelected}"
-                                              IsEnabled="{Binding CanSelect}" />
+                                        <TextBlock Grid.Column="0"
+                                                   Margin="16,0,12,0"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="14"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   Text="{Binding Glyph}" />
 
-                                    <StackPanel Grid.Column="1">
-                                        <!-- Titulo e selos -->
-                                        <Grid>
-                                            <TextBlock Style="{StaticResource H2}"
-                                                       Margin="0,0,320,0"
-                                                       FontSize="15"
-                                                       Text="{Binding Name}" />
+                                        <!-- Nome: clicar abre a explicacao -->
+                                        <ToggleButton Grid.Column="1"
+                                                      HorizontalAlignment="Left"
+                                                      VerticalAlignment="Center"
+                                                      Cursor="Hand"
+                                                      IsChecked="{Binding IsExpanded}">
+                                            <ToggleButton.Template>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                                                        <TextBlock VerticalAlignment="Center"
+                                                                   FontSize="13"
+                                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                                   Text="{Binding Name}" />
+                                                        <TextBlock x:Name="Chevron"
+                                                                   Margin="7,1,0,0"
+                                                                   VerticalAlignment="Center"
+                                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                   FontSize="9"
+                                                                   Opacity="0.6"
+                                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                                   Text="&#xE70D;" />
+                                                    </StackPanel>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsChecked" Value="True">
+                                                            <Setter TargetName="Chevron" Property="Text" Value="&#xE70E;" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </ToggleButton.Template>
+                                        </ToggleButton>
 
-                                            <StackPanel Orientation="Horizontal"
-                                                        HorizontalAlignment="Right"
-                                                        VerticalAlignment="Top">
-                                                <TextBlock Style="{StaticResource Caption}"
-                                                           VerticalAlignment="Center"
-                                                           FontSize="10"
-                                                           Opacity="0.7"
-                                                           Text="{Binding CategoryLabel}" />
+                                        <!-- Etiquetas de jogo -->
+                                        <ItemsControl Grid.Column="2"
+                                                      VerticalAlignment="Center"
+                                                      Margin="8,0,0,0"
+                                                      ItemsSource="{Binding GameLabels}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Margin="5,0,0,0"
+                                                            Background="#265AA9FF"
+                                                            CornerRadius="20"
+                                                            Padding="8,2">
+                                                        <TextBlock Text="{Binding}"
+                                                                   FontSize="8.5"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource InfoBrush}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
 
-                                                <ItemsControl ItemsSource="{Binding GameLabels}"
-                                                              VerticalAlignment="Center">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Border Margin="6,0,0,0"
-                                                                    Background="#1A5AA9FF"
-                                                                    BorderBrush="{StaticResource InfoBrush}"
-                                                                    BorderThickness="1"
-                                                                    CornerRadius="20"
-                                                                    Padding="8,2">
-                                                                <TextBlock Text="{Binding}"
-                                                                           FontSize="9"
-                                                                           FontWeight="Bold"
-                                                                           Foreground="{StaticResource InfoBrush}" />
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
+                                        <!-- Estado -->
+                                        <TextBlock Grid.Column="3"
+                                                   Margin="16,0,12,0"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{Binding StateBrushKey, Converter={StaticResource ResourceKeyToBrush}}"
+                                                   Text="{Binding StateLabel}" />
 
-                                                <Border Margin="10,0,0,0"
-                                                        BorderBrush="{StaticResource WarningBrush}"
-                                                        BorderThickness="1"
-                                                        CornerRadius="20"
-                                                        Padding="8,2"
-                                                        Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVisibility}}">
-                                                    <TextBlock Text="{Binding RiskLabel}"
-                                                               FontSize="9"
-                                                               FontWeight="Bold"
-                                                               Foreground="{StaticResource WarningBrush}" />
-                                                </Border>
+                                        <!-- Interruptor -->
+                                        <CheckBox Grid.Column="4"
+                                                  Style="{StaticResource ToggleSwitch}"
+                                                  Margin="0,0,16,0"
+                                                  IsChecked="{Binding IsToggled}"
+                                                  IsEnabled="{Binding CanSelect}" />
+                                    </Grid>
 
-                                                <Border Margin="8,0,0,0"
-                                                        BorderBrush="{Binding StateBrushKey, Converter={StaticResource ResourceKeyToBrush}}"
-                                                        BorderThickness="1"
-                                                        CornerRadius="20"
-                                                        Padding="8,2">
-                                                    <TextBlock Text="{Binding StateLabel}"
-                                                               FontSize="9"
-                                                               FontWeight="Bold"
-                                                               Foreground="{Binding StateBrushKey, Converter={StaticResource ResourceKeyToBrush}}" />
-                                                </Border>
-                                            </StackPanel>
-                                        </Grid>
+                                    <!-- Linha aberta -->
+                                    <StackPanel Margin="46,0,16,16"
+                                                Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                                        <Border Height="1"
+                                                Margin="0,0,0,12"
+                                                Background="{StaticResource BorderBrush2}" />
 
                                         <TextBlock Style="{StaticResource Body}"
-                                                   Margin="0,7,0,0"
                                                    FontSize="12"
                                                    Text="{Binding Description}" />
 
-                                        <TextBlock Style="{StaticResource Body}"
-                                                   Margin="0,7,0,0"
-                                                   FontSize="12"
-                                                   Foreground="{StaticResource AccentBrush}"
-                                                   Text="{Binding ExpectedGain}" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                            <TextBlock Style="{StaticResource Caption}"
+                                                       VerticalAlignment="Top"
+                                                       Margin="0,3,0,0"
+                                                       Opacity="0.7"
+                                                       Text="GANHO" />
+                                            <TextBlock Margin="8,0,0,0"
+                                                       MaxWidth="560"
+                                                       HorizontalAlignment="Left"
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource SuccessBrush}"
+                                                       TextWrapping="Wrap"
+                                                       Text="{Binding ExpectedGain}" />
+                                        </StackPanel>
 
-                                        <TextBlock Style="{StaticResource Body}"
-                                                   Margin="0,7,0,0"
-                                                   FontSize="11"
-                                                   FontStyle="Italic"
-                                                   Text="{Binding UnavailableReason}"
-                                                   Visibility="{Binding IsAvailable, Converter={StaticResource InverseBoolToVisibility}}" />
+                                        <!-- Contrapartida -->
+                                        <Border Margin="0,12,0,0"
+                                                Background="#26FFA84D"
+                                                BorderBrush="{StaticResource WarningBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="9"
+                                                Padding="12,9"
+                                                Visibility="{Binding HasConsentWarning, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Style="{StaticResource Body}"
+                                                       FontSize="11.5"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       Text="{Binding ConsentWarning}" />
+                                        </Border>
+
+                                        <!-- Motivo de estar indisponivel -->
+                                        <Border Margin="0,12,0,0"
+                                                Background="#26FF5C7A"
+                                                BorderBrush="{StaticResource CriticalBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="9"
+                                                Padding="12,9"
+                                                Visibility="{Binding HasUnavailableReason, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Style="{StaticResource Body}"
+                                                       FontSize="11.5"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       Text="{Binding UnavailableReason}" />
+                                        </Border>
                                     </StackPanel>
-                                </Grid>
+                                </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </StackPanel>
-        </ScrollViewer>
-
-        <!-- Barra de acao -->
-        <Border Grid.Row="1"
-                Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource BorderBrush2}"
-                BorderThickness="0,1,0,0"
-                Padding="32,14">
-            <Grid>
-                <TextBlock Style="{StaticResource Body}"
-                           VerticalAlignment="Center"
-                           Margin="0,0,240,0"
-                           FontSize="12"
-                           Text="{Binding StatusMessage}" />
-
-                <Button Style="{StaticResource PrimaryButton}"
-                        HorizontalAlignment="Right"
-                        Content="{Binding ApplyButtonText}"
-                        Command="{Binding ApplyCommand}" />
-            </Grid>
-        </Border>
+            </ScrollViewer>
+        </Grid>
 
         <!-- Sobreposicao de trabalho -->
-        <Border Grid.RowSpan="2"
-                Background="#D90B0E14"
+        <Border Grid.ColumnSpan="2"
+                Background="#E60D1226"
                 Visibility="{Binding IsApplying, Converter={StaticResource BoolToVisibility}}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Style="{StaticResource H2}"

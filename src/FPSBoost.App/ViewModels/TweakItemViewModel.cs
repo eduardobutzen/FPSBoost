@@ -14,11 +14,20 @@ public sealed partial class TweakItemViewModel(TweakStatus status) : ObservableO
     [ObservableProperty]
     private bool _isSelected;
 
+    /// <summary>Linha aberta mostrando explicacao e ganho esperado.</summary>
+    [ObservableProperty]
+    private bool _isExpanded;
+
     public string Name => Tweak.Name;
 
     public string Description => Tweak.Description;
 
     public string ExpectedGain => Tweak.ExpectedGain;
+
+    /// <summary>Aviso de contrapartida, quando existe. Aparece ao abrir a linha.</summary>
+    public string? ConsentWarning => Tweak.ConsentWarning;
+
+    public bool HasConsentWarning => !string.IsNullOrWhiteSpace(ConsentWarning);
 
     public string CategoryLabel => Tweak.Category switch
     {
@@ -33,12 +42,25 @@ public sealed partial class TweakItemViewModel(TweakStatus status) : ObservableO
         _ => "Outros"
     };
 
-    /// <summary>Etiquetas de jogo mostradas no cartao. "GERAL" quando vale para tudo.</summary>
+    /// <summary>
+    /// Glifo da categoria, escrito como escape em vez do caractere solto: a fonte de icones
+    /// usa area privada do Unicode, que no editor aparece como quadradinho e ninguem
+    /// consegue revisar.
+    /// </summary>
+    public string Glyph => Tweak.Category switch
+    {
+        TweakCategory.Power => "",       // raio
+        TweakCategory.Gpu => "",         // processador
+        TweakCategory.Display => "",     // monitor
+        TweakCategory.Network => "",     // globo
+        TweakCategory.Storage => "",     // disco
+        TweakCategory.Game => "",        // controle
+        _ => ""                          // engrenagem
+    };
+
+    /// <summary>Etiquetas de jogo mostradas na linha. "GERAL" quando vale para tudo.</summary>
     public IReadOnlyList<string> GameLabels => Tweak.Games.ToLabels();
 
-    public bool IsGameSpecific => Tweak.Games != GameTag.General;
-
-    /// <summary>Cabecalho do grupo na lista, que e como as otimizacoes ficam separadas por jogo.</summary>
     public string GroupLabel => Tweak.Games switch
     {
         GameTag.Cs2 => "Counter-Strike 2",
@@ -72,26 +94,45 @@ public sealed partial class TweakItemViewModel(TweakStatus status) : ObservableO
 
     public string? UnavailableReason => Status.Compat.Reason;
 
+    public bool HasUnavailableReason => !IsAvailable && !string.IsNullOrWhiteSpace(UnavailableReason);
+
     public bool IsApplied => Status.State == TweakState.Applied;
 
     /// <summary>Marcavel apenas quando ha algo a fazer: compativel e ainda nao aplicada.</summary>
     public bool CanSelect => IsAvailable && Status.State is not (TweakState.Applied or TweakState.NotSupported);
 
-    public string StateLabel => !IsAvailable ? "INDISPONIVEL" : Status.State switch
+    /// <summary>
+    /// Posicao do interruptor. Otimizacao ja ativa aparece ligada e travada: desligar ali
+    /// sugeriria que reverte na hora, e a reversao mora no Historico, onde esta guardado
+    /// o estado anterior de cada valor.
+    /// </summary>
+    public bool IsToggled
     {
-        TweakState.Applied => "ATIVA",
-        TweakState.NotApplied => "INATIVA",
-        TweakState.Partial => "PARCIAL",
-        TweakState.NotSupported => "INDISPONIVEL",
+        get => IsApplied || IsSelected;
+        set
+        {
+            if (CanSelect)
+            {
+                IsSelected = value;
+            }
+        }
+    }
+
+    public string StateLabel => !IsAvailable ? "Indisponivel" : Status.State switch
+    {
+        TweakState.Applied => "Ativa",
+        TweakState.NotApplied => IsSelected ? "Sera ativada" : "Inativa",
+        TweakState.Partial => IsSelected ? "Sera completada" : "Parcial",
+        TweakState.NotSupported => "Indisponivel",
         _ => "?"
     };
 
-    /// <summary>Chave do pincel do tema usada para colorir o selo de estado.</summary>
+    /// <summary>Chave do pincel do tema usada para colorir o estado.</summary>
     public string StateBrushKey => !IsAvailable ? "TextSecondaryBrush" : Status.State switch
     {
-        TweakState.Applied => "AccentBrush",
+        TweakState.Applied => "SuccessBrush",
         TweakState.Partial => "WarningBrush",
-        _ => "TextSecondaryBrush"
+        _ => IsSelected ? "AccentBrush" : "TextSecondaryBrush"
     };
 
     public void Update(TweakStatus status)
@@ -106,8 +147,18 @@ public sealed partial class TweakItemViewModel(TweakStatus status) : ObservableO
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(IsAvailable));
         OnPropertyChanged(nameof(UnavailableReason));
+        OnPropertyChanged(nameof(HasUnavailableReason));
         OnPropertyChanged(nameof(IsApplied));
         OnPropertyChanged(nameof(CanSelect));
+        OnPropertyChanged(nameof(IsToggled));
+        OnPropertyChanged(nameof(StateLabel));
+        OnPropertyChanged(nameof(StateBrushKey));
+    }
+
+    /// <summary>O estado escrito na linha acompanha o interruptor na hora, sem esperar aplicar.</summary>
+    partial void OnIsSelectedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsToggled));
         OnPropertyChanged(nameof(StateLabel));
         OnPropertyChanged(nameof(StateBrushKey));
     }

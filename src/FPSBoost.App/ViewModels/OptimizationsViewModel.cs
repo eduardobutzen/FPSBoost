@@ -13,18 +13,28 @@ using FPSBoost.Tweaks;
 
 namespace FPSBoost.App.ViewModels;
 
-/// <summary>Um jogo na barra de filtro.</summary>
-public sealed partial class GameFilterViewModel(string label, GameTag tag) : ObservableObject
+/// <summary>
+/// Um filtro da barra lateral. Guarda o proprio criterio, entao filtrar por jogo e filtrar
+/// por tipo sao a mesma mecanica com predicados diferentes.
+/// </summary>
+public sealed partial class FilterItemViewModel(string label, string glyph, Func<ITweak, bool> matches)
+    : ObservableObject
 {
     public string Label { get; } = label;
 
-    public GameTag Tag { get; } = tag;
+    public string Glyph { get; } = glyph;
+
+    public Func<ITweak, bool> Matches { get; } = matches;
 
     [ObservableProperty]
     private bool _isSelected;
+
+    /// <summary>Quantas otimizacoes caem neste filtro. Vai no contador ao lado do nome.</summary>
+    [ObservableProperty]
+    private int _count;
 }
 
-/// <summary>Um perfil pronto na barra de escolha.</summary>
+/// <summary>Um perfil pronto, na barra de cima.</summary>
 public sealed partial class ProfileOptionViewModel(TweakProfile profile) : ObservableObject
 {
     public TweakProfile Profile { get; } = profile;
@@ -49,39 +59,50 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
     private readonly AppServices _services;
     private readonly ObservableCollection<TweakItemViewModel> _allTweaks = [];
 
-    private GameTag _activeFilter = GameTag.General;
+    private FilterItemViewModel _activeFilter;
 
     public OptimizationsViewModel(AppServices services)
     {
         _services = services;
 
+        GameFilters =
+        [
+            new("Todas", "", _ => true),
+            new("Counter-Strike 2", "", t => t.Games.HasFlag(GameTag.Cs2) && t.Games != GameTag.General),
+            new("Fortnite", "", t => t.Games.HasFlag(GameTag.Fortnite) && t.Games != GameTag.General),
+            new("GTA V", "", t => t.Games.HasFlag(GameTag.GtaV) && t.Games != GameTag.General),
+            new("Geral do sistema", "", t => t.Games == GameTag.General)
+        ];
+
+        CategoryFilters =
+        [
+            new("Energia", "", t => t.Category == TweakCategory.Power),
+            new("Windows", "", t => t.Category == TweakCategory.System),
+            new("Placa de video", "", t => t.Category == TweakCategory.Gpu),
+            new("Monitor", "", t => t.Category == TweakCategory.Display),
+            new("Rede", "", t => t.Category == TweakCategory.Network),
+            new("Jogos", "", t => t.Category == TweakCategory.Game)
+        ];
+
+        _activeFilter = GameFilters[0];
+        _activeFilter.IsSelected = true;
+
         var view = new CollectionViewSource { Source = _allTweaks }.View;
 
-        // Jogos primeiro, ajustes gerais por ultimo.
         view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.GroupOrder), ListSortDirection.Ascending));
         view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.Name), ListSortDirection.Ascending));
-
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakItemViewModel.GroupLabel)));
-        view.Filter = item => item is TweakItemViewModel tweak && tweak.Tweak.Games.Matches(_activeFilter);
+        view.Filter = item => item is TweakItemViewModel tweak && _activeFilter.Matches(tweak.Tweak);
 
         Tweaks = view;
-        GameFilters[0].IsSelected = true;
     }
 
-    /// <summary>
-    /// Lista agrupada por jogo e filtrada pelo jogo escolhido. Agrupar importa porque o
-    /// catalogo mistura ajuste do Windows, que vale para tudo, com ajuste de arquivo de
-    /// configuracao, que so vale para um titulo - e o usuario precisa enxergar essa diferenca.
-    /// </summary>
+    /// <summary>Lista agrupada por jogo e filtrada pelo item escolhido na barra lateral.</summary>
     public ICollectionView Tweaks { get; }
 
-    public IReadOnlyList<GameFilterViewModel> GameFilters { get; } =
-    [
-        new("Todos", GameTag.General),
-        new("CS2", GameTag.Cs2),
-        new("Fortnite", GameTag.Fortnite),
-        new("GTA V", GameTag.GtaV)
-    ];
+    public IReadOnlyList<FilterItemViewModel> GameFilters { get; }
+
+    public IReadOnlyList<FilterItemViewModel> CategoryFilters { get; }
 
     public IReadOnlyList<ProfileOptionViewModel> Profiles { get; } =
         TweakProfile.All.Select(p => new ProfileOptionViewModel(p)).ToList();
@@ -99,13 +120,14 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
     private string _statusMessage = string.Empty;
 
     [ObservableProperty]
+    private string _sidebarSummary = string.Empty;
+
+    [ObservableProperty]
     private bool _rebootPending;
 
     public int SelectedCount => _allTweaks.Count(t => t.IsSelected);
 
-    public string ApplyButtonText => SelectedCount == 0
-        ? "Selecione ao menos uma otimizacao"
-        : $"Aplicar {SelectedCount} otimizacao(oes)";
+    public string ApplyButtonText => SelectedCount == 0 ? "Aplicar" : $"Aplicar {SelectedCount}";
 
     public bool CanApply => SelectedCount > 0 && !IsApplying;
 
@@ -137,6 +159,7 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
                 }
             }
 
+            RefreshCounts();
             Tweaks.Refresh();
             UpdateStatusLine();
             _services.UpdateScore(statuses);
@@ -153,21 +176,21 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
     }
 
     [RelayCommand]
-    private void SelectGame(GameFilterViewModel filter)
+    private void SelectFilter(FilterItemViewModel filter)
     {
-        foreach (var game in GameFilters)
+        foreach (var item in GameFilters.Concat(CategoryFilters))
         {
-            game.IsSelected = ReferenceEquals(game, filter);
+            item.IsSelected = ReferenceEquals(item, filter);
         }
 
-        _activeFilter = filter.Tag;
+        _activeFilter = filter;
         Tweaks.Refresh();
         UpdateStatusLine();
     }
 
     /// <summary>
-    /// Marca as otimizacoes do perfil escolhido, respeitando o filtro de jogo ativo: quem
-    /// esta olhando so CS2 nao deve sair daqui com ajuste de GTA V marcado sem ter visto.
+    /// Marca as otimizacoes do perfil escolhido, respeitando o filtro ativo: quem esta
+    /// olhando so CS2 nao deve sair daqui com ajuste de GTA V marcado sem ter visto.
     /// </summary>
     [RelayCommand]
     private void SelectProfile(ProfileOptionViewModel option)
@@ -185,8 +208,22 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         foreach (var item in _allTweaks)
         {
             item.IsSelected = item.CanSelect
-                              && item.Tweak.Games.Matches(_activeFilter)
+                              && _activeFilter.Matches(item.Tweak)
                               && wanted.Contains(item.Tweak.Id);
+        }
+    }
+
+    [RelayCommand]
+    private void ClearSelection()
+    {
+        foreach (var profile in Profiles)
+        {
+            profile.IsSelected = false;
+        }
+
+        foreach (var item in _allTweaks)
+        {
+            item.IsSelected = false;
         }
     }
 
@@ -201,7 +238,7 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
 
         // Alguns ajustes seguros tambem tem contrapartida a declarar - o preset do GTA V
         // deixa o jogo visivelmente mais feio, e isso merece confirmacao igual.
-        var needConsent = chosen.Where(t => t.IsAdvanced || t.Tweak.ConsentWarning is not null).ToList();
+        var needConsent = chosen.Where(t => t.IsAdvanced || t.HasConsentWarning).ToList();
 
         if (needConsent.Count > 0 && !ConfirmConsent(needConsent))
         {
@@ -248,7 +285,7 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
     /// </summary>
     private static bool ConfirmConsent(IReadOnlyList<TweakItemViewModel> items)
     {
-        var warnings = items.Select(t => t.Tweak.ConsentWarning is { } warning
+        var warnings = items.Select(t => t.ConsentWarning is { } warning
             ? $"{t.Name}\n{warning}"
             : $"{t.Name}\n{t.Description}");
 
@@ -292,13 +329,22 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         StatusMessage = string.Join(" ", parts);
     }
 
+    private void RefreshCounts()
+    {
+        foreach (var filter in GameFilters.Concat(CategoryFilters))
+        {
+            filter.Count = _allTweaks.Count(t => filter.Matches(t.Tweak));
+        }
+    }
+
     private void UpdateStatusLine()
     {
-        var visible = _allTweaks.Where(t => t.Tweak.Games.Matches(_activeFilter)).ToList();
+        var visible = _allTweaks.Where(t => _activeFilter.Matches(t.Tweak)).ToList();
         var active = visible.Count(t => t.IsApplied);
         var available = visible.Count(t => t.IsAvailable);
 
-        StatusMessage = $"{active} de {available} otimizacoes disponiveis estao ativas.";
+        StatusMessage = $"{active} de {available} otimizacoes disponiveis ja estao ativas em {_activeFilter.Label}.";
+        SidebarSummary = $"{_allTweaks.Count(t => t.IsApplied)} de {_allTweaks.Count} ativas";
     }
 
     private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
