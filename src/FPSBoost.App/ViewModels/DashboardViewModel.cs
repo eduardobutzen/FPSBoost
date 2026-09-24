@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FPSBoost.App.Services;
+using FPSBoost.Core.Engine;
 using FPSBoost.Core.Infrastructure;
+using FPSBoost.Core.Tweaks;
 using FPSBoost.Hardware;
 using FPSBoost.Hardware.Diagnostics;
 
@@ -66,6 +68,24 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     [ObservableProperty]
     private string _healthSubtitle = string.Empty;
 
+    [ObservableProperty]
+    private double _optimizationPercent;
+
+    [ObservableProperty]
+    private string _levelLabel = "-";
+
+    [ObservableProperty]
+    private string _appliedLabel = "-";
+
+    [ObservableProperty]
+    private string _criticalLabel = "-";
+
+    [RelayCommand]
+    private void GoToOptimizations() => services.Navigate("Otimizacoes");
+
+    [RelayCommand]
+    private void GoToBenchmark() => services.Navigate("Benchmark");
+
     [RelayCommand]
     private Task RefreshAsync() => ScanAsync(forceRefresh: true);
 
@@ -75,7 +95,7 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
 
         try
         {
-            var (profile, _) = await services.EnsureReadyAsync(forceRefresh);
+            var (profile, engine) = await services.EnsureReadyAsync(forceRefresh);
             Fill(profile);
 
             Findings.Clear();
@@ -83,6 +103,13 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
             {
                 Findings.Add(finding);
             }
+
+            // O nivel sai da mesma deteccao que a tela de Otimizacoes usa, e nao de uma
+            // conta separada: dois numeros diferentes para a mesma coisa confundiriam.
+            // Precisa vir depois dos achados, porque o cartao de problemas conta a lista.
+            var statuses = await engine.DetectAllAsync();
+            services.UpdateScore(statuses);
+            FillScore(statuses);
 
             UpdateHeadline();
             _loaded = true;
@@ -142,6 +169,17 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
         StorageDetail = systemDisk is null ? string.Empty : $"{systemDisk.Model}  -  {systemDisk.SizeGb:0} GB";
 
         OsText = p.Os.FullVersion;
+    }
+
+    private void FillScore(IReadOnlyList<TweakStatus> statuses)
+    {
+        var available = statuses.Where(s => s.IsAvailable).ToList();
+        var applied = available.Count(s => s.State == TweakState.Applied);
+
+        OptimizationPercent = services.OptimizationScore;
+        LevelLabel = AppServices.LevelLabel(OptimizationPercent);
+        AppliedLabel = $"{applied} de {available.Count}";
+        CriticalLabel = Findings.Count(f => f.Severity == FindingSeverity.Critical).ToString();
     }
 
     private void UpdateHeadline()

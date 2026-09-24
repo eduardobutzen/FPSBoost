@@ -3,37 +3,154 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:FPSBoost.App.Controls"
              xmlns:vm="clr-namespace:FPSBoost.App.ViewModels"
-             d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
              mc:Ignorable="d">
 
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto"
-                      Padding="32,26,26,32"
+                      Padding="32,10,26,28"
                       Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibility}}">
-            <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+            <StackPanel MaxWidth="1040" HorizontalAlignment="Left">
 
-                <!-- Cabecalho -->
+                <!-- ===== Faixa de estado ===== -->
                 <Grid>
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource H1}" Text="Diagnostico da sua maquina" />
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource H1}" Text="{Binding HealthHeadline}" />
                         <TextBlock Style="{StaticResource Body}"
                                    Margin="0,6,0,0"
                                    MaxWidth="620"
                                    HorizontalAlignment="Left"
-                                   Text="Antes de mexer em qualquer coisa, o painel mede o que voce tem e aponta o que esta segurando seus FPS." />
+                                   Text="{Binding HealthSubtitle}" />
                     </StackPanel>
 
-                    <Button Style="{StaticResource GhostButton}"
+                    <Button Grid.Column="1"
+                            Style="{StaticResource GhostButton}"
+                            VerticalAlignment="Center"
                             Content="Analisar de novo"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Top"
                             Command="{Binding RefreshCommand}" />
                 </Grid>
 
-                <!-- Especificacoes -->
-                <UniformGrid Columns="3" Margin="0,24,0,0">
+                <!-- ===== Cartoes de resumo ===== -->
+                <Grid Margin="0,20,12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Nivel de otimizacao -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,12,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <c:ProgressRing Grid.Column="0"
+                                            Diameter="62"
+                                            Thickness="6"
+                                            ValueFontSize="16"
+                                            VerticalAlignment="Center"
+                                            Percent="{Binding OptimizationPercent}" />
+
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Caption}" Opacity="0.75" Text="OTIMIZACAO" />
+                                <TextBlock Style="{StaticResource H2}"
+                                           Margin="0,6,0,0"
+                                           Text="{Binding LevelLabel}" />
+                                <TextBlock Style="{StaticResource Body}"
+                                           Margin="0,3,0,0"
+                                           FontSize="12"
+                                           Text="{Binding AppliedLabel}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Problemas -->
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,0,12,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Caption}" Opacity="0.75" Text="CUSTANDO FPS AGORA" />
+                            <TextBlock Style="{StaticResource StatNumber}"
+                                       Margin="0,6,0,0"
+                                       Foreground="{StaticResource CriticalBrush}"
+                                       Text="{Binding CriticalLabel}" />
+                            <TextBlock Style="{StaticResource Body}"
+                                       Margin="0,2,0,0"
+                                       FontSize="12"
+                                       Text="problemas encontrados" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Reversibilidade -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Caption}" Opacity="0.75" Text="SEGURANCA" />
+                            <TextBlock Style="{StaticResource H2}"
+                                       Margin="0,6,0,0"
+                                       Foreground="{StaticResource SuccessBrush}"
+                                       Text="Tudo reversivel" />
+                            <TextBlock Style="{StaticResource Body}"
+                                       Margin="0,3,0,0"
+                                       FontSize="12"
+                                       Text="o estado anterior e gravado antes de cada mudanca" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ===== Banner ===== -->
+                <Border Margin="0,14,12,0"
+                        Background="{StaticResource HeroGradient}"
+                        BorderBrush="{StaticResource BorderBrush2}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="26,24">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" MaxWidth="560" HorizontalAlignment="Left">
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                <Run Text="FPS" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
+                            </TextBlock>
+
+                            <TextBlock Style="{StaticResource Body}"
+                                       Margin="0,10,0,0"
+                                       FontSize="13"
+                                       Text="Ajustes de Windows, de driver de video e dos proprios jogos, medidos antes e depois. Sem injetar nada no jogo, entao sem risco de banimento." />
+
+                            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                                <Button Style="{StaticResource PrimaryButton}"
+                                        Content="Ver otimizacoes"
+                                        Command="{Binding GoToOptimizationsCommand}" />
+                                <Button Style="{StaticResource GhostButton}"
+                                        Margin="10,0,0,0"
+                                        Content="Medir meu FPS"
+                                        Command="{Binding GoToBenchmarkCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <c:ProgressRing Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Margin="20,0,10,0"
+                                        Diameter="112"
+                                        Thickness="9"
+                                        ValueFontSize="28"
+                                        Caption="OTIMIZADO"
+                                        Percent="{Binding OptimizationPercent}" />
+                    </Grid>
+                </Border>
+
+                <!-- ===== Especificacoes ===== -->
+                <UniformGrid Columns="3" Margin="0,14,0,0">
                     <UniformGrid.Resources>
                         <Style TargetType="c:SpecCard">
                             <Setter Property="Margin" Value="0,0,12,12" />
@@ -48,19 +165,13 @@
                     <c:SpecCard Label="SISTEMA" Value="{Binding OsText}" Detail="" />
                 </UniformGrid>
 
-                <!-- Achados -->
-                <StackPanel Margin="0,20,0,0">
-                    <TextBlock Style="{StaticResource H1}"
-                               FontSize="20"
-                               Text="{Binding HealthHeadline}" />
-                    <TextBlock Style="{StaticResource Body}"
-                               Margin="0,5,0,0"
-                               MaxWidth="620"
-                               HorizontalAlignment="Left"
-                               Text="{Binding HealthSubtitle}" />
-                </StackPanel>
+                <!-- ===== Achados ===== -->
+                <TextBlock Style="{StaticResource H2}"
+                           Margin="0,10,0,0"
+                           FontSize="16"
+                           Text="O que esta segurando seus FPS" />
 
-                <ItemsControl ItemsSource="{Binding Findings}" Margin="0,16,12,0">
+                <ItemsControl ItemsSource="{Binding Findings}" Margin="0,12,12,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource Card}" Margin="0,0,0,10">
@@ -70,7 +181,6 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- Faixa de gravidade -->
                                     <Border Grid.Column="0"
                                             Width="4"
                                             CornerRadius="2"
@@ -86,14 +196,14 @@
 
                                             <Border HorizontalAlignment="Right"
                                                     VerticalAlignment="Top"
-                                                    Background="#1A22D3A5"
+                                                    Background="#332F6BFF"
                                                     BorderBrush="{StaticResource AccentBrush}"
                                                     BorderThickness="1"
                                                     CornerRadius="20"
                                                     Padding="10,3"
                                                     Visibility="{Binding FixableInApp, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="1 CLIQUE"
-                                                           FontSize="10"
+                                                           FontSize="9"
                                                            FontWeight="Bold"
                                                            Foreground="{StaticResource AccentBrush}" />
                                             </Border>
@@ -115,7 +225,6 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-
             </StackPanel>
         </ScrollViewer>
 

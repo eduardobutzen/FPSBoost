@@ -24,6 +24,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
+        _services.OptimizationScoreChanged += score => OptimizationPercent = score;
+        _services.NavigationRequested += GoTo;
+
         Sections =
         [
             new NavEntry { Title = "Painel", Glyph = "", Page = new DashboardViewModel(_services) },
@@ -68,6 +71,13 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private ObservableObject? _currentPage;
 
+    /// <summary>Nivel de otimizacao mostrado no anel da trilha lateral.</summary>
+    [ObservableProperty]
+    private double _optimizationPercent;
+
+    public string VersionLabel { get; } =
+        $"v{typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0"}";
+
     [RelayCommand]
     private void Select(NavEntry entry)
     {
@@ -82,6 +92,14 @@ public sealed partial class MainViewModel : ObservableObject
         {
             // Dispara e segue: cada tela mostra o proprio estado de carregamento.
             _ = LoadPageAsync(page);
+        }
+    }
+
+    private void GoTo(string sectionTitle)
+    {
+        if (Sections.FirstOrDefault(s => s.Title.Equals(sectionTitle, StringComparison.OrdinalIgnoreCase)) is { } found)
+        {
+            Select(found);
         }
     }
 

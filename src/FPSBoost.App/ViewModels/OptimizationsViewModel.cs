@@ -139,6 +139,7 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
 
             Tweaks.Refresh();
             UpdateStatusLine();
+            _services.UpdateScore(statuses);
         }
         catch (Exception ex)
         {
