@@ -1,4 +1,7 @@
 using FPSBoost.Core.Tweaks;
+using FPSBoost.Games.Cs2;
+using FPSBoost.Games.Fortnite;
+using FPSBoost.Games.GtaV;
 using FPSBoost.Gpu;
 using FPSBoost.Hardware;
 using FPSBoost.Tweaks.Catalog;
@@ -14,6 +17,17 @@ public static class TweakCatalog
 {
     public static IReadOnlyList<ITweak> Build(SystemProfile profile) =>
     [
+        // Counter-Strike 2
+        new Cs2VideoTweak(),
+        new Cs2AutoexecTweak(),
+        new Cs2LaunchOptionsTweak(),
+
+        // Fortnite
+        new FortniteSettingsTweak(profile),
+
+        // GTA V
+        new GtaVSettingsTweak(),
+
         // Perfis de driver por jogo
         .. GameProfiles.All.Select(spec => new NvidiaGameProfileTweak(spec, profile)),
 

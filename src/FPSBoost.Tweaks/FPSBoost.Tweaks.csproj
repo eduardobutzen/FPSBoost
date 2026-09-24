@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FPSBoost.Core\FPSBoost.Core.csproj" />
+    <ProjectReference Include="..\FPSBoost.Games\FPSBoost.Games.csproj" />
     <ProjectReference Include="..\FPSBoost.Gpu\FPSBoost.Gpu.csproj" />
     <ProjectReference Include="..\FPSBoost.Hardware\FPSBoost.Hardware.csproj" />
   </ItemGroup>

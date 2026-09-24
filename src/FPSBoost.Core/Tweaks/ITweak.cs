@@ -20,6 +20,12 @@ public interface ITweak
 
     TweakCategory Category { get; }
 
+    /// <summary>
+    /// Para quais jogos esta otimizacao vale. O padrao e geral: ajuste de Windows ajuda
+    /// em tudo. Otimizacoes de arquivo de configuracao de um jogo marcam so aquele jogo.
+    /// </summary>
+    GameTag Games => GameTag.General;
+
     RiskLevel Risk { get; }
 
     /// <summary>Se o efeito so aparece depois de reiniciar o Windows.</summary>

@@ -2,6 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/FPSBoost.App/FPSBoost.App.csproj" />
     <Project Path="src/FPSBoost.Core/FPSBoost.Core.csproj" />
+    <Project Path="src/FPSBoost.Games/FPSBoost.Games.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/FPSBoost.Gpu/FPSBoost.Gpu.csproj">
       <Platform Project="x64" />
     </Project>
@@ -12,6 +15,9 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/FPSBoost.Core.Tests/FPSBoost.Core.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/FPSBoost.Games.Tests/FPSBoost.Games.Tests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/FPSBoost.Gpu.Tests/FPSBoost.Gpu.Tests.csproj">

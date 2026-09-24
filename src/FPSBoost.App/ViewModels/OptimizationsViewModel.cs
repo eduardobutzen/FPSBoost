@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FPSBoost.App.Services;
@@ -10,6 +12,17 @@ using FPSBoost.Core.Tweaks;
 using FPSBoost.Tweaks;
 
 namespace FPSBoost.App.ViewModels;
+
+/// <summary>Um jogo na barra de filtro.</summary>
+public sealed partial class GameFilterViewModel(string label, GameTag tag) : ObservableObject
+{
+    public string Label { get; } = label;
+
+    public GameTag Tag { get; } = tag;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
 
 /// <summary>Um perfil pronto na barra de escolha.</summary>
 public sealed partial class ProfileOptionViewModel(TweakProfile profile) : ObservableObject
@@ -27,13 +40,48 @@ public sealed partial class ProfileOptionViewModel(TweakProfile profile) : Obser
 }
 
 /// <summary>
-/// Tela de otimizacoes do Windows. O fluxo e sempre o mesmo: mostrar o estado atual,
-/// deixar o usuario escolher, avisar do que tem contrapartida, aplicar gravando o estado
-/// anterior e so entao dizer que terminou.
+/// Tela de otimizacoes. O fluxo e sempre o mesmo: mostrar o estado atual, deixar o usuario
+/// escolher, avisar do que tem contrapartida, aplicar gravando o estado anterior e so entao
+/// dizer que terminou.
 /// </summary>
-public sealed partial class OptimizationsViewModel(AppServices services) : ObservableObject, INavigablePage
+public sealed partial class OptimizationsViewModel : ObservableObject, INavigablePage
 {
-    public ObservableCollection<TweakItemViewModel> Tweaks { get; } = [];
+    private readonly AppServices _services;
+    private readonly ObservableCollection<TweakItemViewModel> _allTweaks = [];
+
+    private GameTag _activeFilter = GameTag.General;
+
+    public OptimizationsViewModel(AppServices services)
+    {
+        _services = services;
+
+        var view = new CollectionViewSource { Source = _allTweaks }.View;
+
+        // Jogos primeiro, ajustes gerais por ultimo.
+        view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.GroupOrder), ListSortDirection.Ascending));
+        view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.Name), ListSortDirection.Ascending));
+
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakItemViewModel.GroupLabel)));
+        view.Filter = item => item is TweakItemViewModel tweak && tweak.Tweak.Games.Matches(_activeFilter);
+
+        Tweaks = view;
+        GameFilters[0].IsSelected = true;
+    }
+
+    /// <summary>
+    /// Lista agrupada por jogo e filtrada pelo jogo escolhido. Agrupar importa porque o
+    /// catalogo mistura ajuste do Windows, que vale para tudo, com ajuste de arquivo de
+    /// configuracao, que so vale para um titulo - e o usuario precisa enxergar essa diferenca.
+    /// </summary>
+    public ICollectionView Tweaks { get; }
+
+    public IReadOnlyList<GameFilterViewModel> GameFilters { get; } =
+    [
+        new("Todos", GameTag.General),
+        new("CS2", GameTag.Cs2),
+        new("Fortnite", GameTag.Fortnite),
+        new("GTA V", GameTag.GtaV)
+    ];
 
     public IReadOnlyList<ProfileOptionViewModel> Profiles { get; } =
         TweakProfile.All.Select(p => new ProfileOptionViewModel(p)).ToList();
@@ -53,7 +101,7 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
     [ObservableProperty]
     private bool _rebootPending;
 
-    public int SelectedCount => Tweaks.Count(t => t.IsSelected);
+    public int SelectedCount => _allTweaks.Count(t => t.IsSelected);
 
     public string ApplyButtonText => SelectedCount == 0
         ? "Selecione ao menos uma otimizacao"
@@ -68,16 +116,16 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
 
         try
         {
-            var (_, engine) = await services.EnsureReadyAsync();
+            var (_, engine) = await _services.EnsureReadyAsync();
             var statuses = await engine.DetectAllAsync();
 
-            if (Tweaks.Count == 0)
+            if (_allTweaks.Count == 0)
             {
                 foreach (var status in statuses)
                 {
                     var item = new TweakItemViewModel(status);
                     item.PropertyChanged += OnItemChanged;
-                    Tweaks.Add(item);
+                    _allTweaks.Add(item);
                 }
             }
             else
@@ -85,10 +133,11 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
                 // Atualiza no lugar para nao perder o que o usuario ja tinha marcado.
                 foreach (var status in statuses)
                 {
-                    Tweaks.FirstOrDefault(t => t.Tweak.Id == status.Tweak.Id)?.Update(status);
+                    _allTweaks.FirstOrDefault(t => t.Tweak.Id == status.Tweak.Id)?.Update(status);
                 }
             }
 
+            Tweaks.Refresh();
             UpdateStatusLine();
         }
         catch (Exception ex)
@@ -103,6 +152,23 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
     }
 
     [RelayCommand]
+    private void SelectGame(GameFilterViewModel filter)
+    {
+        foreach (var game in GameFilters)
+        {
+            game.IsSelected = ReferenceEquals(game, filter);
+        }
+
+        _activeFilter = filter.Tag;
+        Tweaks.Refresh();
+        UpdateStatusLine();
+    }
+
+    /// <summary>
+    /// Marca as otimizacoes do perfil escolhido, respeitando o filtro de jogo ativo: quem
+    /// esta olhando so CS2 nao deve sair daqui com ajuste de GTA V marcado sem ter visto.
+    /// </summary>
+    [RelayCommand]
     private void SelectProfile(ProfileOptionViewModel option)
     {
         foreach (var profile in Profiles)
@@ -111,28 +177,32 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
         }
 
         var wanted = option.Profile
-            .SelectFrom(Tweaks.Select(t => t.Tweak))
+            .SelectFrom(_allTweaks.Select(t => t.Tweak))
             .Select(t => t.Id)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var item in Tweaks)
+        foreach (var item in _allTweaks)
         {
-            item.IsSelected = item.CanSelect && wanted.Contains(item.Tweak.Id);
+            item.IsSelected = item.CanSelect
+                              && item.Tweak.Games.Matches(_activeFilter)
+                              && wanted.Contains(item.Tweak.Id);
         }
     }
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()
     {
-        var chosen = Tweaks.Where(t => t.IsSelected).ToList();
+        var chosen = _allTweaks.Where(t => t.IsSelected).ToList();
         if (chosen.Count == 0)
         {
             return;
         }
 
-        var advanced = chosen.Where(t => t.IsAdvanced).ToList();
+        // Alguns ajustes seguros tambem tem contrapartida a declarar - o preset do GTA V
+        // deixa o jogo visivelmente mais feio, e isso merece confirmacao igual.
+        var needConsent = chosen.Where(t => t.IsAdvanced || t.Tweak.ConsentWarning is not null).ToList();
 
-        if (advanced.Count > 0 && !ConfirmAdvanced(advanced))
+        if (needConsent.Count > 0 && !ConfirmConsent(needConsent))
         {
             return;
         }
@@ -142,18 +212,17 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
 
         try
         {
-            var (_, engine) = await services.EnsureReadyAsync();
+            var (_, engine) = await _services.EnsureReadyAsync();
 
             var progress = new Progress<ApplyProgress>(p =>
                 BusyMessage = $"Aplicando {p.Current} de {p.Total}: {p.TweakName}");
 
             var profileName = Profiles.FirstOrDefault(p => p.IsSelected)?.Name ?? "Personalizado";
 
-            // Ponto de restauracao sempre que houver otimizacao com contrapartida.
             var report = await engine.ApplyAsync(
                 chosen.Select(t => t.Tweak).ToList(),
                 profileName,
-                createRestorePoint: advanced.Count > 0,
+                createRestorePoint: chosen.Any(t => t.IsAdvanced),
                 progress);
 
             await LoadAsync();
@@ -173,27 +242,23 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
     }
 
     /// <summary>
-    /// Junta os avisos de todas as otimizacoes com contrapartida numa confirmacao so.
-    /// Uma caixa por item seria ignorada no automatico, que e exatamente o que nao pode
-    /// acontecer com algo como desligar a Integridade de Memoria.
+    /// Junta os avisos numa confirmacao so. Uma caixa por item seria clicada no automatico,
+    /// que e exatamente o que nao pode acontecer com desligar a Integridade de Memoria.
     /// </summary>
-    private static bool ConfirmAdvanced(IReadOnlyList<TweakItemViewModel> advanced)
+    private static bool ConfirmConsent(IReadOnlyList<TweakItemViewModel> items)
     {
-        var warnings = advanced
-            .Select(t => t.Tweak.ConsentWarning is { } warning
-                ? $"{t.Name}\n{warning}"
-                : $"{t.Name}\n{t.Description}")
-            .ToList();
+        var warnings = items.Select(t => t.Tweak.ConsentWarning is { } warning
+            ? $"{t.Name}\n{warning}"
+            : $"{t.Name}\n{t.Description}");
 
         var message = string.Join("\n\n", warnings)
-                      + "\n\nUm ponto de restauracao do Windows sera criado antes de aplicar, e tudo "
-                      + "isto pode ser desfeito na aba Historico.";
+                      + "\n\nTudo isto pode ser desfeito na aba Historico.";
 
         return ConfirmDialog.Show(
             Application.Current.MainWindow,
-            advanced.Count == 1
+            items.Count == 1
                 ? "Esta otimizacao tem contrapartida"
-                : $"{advanced.Count} otimizacoes tem contrapartida",
+                : $"{items.Count} otimizacoes tem contrapartida",
             message);
     }
 
@@ -201,12 +266,13 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
     {
         RebootPending = report.Session.RequiresReboot;
 
-        var parts = new List<string>();
-
-        parts.Add(report.AppliedCount == 0
-            ? "Nada foi alterado: as otimizacoes escolhidas ja estavam ativas."
-            : $"{report.AppliedCount} otimizacao(oes) aplicada(s), "
-              + $"{report.Session.ChangedValueCount} valor(es) do sistema alterado(s) e guardado(s).");
+        var parts = new List<string>
+        {
+            report.AppliedCount == 0
+                ? "Nada foi alterado: as otimizacoes escolhidas ja estavam ativas."
+                : $"{report.AppliedCount} otimizacao(oes) aplicada(s), "
+                  + $"{report.Session.ChangedValueCount} alteracao(oes) guardada(s) para reversao."
+        };
 
         if (report.Session.RestorePointCreated)
         {
@@ -227,13 +293,14 @@ public sealed partial class OptimizationsViewModel(AppServices services) : Obser
 
     private void UpdateStatusLine()
     {
-        var active = Tweaks.Count(t => t.IsApplied);
-        var available = Tweaks.Count(t => t.IsAvailable);
+        var visible = _allTweaks.Where(t => t.Tweak.Games.Matches(_activeFilter)).ToList();
+        var active = visible.Count(t => t.IsApplied);
+        var available = visible.Count(t => t.IsAvailable);
 
-        StatusMessage = $"{active} de {available} otimizacoes disponiveis estao ativas nesta maquina.";
+        StatusMessage = $"{active} de {available} otimizacoes disponiveis estao ativas.";
     }
 
-    private void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(TweakItemViewModel.IsSelected))
         {

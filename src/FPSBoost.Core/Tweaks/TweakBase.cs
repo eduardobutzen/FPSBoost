@@ -22,6 +22,8 @@ public abstract class TweakBase : ITweak
 
     public abstract RiskLevel Risk { get; }
 
+    public virtual GameTag Games => GameTag.General;
+
     public virtual bool RequiresReboot => false;
 
     public virtual string? ConsentWarning => null;

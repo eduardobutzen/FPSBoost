@@ -33,6 +33,30 @@ public sealed partial class TweakItemViewModel(TweakStatus status) : ObservableO
         _ => "Outros"
     };
 
+    /// <summary>Etiquetas de jogo mostradas no cartao. "GERAL" quando vale para tudo.</summary>
+    public IReadOnlyList<string> GameLabels => Tweak.Games.ToLabels();
+
+    public bool IsGameSpecific => Tweak.Games != GameTag.General;
+
+    /// <summary>Cabecalho do grupo na lista, que e como as otimizacoes ficam separadas por jogo.</summary>
+    public string GroupLabel => Tweak.Games switch
+    {
+        GameTag.Cs2 => "Counter-Strike 2",
+        GameTag.Fortnite => "Fortnite",
+        GameTag.GtaV => "GTA V",
+        GameTag.General => "Geral - vale para todos os jogos",
+        _ => "Outras"
+    };
+
+    /// <summary>Ordena os grupos: jogos primeiro, ajustes gerais depois.</summary>
+    public int GroupOrder => Tweak.Games switch
+    {
+        GameTag.Cs2 => 0,
+        GameTag.Fortnite => 1,
+        GameTag.GtaV => 2,
+        _ => 3
+    };
+
     public string RiskLabel => Tweak.Risk switch
     {
         RiskLevel.Safe => "SEGURO",

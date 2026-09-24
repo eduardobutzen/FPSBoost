@@ -17,6 +17,7 @@ public sealed class NvidiaProfileTests : IDisposable
 
     private static readonly GameProfileSpec Spec = new(
         GameName: "Autoteste",
+        Tag: GameTag.None,
         ProfileName: FakeProfile,
         Executables: [FakeExecutable],
         Settings:

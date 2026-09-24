@@ -31,6 +31,8 @@ public sealed class NvidiaGameProfileTweak(GameProfileSpec spec, SystemProfile p
 
     public override RiskLevel Risk => RiskLevel.Safe;
 
+    public override GameTag Games => spec.Tag;
+
     public override Task<CompatResult> IsCompatibleAsync(CancellationToken ct = default)
     {
         if (profile.PrimaryGpu?.Vendor != GpuVendor.Nvidia)

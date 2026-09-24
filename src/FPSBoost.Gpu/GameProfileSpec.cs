@@ -1,3 +1,4 @@
+using FPSBoost.Core.Tweaks;
 using NvAPIWrapper.DRS;
 
 namespace FPSBoost.Gpu;
@@ -16,6 +17,7 @@ public sealed record NvidiaSetting(KnownSettingId Id, uint Value, string Explana
 /// </summary>
 public sealed record GameProfileSpec(
     string GameName,
+    GameTag Tag,
     string ProfileName,
     IReadOnlyList<string> Executables,
     IReadOnlyList<NvidiaSetting> Settings);
@@ -61,12 +63,14 @@ public static class GameProfiles
 
     public static GameProfileSpec Cs2 { get; } = new(
         GameName: "Counter-Strike 2",
+        Tag: GameTag.Cs2,
         ProfileName: "FPSBoost - Counter-Strike 2",
         Executables: ["cs2.exe"],
         Settings: [MaxPerformance, LowLatency, VSyncOff, PerformanceFiltering, ShaderCache]);
 
     public static GameProfileSpec Fortnite { get; } = new(
         GameName: "Fortnite",
+        Tag: GameTag.Fortnite,
         ProfileName: "FPSBoost - Fortnite",
         Executables: ["FortniteClient-Win64-Shipping.exe"],
         Settings: [MaxPerformance, LowLatency, VSyncOff, PerformanceFiltering, ShaderCache]);
@@ -82,6 +86,7 @@ public static class GameProfiles
     /// </summary>
     public static GameProfileSpec GtaV { get; } = new(
         GameName: "GTA V",
+        Tag: GameTag.GtaV,
         ProfileName: "FPSBoost - Grand Theft Auto V",
         Executables: ["GTA5_Enhanced.exe", "GTA5.exe"],
         Settings: [MaxPerformance, LowLatency, ShaderCache]);
