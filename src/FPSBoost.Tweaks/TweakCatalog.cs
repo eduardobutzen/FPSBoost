@@ -1,0 +1,38 @@
+using FPSBoost.Core.Tweaks;
+using FPSBoost.Hardware;
+using FPSBoost.Tweaks.Catalog;
+
+namespace FPSBoost.Tweaks;
+
+/// <summary>
+/// Monta o catalogo de otimizacoes para a maquina atual. Recebe o retrato do hardware porque
+/// varias otimizacoes so fazem sentido em determinada configuracao - desativar o SysMain em
+/// HD mecanico, por exemplo, deixaria o PC do usuario pior.
+/// </summary>
+public static class TweakCatalog
+{
+    public static IReadOnlyList<ITweak> Build(SystemProfile profile) =>
+    [
+        // Base
+        new PowerPlanTweak(),
+        new MaxRefreshRateTweak(),
+
+        // Windows - seguros
+        new GameModeTweak(),
+        new GameDvrTweak(),
+        new HagsTweak(profile),
+        new PowerThrottlingTweak(),
+        new BackgroundAppsTweak(),
+        new WidgetsTweak(),
+        new VisualEffectsTweak(),
+        new MouseAccelerationTweak(),
+
+        // Windows - avancados
+        new VbsTweak(),
+        new NetworkThrottlingTweak(),
+        new SysMainTweak(profile),
+        new DiagTrackTweak(),
+        new XboxServicesTweak(),
+        new MpoTweak()
+    ];
+}

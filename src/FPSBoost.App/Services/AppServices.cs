@@ -1,0 +1,50 @@
+using FPSBoost.Core.Engine;
+using FPSBoost.Core.Infrastructure;
+using FPSBoost.Hardware;
+using FPSBoost.Tweaks;
+
+namespace FPSBoost.App.Services;
+
+/// <summary>
+/// Estado compartilhado entre as telas. O retrato do hardware e lido uma vez e reaproveitado:
+/// o catalogo de otimizacoes depende dele (SysMain so em SSD, HAGS so em Windows recente),
+/// entao nao faz sentido cada tela sondar o sistema por conta propria.
+/// </summary>
+public sealed class AppServices
+{
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
+    public SnapshotStore Store { get; } = new();
+
+    public SystemProfile? Profile { get; private set; }
+
+    public TweakEngine? Engine { get; private set; }
+
+    /// <summary>
+    /// Garante que hardware e catalogo estejam prontos. Chamadas simultaneas de telas
+    /// diferentes compartilham a mesma sondagem em vez de dispararem varias.
+    /// </summary>
+    public async Task<(SystemProfile Profile, TweakEngine Engine)> EnsureReadyAsync(
+        bool forceRefresh = false,
+        CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+
+        try
+        {
+            if (forceRefresh || Profile is null || Engine is null)
+            {
+                Profile = await new SystemProbe().ProbeAsync(ct);
+                Engine = new TweakEngine(TweakCatalog.Build(Profile), Store);
+
+                AppLog.Info($"Catalogo montado com {Engine.Catalog.Count} otimizacoes.");
+            }
+
+            return (Profile, Engine);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+}

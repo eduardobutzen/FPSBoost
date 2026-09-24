@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FPSBoost.App.Services;
 using FPSBoost.Core.Infrastructure;
 using FPSBoost.Hardware;
 using FPSBoost.Hardware.Diagnostics;
@@ -12,15 +13,14 @@ namespace FPSBoost.App.ViewModels;
 /// Diagnostico antes de qualquer botao de otimizar - e o que separa este produto
 /// de um "limpador de PC" que aplica tudo as cegas.
 /// </summary>
-public sealed partial class DashboardViewModel : ObservableObject
+public sealed partial class DashboardViewModel(AppServices services) : ObservableObject, INavigablePage
 {
-    private readonly SystemProbe _probe = new();
     private readonly HealthScanner _scanner = new();
 
-    public DashboardViewModel()
-    {
-        _ = RefreshAsync();
-    }
+    private bool _loaded;
+
+    /// <summary>Abrir a tela nao ressonda o hardware de novo; o botao Analisar de novo faz isso.</summary>
+    public Task LoadAsync() => _loaded ? Task.CompletedTask : ScanAsync(forceRefresh: false);
 
     public ObservableCollection<Finding> Findings { get; } = [];
 
@@ -67,13 +67,15 @@ public sealed partial class DashboardViewModel : ObservableObject
     private string _healthSubtitle = string.Empty;
 
     [RelayCommand]
-    private async Task RefreshAsync()
+    private Task RefreshAsync() => ScanAsync(forceRefresh: true);
+
+    private async Task ScanAsync(bool forceRefresh)
     {
         IsLoading = true;
 
         try
         {
-            var profile = await _probe.ProbeAsync();
+            var (profile, _) = await services.EnsureReadyAsync(forceRefresh);
             Fill(profile);
 
             Findings.Clear();
@@ -83,6 +85,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             }
 
             UpdateHeadline();
+            _loaded = true;
             AppLog.Info($"Diagnostico concluido: {Findings.Count} achado(s).");
         }
         catch (Exception ex)

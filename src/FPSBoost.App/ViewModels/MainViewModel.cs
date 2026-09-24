@@ -1,6 +1,7 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FPSBoost.App.Services;
+using FPSBoost.Core.Infrastructure;
 
 namespace FPSBoost.App.ViewModels;
 
@@ -19,20 +20,19 @@ public sealed partial class NavEntry : ObservableObject
 
 public sealed partial class MainViewModel : ObservableObject
 {
+    private readonly AppServices _services = new();
+
     public MainViewModel()
     {
         Sections =
         [
-            new NavEntry { Title = "Painel", Glyph = "", Page = Dashboard },
+            new NavEntry { Title = "Painel", Glyph = "", Page = new DashboardViewModel(_services) },
 
             new NavEntry
             {
                 Title = "Otimizacoes",
                 Glyph = "",
-                Page = new PlaceholderViewModel(
-                    "Otimizacoes",
-                    "Catalogo de ajustes do Windows, com perfil Seguro e perfil Avancado.",
-                    "Fase 1: motor de otimizacoes com snapshot e reversao de tudo que for tocado.")
+                Page = new OptimizationsViewModel(_services)
             },
 
             new NavEntry
@@ -59,17 +59,12 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 Title = "Historico",
                 Glyph = "",
-                Page = new PlaceholderViewModel(
-                    "Historico",
-                    "Tudo que o painel ja alterou na sua maquina, com botao de reverter.",
-                    "Fase 1: lista de snapshots com reversao individual ou total.")
+                Page = new HistoryViewModel(_services)
             }
         ];
 
         Select(Sections[0]);
     }
-
-    public DashboardViewModel Dashboard { get; } = new();
 
     public IReadOnlyList<NavEntry> Sections { get; }
 
@@ -85,5 +80,23 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         CurrentPage = entry.Page;
+
+        if (entry.Page is INavigablePage page)
+        {
+            // Dispara e segue: cada tela mostra o proprio estado de carregamento.
+            _ = LoadPageAsync(page);
+        }
+    }
+
+    private static async Task LoadPageAsync(INavigablePage page)
+    {
+        try
+        {
+            await page.LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error($"Falha ao abrir {page.GetType().Name}.", ex);
+        }
     }
 }

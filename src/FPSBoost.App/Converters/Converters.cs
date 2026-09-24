@@ -27,6 +27,21 @@ public sealed class SeverityToBrushConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>
+/// Resolve uma chave de pincel do tema em tempo de execucao. Deixa o ViewModel decidir a cor
+/// do selo de estado sem precisar conhecer WPF nem carregar um Brush.
+/// </summary>
+public sealed class ResourceKeyToBrushConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string key && Application.Current.TryFindResource(key) is Brush brush
+            ? brush
+            : Brushes.Gray;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 public sealed class BoolToVisibilityConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>

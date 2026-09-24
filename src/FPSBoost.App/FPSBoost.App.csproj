@@ -29,6 +29,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FPSBoost.Core\FPSBoost.Core.csproj" />
     <ProjectReference Include="..\FPSBoost.Hardware\FPSBoost.Hardware.csproj" />
+    <ProjectReference Include="..\FPSBoost.Tweaks\FPSBoost.Tweaks.csproj" />
   </ItemGroup>
 
 </Project>

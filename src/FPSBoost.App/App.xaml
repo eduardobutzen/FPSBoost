@@ -12,12 +12,21 @@
             </ResourceDictionary.MergedDictionaries>
 
             <conv:SeverityToBrushConverter x:Key="SeverityToBrush" />
+            <conv:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
 
             <!-- Cada ViewModel sabe se desenhar: a navegacao so troca o objeto, o WPF escolhe a View. -->
             <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                 <views:DashboardView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:OptimizationsViewModel}">
+                <views:OptimizationsView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+                <views:HistoryView />
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
