@@ -12,6 +12,16 @@ namespace FPSBoost.Core.Engine;
 /// </summary>
 public static class SnapshotRestorer
 {
+    private static readonly Dictionary<RestoreKind, Action<RestoreEntry>> ExternalHandlers = [];
+
+    /// <summary>
+    /// Registra quem sabe desfazer um tipo de entrada que o Core nao conhece sozinho.
+    /// O modulo de GPU usa isto para os perfis NVIDIA: assim a reversao continua sendo uma
+    /// so, orientada a dados, sem o Core precisar depender do driver da NVIDIA.
+    /// </summary>
+    public static void RegisterHandler(RestoreKind kind, Action<RestoreEntry> handler) =>
+        ExternalHandlers[kind] = handler;
+
     /// <summary>
     /// Reverte todas as entradas do snapshot, em ordem inversa a da aplicacao.
     /// Uma entrada que falha nao interrompe as outras: reverter 9 de 10 valores e muito
@@ -41,6 +51,12 @@ public static class SnapshotRestorer
 
     private static void Restore(RestoreEntry entry)
     {
+        if (ExternalHandlers.TryGetValue(entry.Kind, out var handler))
+        {
+            handler(entry);
+            return;
+        }
+
         switch (entry.Kind)
         {
             case RestoreKind.RegistryValue:
@@ -64,9 +80,10 @@ public static class SnapshotRestorer
                 break;
 
             case RestoreKind.NvidiaProfileSetting:
-                // Chega na Fase 2, junto do modulo de GPU.
-                AppLog.Warn($"Reversao de perfil NVIDIA ainda nao implementada: {entry.Target}");
-                break;
+                // Sem o modulo de GPU carregado nao ha como desfazer; melhor falhar alto do
+                // que dizer ao usuario que reverteu algo que continua aplicado.
+                throw new InvalidOperationException(
+                    "O modulo de GPU nao esta carregado, entao este perfil NVIDIA nao pode ser revertido.");
 
             default:
                 AppLog.Warn($"Tipo de entrada desconhecido no snapshot: {entry.Kind}");

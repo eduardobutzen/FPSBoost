@@ -1,4 +1,5 @@
 using FPSBoost.Core.Tweaks;
+using FPSBoost.Gpu;
 using FPSBoost.Hardware;
 using FPSBoost.Tweaks.Catalog;
 
@@ -13,6 +14,9 @@ public static class TweakCatalog
 {
     public static IReadOnlyList<ITweak> Build(SystemProfile profile) =>
     [
+        // Perfis de driver por jogo
+        .. GameProfiles.All.Select(spec => new NvidiaGameProfileTweak(spec, profile)),
+
         // Base
         new PowerPlanTweak(),
         new MaxRefreshRateTweak(),

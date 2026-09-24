@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using FPSBoost.Core.Infrastructure;
+using FPSBoost.Gpu;
 
 namespace FPSBoost.App;
 
@@ -10,6 +11,9 @@ public partial class App : Application
     {
         AppPaths.EnsureCreated();
         AppLog.Info($"FPSBoost iniciado (versao {typeof(App).Assembly.GetName().Version}).");
+
+        // Ensina o restaurador generico a desfazer perfis de driver NVIDIA.
+        NvidiaGameProfileTweak.RegisterRestoreHandler();
 
         // Um tweak que falha nao pode derrubar o painel com o sistema meio alterado:
         // o erro vai para o log e para a tela, e o usuario continua podendo reverter.
