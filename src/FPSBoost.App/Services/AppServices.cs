@@ -1,3 +1,4 @@
+using FPSBoost.Bench;
 using FPSBoost.Core.Engine;
 using FPSBoost.Core.Infrastructure;
 using FPSBoost.Hardware;
@@ -15,6 +16,8 @@ public sealed class AppServices
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public SnapshotStore Store { get; } = new();
+
+    public BenchmarkService Benchmarks { get; } = new();
 
     public SystemProfile? Profile { get; private set; }
 

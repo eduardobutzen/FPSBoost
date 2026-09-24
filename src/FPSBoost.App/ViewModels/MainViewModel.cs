@@ -49,10 +49,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 Title = "Benchmark",
                 Glyph = "",
-                Page = new PlaceholderViewModel(
-                    "Benchmark",
-                    "Medicao de FPS medio, 1% low e frametime antes e depois de otimizar.",
-                    "Fase 4: captura via PresentMon, que le eventos do Windows e nao injeta nada no jogo.")
+                Page = new BenchmarkViewModel(_services.Benchmarks)
             },
 
             new NavEntry

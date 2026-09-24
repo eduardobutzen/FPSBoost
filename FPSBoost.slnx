@@ -1,6 +1,9 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/FPSBoost.App/FPSBoost.App.csproj" />
+    <Project Path="src/FPSBoost.Bench/FPSBoost.Bench.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/FPSBoost.Core/FPSBoost.Core.csproj" />
     <Project Path="src/FPSBoost.Games/FPSBoost.Games.csproj">
       <Platform Project="x64" />
@@ -14,6 +17,9 @@
     </Project>
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/FPSBoost.Bench.Tests/FPSBoost.Bench.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/FPSBoost.Core.Tests/FPSBoost.Core.Tests.csproj">
       <Platform Project="x64" />
     </Project>
