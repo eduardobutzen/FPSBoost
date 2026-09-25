@@ -246,25 +246,35 @@
                                             </ToggleButton.Template>
                                         </ToggleButton>
 
-                                        <!-- Etiquetas de jogo -->
+                                        <!-- Etiquetas de jogo: logotipo quando existe, nome quando nao -->
                                         <ItemsControl Grid.Column="2"
                                                       VerticalAlignment="Center"
-                                                      Margin="8,0,0,0"
-                                                      ItemsSource="{Binding GameLabels}">
+                                                      Margin="12,0,0,0"
+                                                      ItemsSource="{Binding GameBadges}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Margin="5,0,0,0"
-                                                            Background="{StaticResource AccentTintBrush}"
-                                                            CornerRadius="{StaticResource RSm}"
-                                                            Padding="8,2">
-                                                        <TextBlock Text="{Binding}"
-                                                                   FontSize="12"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="{StaticResource InfoBrush}" />
-                                                    </Border>
+                                                    <Grid Margin="6,0,0,0" ToolTip="{Binding Label}">
+                                                        <Border Width="24" Height="24"
+                                                                CornerRadius="{StaticResource RSm}"
+                                                                Visibility="{Binding HasIcon, Converter={StaticResource BoolToVisibility}}">
+                                                            <Border.Background>
+                                                                <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
+                                                            </Border.Background>
+                                                        </Border>
+
+                                                        <Border Background="{StaticResource AccentTintBrush}"
+                                                                CornerRadius="{StaticResource RSm}"
+                                                                Padding="8,2"
+                                                                Visibility="{Binding HasIcon, Converter={StaticResource InverseBoolToVisibility}}">
+                                                            <TextBlock Text="{Binding Label}"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource AccentBrush}" />
+                                                        </Border>
+                                                    </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

@@ -23,6 +23,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Curinga de proposito: a pasta pode estar vazia sem quebrar a compilacao,
+         e o painel cai para etiqueta de texto enquanto o logotipo nao chega. -->
+    <Resource Include="Assets\Games\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
   </ItemGroup>
 

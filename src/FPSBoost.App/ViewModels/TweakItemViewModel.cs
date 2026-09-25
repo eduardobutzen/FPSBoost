@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using FPSBoost.App.Services;
 using FPSBoost.Core.Engine;
 using FPSBoost.Core.Tweaks;
 
@@ -58,8 +59,12 @@ public sealed partial class TweakItemViewModel(TweakStatus status) : ObservableO
         _ => ""                          // engrenagem
     };
 
-    /// <summary>Etiquetas de jogo mostradas na linha. "GERAL" quando vale para tudo.</summary>
-    public IReadOnlyList<string> GameLabels => Tweak.Games.ToLabels();
+    /// <summary>
+    /// Etiquetas de jogo da linha. Trazem o logotipo quando o arquivo esta presente e
+    /// caem para o nome em texto quando nao esta. Ajuste geral nao recebe etiqueta: o
+    /// cabecalho do grupo ja diz que vale para todos os jogos.
+    /// </summary>
+    public IReadOnlyList<GameBadge> GameBadges => GameIcons.For(Tweak.Games);
 
     public string GroupLabel => Tweak.Games switch
     {
