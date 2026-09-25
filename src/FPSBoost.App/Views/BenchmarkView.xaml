@@ -9,7 +9,7 @@
 
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,26,26,32">
-            <StackPanel MaxWidth="1280" HorizontalAlignment="Center">
+            <StackPanel>
 
                 <TextBlock Style="{StaticResource H1}" Text="Benchmark" />
                 <TextBlock Style="{StaticResource Body}"

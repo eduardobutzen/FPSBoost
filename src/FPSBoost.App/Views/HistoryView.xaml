@@ -9,7 +9,7 @@
 
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,26,26,32">
-            <StackPanel MaxWidth="1280" HorizontalAlignment="Center">
+            <StackPanel>
 
                 <Grid>
                     <StackPanel>

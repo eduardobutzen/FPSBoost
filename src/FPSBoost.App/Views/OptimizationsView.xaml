@@ -71,7 +71,7 @@
          dos dois lados, em vez de a lista esticar ate o nome e o interruptor ficarem
          em pontas opostas do monitor. -->
     <Grid>
-      <Grid MaxWidth="1600" HorizontalAlignment="Center">
+      <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="288" />
             <ColumnDefinition Width="*" />

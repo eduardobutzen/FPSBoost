@@ -41,7 +41,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       Padding="30,4,22,26"
                       Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibility}}">
-            <StackPanel MaxWidth="1600" HorizontalAlignment="Center">
+            <StackPanel>
 
                 <!-- ============ Saudacao e acoes ============ -->
                 <Grid>
