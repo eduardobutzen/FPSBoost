@@ -74,14 +74,36 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Nivel de otimizacao da maquina -->
-                <c:ProgressRing Grid.Row="2"
-                                HorizontalAlignment="Center"
-                                Diameter="52"
-                                Thickness="4.5"
-                                ValueFontSize="13"
-                                ToolTip="Quanto do que o painel oferece ja esta ativo nesta maquina"
-                                Percent="{Binding OptimizationPercent}" />
+                <!-- Perfil do usuario. O nivel de otimizacao mora no Painel, onde ha
+                     espaco para explicar o que o numero significa. -->
+                <Button Grid.Row="2"
+                        HorizontalAlignment="Center"
+                        Cursor="Hand"
+                        ToolTip="{Binding UserName}"
+                        Command="{Binding OpenProfileCommand}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Grid Width="46" Height="46">
+                                <Ellipse x:Name="Aro"
+                                         Stroke="{StaticResource BorderBrush2}"
+                                         StrokeThickness="2" />
+                                <Ellipse Margin="3"
+                                         Fill="{StaticResource AccentGradient}" />
+                                <TextBlock HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="White"
+                                           Text="{Binding UserInitials}" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Aro" Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
             </Grid>
         </Border>
 
@@ -100,10 +122,6 @@
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}">
                     <Run Text="FPS" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
-                    <Run Text="  " /><Run Text="{Binding VersionLabel, Mode=OneWay}"
-                                          FontWeight="Normal"
-                                          FontSize="11"
-                                          Foreground="{StaticResource TextSecondaryBrush}" />
                 </TextBlock>
 
                 <StackPanel Orientation="Horizontal"

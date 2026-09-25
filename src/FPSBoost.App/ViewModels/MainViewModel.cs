@@ -75,6 +75,16 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private double _optimizationPercent;
 
+    /// <summary>
+    /// Nome de quem esta logado no Windows. Serve para o painel cumprimentar pelo nome
+    /// sem pedir cadastro nenhum - quando houver conta de verdade, este e o campo que
+    /// passa a vir do servidor.
+    /// </summary>
+    public string UserName { get; } = Environment.UserName;
+
+    /// <summary>Iniciais mostradas no avatar enquanto nao existe foto de perfil.</summary>
+    public string UserInitials { get; } = InitialsOf(Environment.UserName);
+
     public string VersionLabel { get; } =
         $"v{typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0"}";
 
@@ -93,6 +103,28 @@ public sealed partial class MainViewModel : ObservableObject
             // Dispara e segue: cada tela mostra o proprio estado de carregamento.
             _ = LoadPageAsync(page);
         }
+    }
+
+    /// <summary>Perfil ainda nao existe; o avatar ja fica no lugar certo esperando.</summary>
+    [RelayCommand]
+    private void OpenProfile() =>
+        System.Windows.MessageBox.Show(
+            "A conta do FPSBoost chega junto com a assinatura. Por enquanto o painel usa o "
+            + "usuario do Windows so para te chamar pelo nome.",
+            "Perfil",
+            System.Windows.MessageBoxButton.OK,
+            System.Windows.MessageBoxImage.Information);
+
+    private static string InitialsOf(string name)
+    {
+        var parts = name.Split([' ', '.', '_', '-'], StringSplitOptions.RemoveEmptyEntries);
+
+        return parts.Length switch
+        {
+            0 => "?",
+            1 => parts[0][..Math.Min(2, parts[0].Length)].ToUpperInvariant(),
+            _ => $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant()
+        };
     }
 
     private void GoTo(string sectionTitle)

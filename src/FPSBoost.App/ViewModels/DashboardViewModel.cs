@@ -80,6 +80,66 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     [ObservableProperty]
     private string _criticalLabel = "-";
 
+    /// <summary>Quantas otimizacoes o catalogo oferece nesta maquina.</summary>
+    [ObservableProperty]
+    private string _catalogLabel = "-";
+
+    [ObservableProperty]
+    private string _catalogDetail = string.Empty;
+
+    /// <summary>Quantas alteracoes ja foram feitas e continuam reversiveis.</summary>
+    [ObservableProperty]
+    private string _revertibleLabel = "-";
+
+    /// <summary>Nome de quem esta logado no Windows, usado so para cumprimentar.</summary>
+    public string UserName => Environment.UserName;
+
+    public string VersionLabel =>
+        $"v{typeof(DashboardViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0"}";
+
+    /// <summary>
+    /// Estado da assinatura. Fica "Nao ativa" ate a Fase 5 ligar o licenciamento de verdade -
+    /// mostrar como ativa antes disso seria mentir para o proprio dono do produto.
+    /// </summary>
+    public string SubscriptionStatus => "Nao ativa";
+
+    public IReadOnlyList<NewsItem> News { get; } = NewsFeed.Latest();
+
+    public IReadOnlyList<TipItem> Tips { get; } = NewsFeed.Tips();
+
+    [RelayCommand]
+    private static void Activate() => Inform(
+        "Assinatura",
+        "O licenciamento entra na proxima fase do desenvolvimento. Quando estiver pronto, e "
+        + "aqui que voce vai ativar a sua chave.");
+
+    [RelayCommand]
+    private static void About() => Inform(
+        "Sobre o FPSBoost",
+        "Painel de otimizacao para CS2, Fortnite e GTA V.\n\n"
+        + "Nada e alterado sem que o estado anterior seja gravado antes, e tudo pode ser "
+        + "desfeito na aba Historico.\n\n"
+        + "O painel nao le nem escreve na memoria dos jogos e nao injeta nada neles, entao "
+        + "convive com VAC, EAC e BattlEye.");
+
+    [RelayCommand]
+    private static void OpenLink(string? url)
+    {
+        // Os enderecos entram quando os canais existirem. Abrir link quebrado seria pior
+        // do que dizer que ainda nao tem.
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            Inform("Em breve", "Este canal ainda nao foi criado.");
+            return;
+        }
+
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+    }
+
+    private static void Inform(string title, string message) =>
+        System.Windows.MessageBox.Show(message, title,
+            System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+
     [RelayCommand]
     private void GoToOptimizations() => services.Navigate("Otimizacoes");
 
@@ -178,8 +238,15 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
 
         OptimizationPercent = services.OptimizationScore;
         LevelLabel = AppServices.LevelLabel(OptimizationPercent);
-        AppliedLabel = $"{applied} de {available.Count}";
+        AppliedLabel = $"{applied} de {available.Count} ativas";
         CriticalLabel = Findings.Count(f => f.Severity == FindingSeverity.Critical).ToString();
+
+        CatalogLabel = statuses.Count.ToString();
+        CatalogDetail = $"{available.Count} funcionam nesta maquina";
+
+        // Numero honesto de "o que o painel ja mexeu": vem dos snapshots, nao de estimativa.
+        var sessions = services.Store.LoadAll().Where(x => !x.IsReverted).ToList();
+        RevertibleLabel = sessions.Sum(x => x.ChangedValueCount).ToString();
     }
 
     private void UpdateHeadline()

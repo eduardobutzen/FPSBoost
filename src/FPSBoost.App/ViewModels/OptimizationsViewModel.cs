@@ -87,12 +87,17 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         _activeFilter = GameFilters[0];
         _activeFilter.IsSelected = true;
 
-        var view = new CollectionViewSource { Source = _allTweaks }.View;
+        // ListCollectionView direto, e nao CollectionViewSource.View: o CollectionViewSource
+        // seria uma variavel local, o coletor de lixo o levaria, e a view criada por ele
+        // passaria a estourar dentro do proprio WPF na hora de reordenar.
+        var view = new ListCollectionView(_allTweaks)
+        {
+            Filter = item => item is TweakItemViewModel tweak && _activeFilter.Matches(tweak.Tweak)
+        };
 
         view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.GroupOrder), ListSortDirection.Ascending));
         view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.Name), ListSortDirection.Ascending));
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakItemViewModel.GroupLabel)));
-        view.Filter = item => item is TweakItemViewModel tweak && _activeFilter.Matches(tweak.Tweak);
 
         Tweaks = view;
     }
