@@ -1,2 +1,2 @@
-# FPSBoost
-FPSBoost
+# PhantonBoost
+PhantonBoost

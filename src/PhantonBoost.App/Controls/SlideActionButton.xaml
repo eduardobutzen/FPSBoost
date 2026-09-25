@@ -1,0 +1,71 @@
+<UserControl x:Class="PhantonBoost.App.Controls.SlideActionButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+
+    <!-- O Button existe pelo comportamento (comando, teclado, estado desabilitado);
+         o desenho vem todo do conteudo, para o codigo alcancar as partes pelo nome. -->
+    <Button x:Name="Host"
+            Cursor="Hand"
+            Focusable="True"
+            Command="{Binding Command, ElementName=Root}"
+            CommandParameter="{Binding CommandParameter, ElementName=Root}">
+        <Button.Template>
+            <ControlTemplate TargetType="Button">
+                <ContentPresenter />
+            </ControlTemplate>
+        </Button.Template>
+
+        <Grid x:Name="Surface" Height="48" Background="Transparent" ClipToBounds="True">
+            <!-- Pilula -->
+            <Border x:Name="Pill"
+                    Background="{StaticResource AccentBrush}"
+                    CornerRadius="24" />
+
+            <!-- Rotulo: comeca a esquerda e desliza para a direita ao passar o mouse -->
+            <TextBlock x:Name="Label"
+                       Margin="24,0,0,0"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource OnAccentBrush}"
+                       Text="{Binding Text, ElementName=Root}">
+                <TextBlock.RenderTransform>
+                    <TranslateTransform x:Name="LabelShift" />
+                </TextBlock.RenderTransform>
+            </TextBlock>
+
+            <!-- Bolha: comeca a direita e atravessa para a esquerda -->
+            <Grid x:Name="Badge"
+                  Width="40"
+                  Height="40"
+                  Margin="0,0,4,0"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Center">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="BadgeShift" />
+                </Grid.RenderTransform>
+
+                <Ellipse Fill="{StaticResource OnAccentBrush}" />
+
+                <!-- Seta diagonal do Lucide (arrow-up-right), desenhada a traco -->
+                <Path x:Name="Arrow"
+                      Width="16"
+                      Height="16"
+                      Data="M7 7 H17 V17 M7 17 L17 7"
+                      Stretch="Uniform"
+                      Stroke="{StaticResource TextPrimaryBrush}"
+                      StrokeThickness="2.2"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"
+                      RenderTransformOrigin="0.5,0.5">
+                    <Path.RenderTransform>
+                        <RotateTransform x:Name="ArrowSpin" />
+                    </Path.RenderTransform>
+                </Path>
+            </Grid>
+        </Grid>
+    </Button>
+</UserControl>

@@ -1,0 +1,33 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PhantonBoost.App/PhantonBoost.App.csproj" />
+    <Project Path="src/PhantonBoost.Bench/PhantonBoost.Bench.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/PhantonBoost.Core/PhantonBoost.Core.csproj" />
+    <Project Path="src/PhantonBoost.Games/PhantonBoost.Games.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/PhantonBoost.Gpu/PhantonBoost.Gpu.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/PhantonBoost.Hardware/PhantonBoost.Hardware.csproj" />
+    <Project Path="src/PhantonBoost.Tweaks/PhantonBoost.Tweaks.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PhantonBoost.Bench.Tests/PhantonBoost.Bench.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/PhantonBoost.Core.Tests/PhantonBoost.Core.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/PhantonBoost.Games.Tests/PhantonBoost.Games.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/PhantonBoost.Gpu.Tests/PhantonBoost.Gpu.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+</Solution>
