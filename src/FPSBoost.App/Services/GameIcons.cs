@@ -29,11 +29,14 @@ public static class GameIcons
 {
     private static readonly Dictionary<GameTag, GameBadge> Cache = [];
 
-    private static readonly (GameTag Tag, string Label, string File)[] Known =
+    /// <summary>Extensoes procuradas, em ordem. Logotipo baixado vem em qualquer uma.</summary>
+    private static readonly string[] Extensoes = [".png", ".jpg"];
+
+    private static readonly (GameTag Tag, string Label, string Name)[] Known =
     [
-        (GameTag.Cs2, "Counter-Strike 2", "cs2.png"),
-        (GameTag.Fortnite, "Fortnite", "fortnite.png"),
-        (GameTag.GtaV, "GTA V", "gtav.png")
+        (GameTag.Cs2, "Counter-Strike 2", "cs2"),
+        (GameTag.Fortnite, "Fortnite", "fortnite"),
+        (GameTag.GtaV, "GTA V", "gtav")
     ];
 
     /// <summary>
@@ -50,18 +53,19 @@ public static class GameIcons
 
         return Known
             .Where(k => games.HasFlag(k.Tag))
-            .Select(k => Get(k.Tag, k.Label, k.File))
+            .Select(k => Get(k.Tag, k.Label, k.Name))
             .ToList();
     }
 
-    private static GameBadge Get(GameTag tag, string label, string file)
+    private static GameBadge Get(GameTag tag, string label, string name)
     {
         if (Cache.TryGetValue(tag, out var cached))
         {
             return cached;
         }
 
-        var badge = new GameBadge(label, Load(file));
+        var icone = Extensoes.Select(ext => Load(name + ext)).FirstOrDefault(i => i is not null);
+        var badge = new GameBadge(label, icone);
         Cache[tag] = badge;
 
         return badge;

@@ -24,8 +24,10 @@
 
   <ItemGroup>
     <!-- Curinga de proposito: a pasta pode estar vazia sem quebrar a compilacao,
-         e o painel cai para etiqueta de texto enquanto o logotipo nao chega. -->
+         e o painel cai para etiqueta de texto enquanto o logotipo nao chega.
+         Os dois formatos entram porque logotipo baixado vem em qualquer um dos dois. -->
     <Resource Include="Assets\Games\*.png" />
+    <Resource Include="Assets\Games\*.jpg" />
   </ItemGroup>
 
   <ItemGroup>
