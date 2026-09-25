@@ -64,7 +64,15 @@
     <CornerRadius x:Key="RSm">8</CornerRadius>
     <CornerRadius x:Key="RMd">11</CornerRadius>
     <CornerRadius x:Key="RLg">18</CornerRadius>
-    <CornerRadius x:Key="RPill">9999</CornerRadius>
+    <!--
+        Pilula em WPF nao e "9999". Diferente do CSS, o Border nao limita o raio a
+        metade da altura: com um valor enorme ele desenha arcos gigantes e o botao vira
+        uma elipse achatada. Cada pilula usa metade da propria altura.
+    -->
+    <CornerRadius x:Key="RPillLg">23</CornerRadius>
+    <CornerRadius x:Key="RPillMd">19</CornerRadius>
+    <CornerRadius x:Key="RPillSm">13</CornerRadius>
+    <CornerRadius x:Key="RPillXs">4</CornerRadius>
 
     <!-- ============ Respiro ============ -->
     <!-- Base 8. O documento pede 80px de secao; num painel utilitario isso viraria
@@ -205,7 +213,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Root"
                             Background="{StaticResource AccentBrush}"
-                            CornerRadius="{StaticResource RPill}"
+                            CornerRadius="{StaticResource RPillLg}"
                             Padding="{TemplateBinding Padding}"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
@@ -259,7 +267,7 @@
                             Background="Transparent"
                             BorderBrush="{StaticResource AccentBrush}"
                             BorderThickness="1"
-                            CornerRadius="{StaticResource RPill}"
+                            CornerRadius="{StaticResource RPillLg}"
                             Padding="{TemplateBinding Padding}"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
@@ -423,33 +431,92 @@
     </Style>
 
     <!-- ============ Interruptor ============ -->
+    <!--
+        Trilho de 44 por 26 com raio 13: metade exata da altura, que e como se faz
+        pilula no WPF. O botao desliza por transformada em vez de trocar de
+        alinhamento - trocar alinhamento faz ele saltar de um lado ao outro sem
+        passar pelo meio, que e o que estava acontecendo.
+    -->
     <Style x:Key="ToggleSwitch" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="VerticalAlignment" Value="Center" />
+        <!-- Sem o retangulo pontilhado que o WPF desenha ao redor do controle focado. -->
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Grid Width="44" Height="26">
-                        <Border x:Name="Track"
-                                Background="{StaticResource MutedBrush}"
-                                CornerRadius="{StaticResource RPill}" />
+                    <Grid Width="44" Height="26" Background="Transparent">
+                        <Border x:Name="Track" CornerRadius="{StaticResource RPillSm}">
+                            <Border.Background>
+                                <SolidColorBrush x:Name="TrackFill" Color="{StaticResource MutedColor}" />
+                            </Border.Background>
+                        </Border>
+
                         <Ellipse x:Name="Knob"
                                  Width="20" Height="20"
-                                 Margin="3,0"
+                                 Margin="3,0,0,0"
                                  HorizontalAlignment="Left"
-                                 Fill="{StaticResource TextSecondaryBrush}" />
+                                 VerticalAlignment="Center">
+                            <Ellipse.Fill>
+                                <SolidColorBrush x:Name="KnobFill" Color="{StaticResource TextSecondaryColor}" />
+                            </Ellipse.Fill>
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform x:Name="KnobSlide" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
                     </Grid>
+
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Knob" Property="Fill" Value="{StaticResource TextPrimaryBrush}" />
-                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}" />
-                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
-                            <Setter TargetName="Knob" Property="Fill" Value="{StaticResource OnAccentBrush}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <!-- 44 de trilho - 20 de botao - 3 de folga de cada lado = 18 -->
+                                        <DoubleAnimation Storyboard.TargetName="KnobSlide"
+                                                         Storyboard.TargetProperty="X"
+                                                         To="18" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <ColorAnimation Storyboard.TargetName="TrackFill"
+                                                        Storyboard.TargetProperty="Color"
+                                                        To="{StaticResource AccentColor}" Duration="0:0:0.18" />
+                                        <ColorAnimation Storyboard.TargetName="KnobFill"
+                                                        Storyboard.TargetProperty="Color"
+                                                        To="{StaticResource OnAccentColor}" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobSlide"
+                                                         Storyboard.TargetProperty="X"
+                                                         To="0" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <ColorAnimation Storyboard.TargetName="TrackFill"
+                                                        Storyboard.TargetProperty="Color"
+                                                        To="{StaticResource MutedColor}" Duration="0:0:0.18" />
+                                        <ColorAnimation Storyboard.TargetName="KnobFill"
+                                                        Storyboard.TargetProperty="Color"
+                                                        To="{StaticResource TextSecondaryColor}" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
+
+                        <!-- Pressionar encolhe, como todo botao do sistema -->
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Knob" Property="Width" Value="18" />
+                            <Setter TargetName="Knob" Property="Height" Value="18" />
+                        </Trigger>
+
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4" />
+                            <Setter Property="Opacity" Value="0.38" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -503,7 +570,7 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="Root"
                             Background="{StaticResource MutedBrush}"
-                            CornerRadius="{StaticResource RPill}"
+                            CornerRadius="{StaticResource RPillMd}"
                             Margin="0,0,10,0"
                             Padding="20,9">
                         <TextBlock x:Name="Label"
@@ -539,7 +606,7 @@
                                 <Thumb.Template>
                                     <ControlTemplate TargetType="Thumb">
                                         <Border Background="{StaticResource BorderBrush2}"
-                                                CornerRadius="{StaticResource RPill}"
+                                                CornerRadius="{StaticResource RPillXs}"
                                                 Margin="2,0" />
                                     </ControlTemplate>
                                 </Thumb.Template>
@@ -554,6 +621,7 @@
     <!-- ============ Caixa de selecao ============ -->
     <Style TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
@@ -571,7 +639,12 @@
                                    FontSize="11"
                                    Foreground="{StaticResource OnAccentBrush}"
                                    Opacity="0"
-                                   Text="&#xE73E;" />
+                                   RenderTransformOrigin="0.5,0.5"
+                                   Text="&#xE73E;">
+                            <TextBlock.RenderTransform>
+                                <ScaleTransform x:Name="CheckPop" ScaleX="0.5" ScaleY="0.5" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -580,7 +653,34 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="{StaticResource AccentBrush}" />
                             <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                            <Setter TargetName="Check" Property="Opacity" Value="1" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Check" Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="CheckPop" Storyboard.TargetProperty="ScaleX"
+                                                         To="1" Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.6" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="CheckPop" Storyboard.TargetProperty="ScaleY"
+                                                         To="1" Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.6" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Check" Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.10" />
+                                        <DoubleAnimation Storyboard.TargetName="CheckPop" Storyboard.TargetProperty="ScaleX"
+                                                         To="0.5" Duration="0:0:0.10" />
+                                        <DoubleAnimation Storyboard.TargetName="CheckPop" Storyboard.TargetProperty="ScaleY"
+                                                         To="0.5" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.3" />
