@@ -24,7 +24,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
-        _services.OptimizationScoreChanged += score => OptimizationPercent = score;
         _services.NavigationRequested += GoTo;
 
         Sections =
@@ -70,10 +69,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private ObservableObject? _currentPage;
-
-    /// <summary>Nivel de otimizacao mostrado no anel da trilha lateral.</summary>
-    [ObservableProperty]
-    private double _optimizationPercent;
 
     /// <summary>
     /// Nome de quem esta logado no Windows. Serve para o painel cumprimentar pelo nome

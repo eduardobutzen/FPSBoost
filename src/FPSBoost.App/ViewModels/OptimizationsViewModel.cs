@@ -161,7 +161,6 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
             RefreshCounts();
             ApplyFilter();
             UpdateStatusLine();
-            _services.UpdateScore(statuses);
         }
         catch (Exception ex)
         {

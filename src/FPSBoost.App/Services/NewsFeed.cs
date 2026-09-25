@@ -9,11 +9,8 @@ public sealed record NewsItem(DateOnly Date, string Tag, string Title, string Bo
     public string DateLabel => Date.ToString("dd/MM/yyyy");
 }
 
-/// <param name="Steps">Passos numerados, um por linha.</param>
-public sealed record TipItem(string Title, IReadOnlyList<string> Steps);
-
 /// <summary>
-/// Novidades e dicas exibidas no painel inicial.
+/// Novidades exibidas no painel inicial.
 /// <para>
 /// Hoje o conteudo vem embutido no aplicativo. Quando houver servidor, e so trocar a fonte
 /// desta classe por uma chamada de rede com cache local - o resto da tela nao muda. Ficar
@@ -44,24 +41,5 @@ public static class NewsFeed
             "Tudo continua reversivel",
             "Antes de qualquer alteracao, o estado anterior vai para o disco. A aba Historico\n"
             + "desfaz item por item ou tudo de uma vez, mesmo depois de reiniciar o PC.")
-    ];
-
-    public static IReadOnlyList<TipItem> Tips() =>
-    [
-        new("Como medir seu ganho de verdade",
-        [
-            "Abra o jogo e entre numa partida, nao fique no menu.",
-            "Va em Benchmark e clique em Medir ANTES de otimizar.",
-            "Aplique as otimizacoes e reinicie se o painel pedir.",
-            "Volte ao jogo e clique em Medir DEPOIS de otimizar."
-        ]),
-
-        new("Se alguma coisa parar de funcionar",
-        [
-            "Abra a aba Historico.",
-            "Encontre a aplicacao pela data.",
-            "Clique em Desfazer para voltar tudo ao estado anterior.",
-            "Reinicie o Windows para as mudancas de sistema voltarem."
-        ])
     ];
 }

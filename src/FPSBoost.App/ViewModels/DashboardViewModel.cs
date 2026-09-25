@@ -69,39 +69,25 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     private string _healthSubtitle = string.Empty;
 
     [ObservableProperty]
-    private double _optimizationPercent;
-
-    [ObservableProperty]
-    private string _levelLabel = "-";
-
-    [ObservableProperty]
-    private string _appliedLabel = "-";
-
-    [ObservableProperty]
     private string _criticalLabel = "-";
 
-    /// <summary>Quantas otimizacoes o catalogo oferece nesta maquina.</summary>
-    [ObservableProperty]
-    private string _catalogLabel = "-";
+    /// <summary>
+    /// Quantidade de usuarios exibida na home.
+    /// <para>
+    /// Valor fixo ate existir servidor: nao ha de onde tirar essa contagem hoje. Quando
+    /// houver, troque esta constante por uma chamada de rede com cache - o resto da tela
+    /// nao muda. Mantido em um lugar so justamente para essa troca ser de uma linha.
+    /// </para>
+    /// </summary>
+    private const int UserCount = 0;
 
-    [ObservableProperty]
-    private string _catalogDetail = string.Empty;
-
-    /// <summary>Quantas alteracoes ja foram feitas e continuam reversiveis.</summary>
-    [ObservableProperty]
-    private string _revertibleLabel = "-";
+    public string UsersLabel => UserCount.ToString("N0", new System.Globalization.CultureInfo("pt-BR"));
 
     /// <summary>Nome de quem esta logado no Windows, usado so para cumprimentar.</summary>
     public string UserName => Environment.UserName;
 
     public string VersionLabel =>
         $"v{typeof(DashboardViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0"}";
-
-    /// <summary>
-    /// Estado da assinatura. Fica "Nao ativa" ate a Fase 5 ligar o licenciamento de verdade -
-    /// mostrar como ativa antes disso seria mentir para o proprio dono do produto.
-    /// </summary>
-    public string SubscriptionStatus => "Nao ativa";
 
     // Enderecos dos canais oficiais. Vazio ate existirem; o botao avisa em vez de abrir
     // uma pagina quebrada. Trocar aqui e o unico passo para liga-los.
@@ -112,14 +98,6 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     public string InstagramUrl => string.Empty;
 
     public IReadOnlyList<NewsItem> News { get; } = NewsFeed.Latest();
-
-    public IReadOnlyList<TipItem> Tips { get; } = NewsFeed.Tips();
-
-    [RelayCommand]
-    private static void Activate() => Inform(
-        "Assinatura",
-        "O licenciamento entra na proxima fase do desenvolvimento. Quando estiver pronto, e "
-        + "aqui que voce vai ativar a sua chave.");
 
     [RelayCommand]
     private static void OpenLink(string? url)
@@ -154,7 +132,7 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
 
         try
         {
-            var (profile, engine) = await services.EnsureReadyAsync(forceRefresh);
+            var (profile, _) = await services.EnsureReadyAsync(forceRefresh);
             Fill(profile);
 
             Findings.Clear();
@@ -162,13 +140,6 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
             {
                 Findings.Add(finding);
             }
-
-            // O nivel sai da mesma deteccao que a tela de Otimizacoes usa, e nao de uma
-            // conta separada: dois numeros diferentes para a mesma coisa confundiriam.
-            // Precisa vir depois dos achados, porque o cartao de problemas conta a lista.
-            var statuses = await engine.DetectAllAsync();
-            services.UpdateScore(statuses);
-            FillScore(statuses);
 
             UpdateHeadline();
             _loaded = true;
@@ -228,24 +199,6 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
         StorageDetail = systemDisk is null ? string.Empty : $"{systemDisk.Model}  -  {systemDisk.SizeGb:0} GB";
 
         OsText = p.Os.FullVersion;
-    }
-
-    private void FillScore(IReadOnlyList<TweakStatus> statuses)
-    {
-        var available = statuses.Where(s => s.IsAvailable).ToList();
-        var applied = available.Count(s => s.State == TweakState.Applied);
-
-        OptimizationPercent = services.OptimizationScore;
-        LevelLabel = AppServices.LevelLabel(OptimizationPercent);
-        AppliedLabel = $"{applied} de {available.Count} ativas";
-        CriticalLabel = Findings.Count(f => f.Severity == FindingSeverity.Critical).ToString();
-
-        CatalogLabel = statuses.Count.ToString();
-        CatalogDetail = $"{available.Count} funcionam nesta maquina";
-
-        // Numero honesto de "o que o painel ja mexeu": vem dos snapshots, nao de estimativa.
-        var sessions = services.Store.LoadAll().Where(x => !x.IsReverted).ToList();
-        RevertibleLabel = sessions.Sum(x => x.ChangedValueCount).ToString();
     }
 
     private void UpdateHeadline()
