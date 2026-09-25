@@ -219,9 +219,9 @@
                                            Text="Aumenta o FPS e reduz a latencia em CS2, Fortnite e GTA V. Mede antes e depois para voce ver o ganho, e desfaz tudo quando voce quiser." />
 
                                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                                    <Button Style="{StaticResource PrimaryButton}"
-                                            Content="Iniciar otimizacao"
-                                            Command="{Binding GoToOptimizationsCommand}" />
+                                    <c:SlideActionButton Width="230"
+                                                         Text="Iniciar otimizacao"
+                                                         Command="{Binding GoToOptimizationsCommand}" />
                                     <Button Style="{StaticResource GhostButton}"
                                             Margin="10,0,0,0"
                                             Content="Medir FPS"

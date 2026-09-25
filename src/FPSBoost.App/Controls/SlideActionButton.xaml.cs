@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -43,8 +44,20 @@ public partial class SlideActionButton : UserControl
     {
         InitializeComponent();
 
-        MouseEnter += (_, _) => Slide(open: true);
-        MouseLeave += (_, _) => Slide(open: false);
+        // IsMouseOver em vez de MouseEnter/MouseLeave: a propriedade e mantida pelo proprio
+        // WPF e nao depende de o evento alcancar este nivel da arvore, o que e fragil quando
+        // ha um Button com template proprio no meio do caminho.
+        DependencyPropertyDescriptor
+            .FromProperty(IsMouseOverProperty, typeof(SlideActionButton))
+            .AddValueChanged(this, (_, _) => Slide(IsMouseOver));
+
+        // O Button so fica habilitado quando o comando aceita executar; refletir isso no
+        // visual e o que separa "nao ha nada para aplicar" de "o botao esta quebrado".
+        DependencyPropertyDescriptor
+            .FromProperty(IsEnabledProperty, typeof(Button))
+            .AddValueChanged(Host, (_, _) => UpdateEnabledLook());
+
+        Loaded += (_, _) => UpdateEnabledLook();
     }
 
     public string Text
@@ -65,9 +78,20 @@ public partial class SlideActionButton : UserControl
         set => SetValue(CommandParameterProperty, value);
     }
 
+    private void UpdateEnabledLook()
+    {
+        Surface.Opacity = Host.IsEnabled ? 1 : 0.38;
+        Host.Cursor = Host.IsEnabled ? Cursors.Hand : Cursors.Arrow;
+
+        if (!Host.IsEnabled)
+        {
+            Slide(open: false);
+        }
+    }
+
     private void Slide(bool open)
     {
-        // Botao desabilitado nao reage: mover a bolha sugeriria que ha algo a clicar.
+        // Botao desabilitado nao reage: movimento sugeriria que ha algo a clicar.
         if (!Host.IsEnabled)
         {
             return;
@@ -81,7 +105,7 @@ public partial class SlideActionButton : UserControl
         Animate(ArrowSpin, RotateTransform.AngleProperty, open ? 45 : 0);
     }
 
-    private static void Animate(Animatable target, DependencyProperty property, double to)
+    private static void Animate(IAnimatable target, DependencyProperty property, double to)
     {
         var animation = new DoubleAnimation
         {
@@ -90,6 +114,6 @@ public partial class SlideActionButton : UserControl
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
         };
 
-        ((IAnimatable)target).BeginAnimation(property, animation);
+        target.BeginAnimation(property, animation);
     }
 }

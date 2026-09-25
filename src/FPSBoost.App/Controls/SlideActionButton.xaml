@@ -16,7 +16,7 @@
             </ControlTemplate>
         </Button.Template>
 
-        <Grid Height="48" ClipToBounds="True">
+        <Grid x:Name="Surface" Height="48" Background="Transparent" ClipToBounds="True">
             <!-- Pilula -->
             <Border x:Name="Pill"
                     Background="{StaticResource AccentGradient}"
