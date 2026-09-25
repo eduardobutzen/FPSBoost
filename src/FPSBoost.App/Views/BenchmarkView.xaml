@@ -9,7 +9,7 @@
 
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,26,26,32">
-            <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+            <StackPanel MaxWidth="1280" HorizontalAlignment="Center">
 
                 <TextBlock Style="{StaticResource H1}" Text="Benchmark" />
                 <TextBlock Style="{StaticResource Body}"
@@ -19,7 +19,7 @@
                            Text="Meca antes de otimizar, otimize, e meca de novo. O painel conta o tempo de cada quadro entregue pelo Windows durante 60 segundos, sem injetar nada no jogo - por isso a medicao convive com VAC, EAC e BattlEye." />
 
                 <!-- Acoes -->
-                <Border Style="{StaticResource Card}" Margin="0,22,12,0">
+                <Border Style="{StaticResource Card}" Margin="0,22,0,0">
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Medir agora" />
                         <TextBlock Style="{StaticResource Body}"
@@ -41,7 +41,7 @@
 
                 <!-- Comparacao -->
                 <Border Style="{StaticResource Card}"
-                        Margin="0,14,12,0"
+                        Margin="0,14,0,0"
                         Visibility="{Binding HasComparison, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Caption}"
@@ -90,7 +90,7 @@
                            Text="{Binding StatusMessage}" />
 
                 <!-- Historico -->
-                <ItemsControl ItemsSource="{Binding Runs}" Margin="0,14,12,0">
+                <ItemsControl ItemsSource="{Binding Runs}" Margin="0,14,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16">

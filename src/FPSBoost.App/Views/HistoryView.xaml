@@ -9,7 +9,7 @@
 
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,26,26,32">
-            <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+            <StackPanel MaxWidth="1280" HorizontalAlignment="Center">
 
                 <Grid>
                     <StackPanel>
@@ -36,7 +36,7 @@
 
                 <!-- Vazio -->
                 <Border Style="{StaticResource Card}"
-                        Margin="0,16,12,0"
+                        Margin="0,16,0,0"
                         Visibility="{Binding HasSessions, Converter={StaticResource InverseBoolToVisibility}}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Seu Windows esta intocado" />
@@ -47,7 +47,7 @@
                 </Border>
 
                 <!-- Sessoes -->
-                <ItemsControl ItemsSource="{Binding Sessions}" Margin="0,16,12,0">
+                <ItemsControl ItemsSource="{Binding Sessions}" Margin="0,16,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource Card}" Margin="0,0,0,10">

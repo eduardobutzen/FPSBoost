@@ -67,7 +67,11 @@
         </DataTemplate>
     </UserControl.Resources>
 
+    <!-- Teto de largura com centralizacao: em tela grande as margens absorvem a sobra
+         dos dois lados, em vez de a lista esticar ate o nome e o interruptor ficarem
+         em pontas opostas do monitor. -->
     <Grid>
+      <Grid MaxWidth="1600" HorizontalAlignment="Center">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="288" />
             <ColumnDefinition Width="*" />
@@ -344,9 +348,10 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- Sobreposicao de trabalho -->
-        <Border Grid.ColumnSpan="2"
-                Background="{StaticResource OverlayBrush}"
+      </Grid>
+
+        <!-- Cortina fora do bloco centralizado, para cobrir a janela inteira -->
+        <Border Background="{StaticResource OverlayBrush}"
                 Visibility="{Binding IsApplying, Converter={StaticResource BoolToVisibility}}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Style="{StaticResource H2}"
