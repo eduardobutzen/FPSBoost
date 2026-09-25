@@ -97,24 +97,91 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- ============ Usuarios ============ -->
-                <Border Style="{StaticResource Card}"
-                        Margin="0,24,0,0"
-                        HorizontalAlignment="Left"
-                        MinWidth="300">
-                    <StackPanel>
-                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                   FontSize="17"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   Text="&#xE716;" />
-                        <TextBlock Style="{StaticResource StatNumber}"
-                                   Margin="0,12,0,0"
-                                   Text="{Binding UsersLabel}" />
-                        <TextBlock Style="{StaticResource Caption}"
-                                   Margin="0,2,0,0"
-                                   Text="usuarios do PhantonBoost" />
-                    </StackPanel>
-                </Border>
+                <!-- ============ Tres acoes ============ -->
+                <Grid Margin="0,24,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Otimizar -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,20,0">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="17"
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           Text="&#xE945;" />
+                                <Button Style="{StaticResource GhostButton}"
+                                        HorizontalAlignment="Right"
+                                        Content="Iniciar  &#xE76C;"
+                                        FontFamily="Segoe UI, Segoe Fluent Icons"
+                                        Command="{Binding GoToOptimizationsCommand}" />
+                            </Grid>
+
+                            <TextBlock Style="{StaticResource StatNumber}"
+                                       Margin="0,16,0,0"
+                                       Text="{Binding CatalogCount}" />
+                            <TextBlock Style="{StaticResource Caption}"
+                                       Margin="0,2,0,0"
+                                       Text="otimizacoes disponiveis" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Suporte -->
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,0,20,0">
+                        <StackPanel>
+                            <Grid>
+                                <Path Data="{StaticResource IconDiscord}"
+                                      Fill="{StaticResource AccentBrush}"
+                                      Stretch="Uniform"
+                                      Width="19" Height="19"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center" />
+                                <Button Style="{StaticResource GhostButton}"
+                                        HorizontalAlignment="Right"
+                                        Content="Preciso de ajuda  &#xE76C;"
+                                        FontFamily="Segoe UI, Segoe Fluent Icons"
+                                        Command="{Binding OpenSupportCommand}" />
+                            </Grid>
+
+                            <TextBlock Style="{StaticResource H2}"
+                                       Margin="0,16,0,0"
+                                       FontSize="21"
+                                       Text="Precisa de ajuda?" />
+                            <TextBlock Style="{StaticResource Caption}"
+                                       Margin="0,4,0,0"
+                                       Text="Fale com a gente no servidor de suporte" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Historico -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="17"
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           Text="&#xE81C;" />
+                                <Button Style="{StaticResource GhostButton}"
+                                        HorizontalAlignment="Right"
+                                        Content="Ver historico  &#xE76C;"
+                                        FontFamily="Segoe UI, Segoe Fluent Icons"
+                                        Command="{Binding GoToHistoryCommand}" />
+                            </Grid>
+
+                            <TextBlock Style="{StaticResource StatNumber}"
+                                       Margin="0,16,0,0"
+                                       Text="{Binding RevertibleCount}" />
+                            <TextBlock Style="{StaticResource Caption}"
+                                       Margin="0,2,0,0"
+                                       Text="alteracoes reversiveis" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
                 <!-- ============ Banner e novidades ============ -->
                 <Grid Margin="0,14,0,0">
@@ -123,36 +190,59 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!--
-                        Banner na mesma superficie do cartao ao lado. O bloco azul saturado
-                        contrariava o proprio documento que estamos seguindo: o acento e
-                        reservado a elemento interativo, e ritmo se faz alternando superficie,
-                        nao matiz. Aqui o azul sobrou onde importa - a palavra Boost e o botao.
-                    -->
-                    <Border Grid.Column="0"
-                            Margin="0,0,20,0"
-                            Background="{StaticResource CardBrush}"
-                            BorderBrush="{StaticResource BorderBrush2}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource RLg}"
-                            Padding="32,30">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}">
-                                <Run Text="Phanton" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
-                            </TextBlock>
+                    <!-- Uso do sistema -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,20,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
 
-                            <TextBlock Style="{StaticResource Body}"
-                                       Margin="0,12,0,0"
-                                       MaxWidth="560"
-                                       HorizontalAlignment="Left"
-                                       Text="Aumenta o FPS e reduz a latencia em CS2, Fortnite e GTA V. Mede antes e depois para voce ver o ganho, e desfaz tudo quando voce quiser." />
+                            <Grid Grid.Row="0">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource H2}"
+                                               Text="{Binding UsageTarget}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Style="{StaticResource Caption}"
+                                               Margin="0,2,0,0"
+                                               Opacity="0.7"
+                                               Text="uso nos ultimos 60 segundos" />
+                                </StackPanel>
 
-                            <c:SlideActionButton Width="248"
-                                                 Margin="0,24,0,0"
-                                                 HorizontalAlignment="Left"
-                                                 Text="Iniciar otimizacao"
-                                                 Command="{Binding GoToOptimizationsCommand}" />
-                        </StackPanel>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top">
+                                    <TextBlock Style="{StaticResource H2}"
+                                               Margin="0,0,16,0"
+                                               VerticalAlignment="Center"
+                                               FontSize="21"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               Text="{Binding UsageValue}" />
+
+                                    <ItemsControl ItemsSource="{Binding UsageTabs}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <RadioButton Style="{StaticResource SegmentButton}"
+                                                             GroupName="Uso"
+                                                             Content="{Binding Label}"
+                                                             IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                             Command="{Binding DataContext.SelectUsageCommand,
+                                                                       RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                             CommandParameter="{Binding}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+
+                            <c:UsageChart Grid.Row="1"
+                                          Margin="0,20,0,0"
+                                          MinHeight="200"
+                                          Samples="{Binding UsageSeries}" />
+                        </Grid>
                     </Border>
 
                     <!-- Novidades -->
@@ -241,21 +331,6 @@
                             Content="Analisar de novo"
                             Command="{Binding RefreshCommand}" />
                 </Grid>
-
-                <UniformGrid Columns="3" Margin="0,16,0,0">
-                    <UniformGrid.Resources>
-                        <Style TargetType="c:SpecCard">
-                            <Setter Property="Margin" Value="0,0,12,12" />
-                        </Style>
-                    </UniformGrid.Resources>
-
-                    <c:SpecCard Label="PROCESSADOR" Value="{Binding CpuText}" Detail="{Binding CpuDetail}" />
-                    <c:SpecCard Label="PLACA DE VIDEO" Value="{Binding GpuText}" Detail="{Binding GpuDetail}" />
-                    <c:SpecCard Label="MEMORIA" Value="{Binding RamText}" Detail="{Binding RamDetail}" />
-                    <c:SpecCard Label="MONITOR" Value="{Binding DisplayText}" Detail="{Binding DisplayDetail}" />
-                    <c:SpecCard Label="ARMAZENAMENTO" Value="{Binding StorageText}" Detail="{Binding StorageDetail}" />
-                    <c:SpecCard Label="SISTEMA" Value="{Binding OsText}" Detail="" />
-                </UniformGrid>
 
                 <ItemsControl ItemsSource="{Binding Findings}" Margin="0,4,0,0">
                     <ItemsControl.ItemTemplate>

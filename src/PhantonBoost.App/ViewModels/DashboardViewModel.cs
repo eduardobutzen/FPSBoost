@@ -7,8 +7,20 @@ using PhantonBoost.Core.Infrastructure;
 using PhantonBoost.Core.Tweaks;
 using PhantonBoost.Hardware;
 using PhantonBoost.Hardware.Diagnostics;
+using PhantonBoost.Hardware.Telemetry;
 
 namespace PhantonBoost.App.ViewModels;
+
+/// <summary>Uma aba do grafico de uso.</summary>
+public sealed partial class UsageTab(string label, UsageKind kind) : ObservableObject
+{
+    public string Label { get; } = label;
+
+    public UsageKind Kind { get; } = kind;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
 
 /// <summary>
 /// Primeira tela do painel: o que a maquina e, e o que esta custando FPS agora.
@@ -18,8 +30,11 @@ namespace PhantonBoost.App.ViewModels;
 public sealed partial class DashboardViewModel(AppServices services) : ObservableObject, INavigablePage
 {
     private readonly HealthScanner _scanner = new();
+    private readonly UsageMonitor _usage = new(Gpu.NvidiaUsage.Read);
 
+    private UsageKind _usageKind = UsageKind.Cpu;
     private bool _loaded;
+    private bool _usageWired;
 
     /// <summary>Abrir a tela nao ressonda o hardware de novo; o botao Analisar de novo faz isso.</summary>
     public Task LoadAsync() => _loaded ? Task.CompletedTask : ScanAsync(forceRefresh: false);
@@ -71,23 +86,44 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     [ObservableProperty]
     private string _criticalLabel = "-";
 
-    /// <summary>
-    /// Quantidade de usuarios exibida na home.
-    /// <para>
-    /// Valor fixo ate existir servidor: nao ha de onde tirar essa contagem hoje. Quando
-    /// houver, troque esta constante por uma chamada de rede com cache - o resto da tela
-    /// nao muda. Mantido em um lugar so justamente para essa troca ser de uma linha.
-    /// </para>
-    /// </summary>
-    private const int UserCount = 0;
+    /// <summary>Quantas otimizacoes funcionam nesta maquina.</summary>
+    [ObservableProperty]
+    private string _catalogCount = "-";
 
-    public string UsersLabel => UserCount.ToString("N0", new System.Globalization.CultureInfo("pt-BR"));
+    /// <summary>Quantas alteracoes o painel ja fez e ainda pode desfazer.</summary>
+    [ObservableProperty]
+    private string _revertibleCount = "0";
 
     /// <summary>Nome de quem esta logado no Windows, usado so para cumprimentar.</summary>
     public string UserName => Environment.UserName;
 
+    // ---------- Uso do sistema ----------
+
+    public IReadOnlyList<UsageTab> UsageTabs { get; } =
+    [
+        new("CPU", UsageKind.Cpu) { IsSelected = true },
+        new("GPU", UsageKind.Gpu),
+        new("RAM", UsageKind.Ram)
+    ];
+
+    /// <summary>Janela de leituras da aba escolhida, redesenhada a cada segundo.</summary>
+    [ObservableProperty]
+    private double[] _usageSeries = new double[UsageMonitor.Window];
+
+    [ObservableProperty]
+    private string _usageValue = "0%";
+
+    [ObservableProperty]
+    private string _usageTarget = "-";
+
     public string VersionLabel =>
         $"v{typeof(DashboardViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0"}";
+
+    /// <summary>
+    /// Convite do servidor de suporte. Vazio ate existir; o botao avisa em vez de abrir
+    /// uma pagina quebrada.
+    /// </summary>
+    private const string SupportUrl = "";
 
     // Enderecos dos canais oficiais. Vazio ate existirem; o botao avisa em vez de abrir
     // uma pagina quebrada. Trocar aqui e o unico passo para liga-los.
@@ -118,6 +154,25 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
             System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
 
     [RelayCommand]
+    private void SelectUsage(UsageTab tab)
+    {
+        foreach (var outra in UsageTabs)
+        {
+            outra.IsSelected = ReferenceEquals(outra, tab);
+        }
+
+        _usageKind = tab.Kind;
+        RefreshUsage();
+        RefreshUsageTarget();
+    }
+
+    [RelayCommand]
+    private void GoToHistory() => services.Navigate("Historico");
+
+    [RelayCommand]
+    private static void OpenSupport() => OpenLink(SupportUrl);
+
+    [RelayCommand]
     private void GoToOptimizations() => services.Navigate("Otimizacoes");
 
     [RelayCommand]
@@ -132,7 +187,7 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
 
         try
         {
-            var (profile, _) = await services.EnsureReadyAsync(forceRefresh);
+            var (profile, engine) = await services.EnsureReadyAsync(forceRefresh);
             Fill(profile);
 
             Findings.Clear();
@@ -141,7 +196,16 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
                 Findings.Add(finding);
             }
 
+            var statuses = await engine.DetectAllAsync();
+            CatalogCount = statuses.Count(x => x.IsAvailable).ToString();
+            RevertibleCount = services.Store.LoadAll()
+                .Where(x => !x.IsReverted)
+                .Sum(x => x.ChangedValueCount)
+                .ToString();
+
             UpdateHeadline();
+            RefreshUsageTarget();
+            WireUsage();
             _loaded = true;
             AppLog.Info($"Diagnostico concluido: {Findings.Count} achado(s).");
         }
@@ -199,6 +263,42 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
         StorageDetail = systemDisk is null ? string.Empty : $"{systemDisk.Model}  -  {systemDisk.SizeGb:0} GB";
 
         OsText = p.Os.FullVersion;
+    }
+
+    /// <summary>
+    /// A leitura chega numa thread de temporizador, e propriedade observavel so pode ser
+    /// tocada na thread da interface. Por isso o salto pelo despachante.
+    /// </summary>
+    private void WireUsage()
+    {
+        if (_usageWired)
+        {
+            return;
+        }
+
+        _usageWired = true;
+        _usage.Sampled += () => System.Windows.Application.Current?.Dispatcher.Invoke(RefreshUsage);
+    }
+
+    private void RefreshUsage()
+    {
+        UsageSeries = _usage.Series(_usageKind);
+        UsageValue = $"{_usage.Latest(_usageKind):0}%";
+    }
+
+    private void RefreshUsageTarget()
+    {
+        if (services.Profile is not { } p)
+        {
+            return;
+        }
+
+        UsageTarget = _usageKind switch
+        {
+            UsageKind.Gpu => p.PrimaryGpu?.Name ?? "Placa de video",
+            UsageKind.Ram => $"{p.Memory.TotalGb:0} GB {p.Memory.TypeLabel}",
+            _ => p.Cpu.Name
+        };
     }
 
     private void UpdateHeadline()

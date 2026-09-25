@@ -1,0 +1,33 @@
+<UserControl x:Class="PhantonBoost.App.Controls.UsageChart"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             ClipToBounds="True">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Escala vertical -->
+        <Grid x:Name="Escala" Grid.Row="0" Grid.Column="0" Width="42" Margin="0,0,10,0" />
+
+        <!-- Area do grafico -->
+        <Grid Grid.Row="0" Grid.Column="1" x:Name="Area" SizeChanged="OnAreaResized">
+            <Canvas x:Name="Grade" />
+            <Canvas x:Name="Traco" />
+        </Grid>
+
+        <!-- Escala horizontal -->
+        <Grid Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+            <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Left" Opacity="0.6" Text="60 segundos" />
+            <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" Opacity="0.6" Text="30" />
+            <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Right" Opacity="0.6" Text="agora" />
+        </Grid>
+    </Grid>
+</UserControl>
