@@ -11,17 +11,17 @@
 
     <Border Padding="26">
         <StackPanel>
-            <TextBlock x:Name="TitleText" Style="{StaticResource H1}" FontSize="19" />
+            <TextBlock x:Name="TitleText" Style="{StaticResource H1}" FontSize="21" />
 
             <TextBlock x:Name="MessageText"
                        Style="{StaticResource Body}"
                        Margin="0,14,0,0"
-                       FontSize="13" />
+                       FontSize="14" />
 
             <CheckBox x:Name="Acknowledge"
                       Margin="0,20,0,0"
                       Foreground="{StaticResource TextPrimaryBrush}"
-                      FontSize="13"
+                      FontSize="14"
                       Content="Eu entendi e quero continuar"
                       Checked="OnAcknowledgeChanged"
                       Unchecked="OnAcknowledgeChanged" />

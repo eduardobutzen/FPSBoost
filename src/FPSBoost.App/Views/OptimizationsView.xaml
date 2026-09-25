@@ -41,23 +41,23 @@
                                Margin="0,0,10,0"
                                VerticalAlignment="Center"
                                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                               FontSize="13"
+                               FontSize="14"
                                Foreground="{StaticResource TextSecondaryBrush}"
                                Text="{Binding Glyph}" />
 
                     <TextBlock Grid.Column="1"
                                VerticalAlignment="Center"
-                               FontSize="12.5"
+                               FontSize="14"
                                TextTrimming="CharacterEllipsis"
                                Foreground="{StaticResource TextPrimaryBrush}"
                                Text="{Binding Label}" />
 
                     <Border Grid.Column="2"
                             Background="{StaticResource SurfaceHoverBrush}"
-                            CornerRadius="{StaticResource R}"
+                            CornerRadius="{StaticResource RSm}"
                             Padding="7,1"
                             VerticalAlignment="Center">
-                        <TextBlock FontSize="10"
+                        <TextBlock FontSize="12"
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    Text="{Binding Count}" />
@@ -69,7 +69,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="288" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -163,7 +163,7 @@
                         Background="{StaticResource WarningTintBrush}"
                         BorderBrush="{StaticResource WarningBrush}"
                         BorderThickness="1"
-                        CornerRadius="{StaticResource R}"
+                        CornerRadius="{StaticResource RSm}"
                         Padding="14,10"
                         Visibility="{Binding RebootPending, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Style="{StaticResource Body}"
@@ -194,7 +194,7 @@
                             <Border Style="{StaticResource TweakRow}">
                                 <StackPanel>
                                     <!-- Linha fechada -->
-                                    <Grid MinHeight="46">
+                                    <Grid MinHeight="58">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -221,14 +221,14 @@
                                                 <ControlTemplate TargetType="ToggleButton">
                                                     <StackPanel Orientation="Horizontal" Background="Transparent">
                                                         <TextBlock VerticalAlignment="Center"
-                                                                   FontSize="13"
+                                                                   FontSize="14"
                                                                    Foreground="{StaticResource TextPrimaryBrush}"
                                                                    Text="{Binding Name}" />
                                                         <TextBlock x:Name="Chevron"
                                                                    Margin="7,1,0,0"
                                                                    VerticalAlignment="Center"
                                                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                                   FontSize="9"
+                                                                   FontSize="12"
                                                                    Opacity="0.6"
                                                                    Foreground="{StaticResource TextSecondaryBrush}"
                                                                    Text="&#xE70D;" />
@@ -254,10 +254,10 @@
                                                 <DataTemplate>
                                                     <Border Margin="5,0,0,0"
                                                             Background="{StaticResource AccentTintBrush}"
-                                                            CornerRadius="{StaticResource R}"
+                                                            CornerRadius="{StaticResource RSm}"
                                                             Padding="8,2">
                                                         <TextBlock Text="{Binding}"
-                                                                   FontSize="8.5"
+                                                                   FontSize="12"
                                                                    FontWeight="Bold"
                                                                    Foreground="{StaticResource InfoBrush}" />
                                                     </Border>
@@ -269,7 +269,7 @@
                                         <TextBlock Grid.Column="3"
                                                    Margin="16,0,12,0"
                                                    VerticalAlignment="Center"
-                                                   FontSize="11.5"
+                                                   FontSize="12"
                                                    FontWeight="SemiBold"
                                                    Foreground="{Binding StateBrushKey, Converter={StaticResource ResourceKeyToBrush}}"
                                                    Text="{Binding StateLabel}" />
@@ -313,11 +313,11 @@
                                                 Background="{StaticResource WarningTintBrush}"
                                                 BorderBrush="{StaticResource WarningBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="{StaticResource R}"
+                                                CornerRadius="{StaticResource RSm}"
                                                 Padding="12,9"
                                                 Visibility="{Binding HasConsentWarning, Converter={StaticResource BoolToVisibility}}">
                                             <TextBlock Style="{StaticResource Body}"
-                                                       FontSize="11.5"
+                                                       FontSize="12"
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        Text="{Binding ConsentWarning}" />
                                         </Border>
@@ -327,11 +327,11 @@
                                                 Background="{StaticResource CriticalTintBrush}"
                                                 BorderBrush="{StaticResource CriticalBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="{StaticResource R}"
+                                                CornerRadius="{StaticResource RSm}"
                                                 Padding="12,9"
                                                 Visibility="{Binding HasUnavailableReason, Converter={StaticResource BoolToVisibility}}">
                                             <TextBlock Style="{StaticResource Body}"
-                                                       FontSize="11.5"
+                                                       FontSize="12"
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        Text="{Binding UnavailableReason}" />
                                         </Border>
@@ -359,7 +359,7 @@
                 <TextBlock Style="{StaticResource Body}"
                            Margin="0,16,0,0"
                            HorizontalAlignment="Center"
-                           FontSize="11"
+                           FontSize="12"
                            Opacity="0.7"
                            Text="Nao feche o painel agora." />
             </StackPanel>

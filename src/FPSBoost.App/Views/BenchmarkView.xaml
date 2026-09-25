@@ -77,7 +77,7 @@
                         </Grid>
 
                         <TextBlock Margin="0,18,0,0"
-                                   FontSize="22"
+                                   FontSize="28"
                                    FontWeight="Bold"
                                    Foreground="{Binding GainBrushKey, Converter={StaticResource ResourceKeyToBrush}}"
                                    Text="{Binding GainLine}" />
@@ -105,10 +105,10 @@
                                             Margin="0,2,14,0"
                                             BorderBrush="{StaticResource InfoBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="{StaticResource R}"
+                                            CornerRadius="{StaticResource RSm}"
                                             Padding="9,3">
                                         <TextBlock Text="{Binding PhaseLabel}"
-                                                   FontSize="9"
+                                                   FontSize="12"
                                                    FontWeight="Bold"
                                                    Foreground="{StaticResource InfoBrush}" />
                                     </Border>
@@ -141,7 +141,7 @@
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Style="{StaticResource H1}"
                            HorizontalAlignment="Center"
-                           FontSize="46"
+                           FontSize="40"
                            Foreground="{StaticResource AccentBrush}"
                            Text="{Binding Countdown}" />
                 <TextBlock Style="{StaticResource H2}"

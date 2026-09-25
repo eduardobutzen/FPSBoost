@@ -1,12 +1,13 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- ============ Paleta ============ -->
     <!--
-        Cinza neutro quase preto, primaria azul-clara e acento azul-marinho profundo.
-        A primaria e clara, entao o texto sobre ela e escuro - o contrario deixaria
-        botao ilegivel.
+        Paleta mantida do tema escolhido pelo cliente. A estrutura visual - tipografia,
+        raio, respiro, gramatica de botao e ausencia de ornamento - segue o DESIGN.md
+        da Apple que esta na raiz do repositorio.
     -->
+
+    <!-- ============ Paleta ============ -->
     <Color x:Key="BgColor">#FF141414</Color>
     <Color x:Key="SurfaceColor">#FF191919</Color>
     <Color x:Key="CardColor">#FF1C1C1C</Color>
@@ -20,8 +21,6 @@
     <Color x:Key="AccentColor">#FF93B8FA</Color>
     <Color x:Key="AccentHoverColor">#FFAECAFB</Color>
     <Color x:Key="AccentDeepColor">#FF0C3C6E</Color>
-
-    <!-- Texto e icone sobre a primaria clara -->
     <Color x:Key="OnAccentColor">#FF10161F</Color>
 
     <Color x:Key="CriticalColor">#FFE5322D</Color>
@@ -46,101 +45,195 @@
     <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
     <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoColor}" />
 
-    <!-- Fundos translucidos dos avisos e etiquetas -->
     <SolidColorBrush x:Key="AccentTintBrush" Color="#2693B8FA" />
     <SolidColorBrush x:Key="SuccessTintBrush" Color="#263FB950" />
     <SolidColorBrush x:Key="WarningTintBrush" Color="#26D29922" />
     <SolidColorBrush x:Key="CriticalTintBrush" Color="#26E5322D" />
-
-    <!-- Cortina sobre a tela durante uma operacao -->
     <SolidColorBrush x:Key="OverlayBrush" Color="#E6141414" />
 
-    <!-- Faixa do banner: do azul-marinho profundo para o fundo -->
-    <LinearGradientBrush x:Key="HeroGradient" StartPoint="0,0" EndPoint="1,0.7">
-        <GradientStop Color="{StaticResource AccentDeepColor}" Offset="0" />
-        <GradientStop Color="#FF13253A" Offset="0.55" />
-        <GradientStop Color="{StaticResource CardColor}" Offset="1" />
-    </LinearGradientBrush>
+    <!--
+        "Don't use gradients as decorative backgrounds." O banner deixou de ter degrade
+        e virou uma faixa chapada no azul-marinho profundo: a mudanca de superficie e
+        que separa as secoes, e nao ornamento.
+    -->
+    <SolidColorBrush x:Key="TileDeepBrush" Color="{StaticResource AccentDeepColor}" />
 
     <!-- ============ Raio ============ -->
-    <!-- 0.125rem do tema de referencia: cantos praticamente retos em tudo que e
-         retangular. Só interruptor e avatar continuam redondos, porque ali a forma
-         e o proprio significado. -->
-    <CornerRadius x:Key="R">2</CornerRadius>
-    <CornerRadius x:Key="RPill">999</CornerRadius>
+    <!-- Escala do documento: none / sm 8 / md 11 / lg 18 / pill. Nada entre elas. -->
+    <CornerRadius x:Key="RNone">0</CornerRadius>
+    <CornerRadius x:Key="RSm">8</CornerRadius>
+    <CornerRadius x:Key="RMd">11</CornerRadius>
+    <CornerRadius x:Key="RLg">18</CornerRadius>
+    <CornerRadius x:Key="RPill">9999</CornerRadius>
+
+    <!-- ============ Respiro ============ -->
+    <!-- Base 8. O documento pede 80px de secao; num painel utilitario isso viraria
+         rolagem infinita, entao a secao usa 48 e o resto segue a escala. -->
+    <Thickness x:Key="PadCard">24</Thickness>
+    <Thickness x:Key="PadSection">32,28,32,28</Thickness>
+    <Thickness x:Key="GapSection">0,48,0,0</Thickness>
+    <Thickness x:Key="GapBlock">0,24,0,0</Thickness>
+    <Thickness x:Key="GapTight">0,12,0,0</Thickness>
 
     <!-- ============ Tipografia ============ -->
-    <FontFamily x:Key="UiFont">Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
+    <!--
+        Escada de peso 300 / 400 / 600 / 700, com 500 deliberadamente ausente.
+        Titulo e 600, nunca 700. Corpo e 17px com entrelinha 1.47 (25px), que e o
+        ritmo de leitura do documento.
+
+        LACUNA CONHECIDA: o documento pede espacamento negativo entre letras nos
+        titulos. TextBlock do WPF nao expoe essa propriedade, e nao ha como obte-la
+        sem reescrever o desenho do texto. Fica registrado em vez de simulado.
+    -->
+    <FontFamily x:Key="UiFont">Inter, SF Pro Text, Segoe UI Variable Text, Segoe UI</FontFamily>
+
+    <Style x:Key="HeroDisplay" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="LineHeight" Value="44" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
 
     <Style x:Key="H1" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="24" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="LineHeight" Value="34" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="H2" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="LineHeight" Value="21" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- Subtitulo de tile: 21px peso 600 -->
+    <Style x:Key="Tagline" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="LineHeight" Value="25" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Paragrafo: 17px, entrelinha 25, peso 400 -->
     <Style x:Key="Body" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="LineHeight" Value="25" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="LineHeight" Value="19" />
     </Style>
 
+    <!-- Leitura arejada: o raro peso 300 do documento -->
+    <Style x:Key="LeadAiry" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="Light" />
+        <Setter Property="LineHeight" Value="32" />
+    </Style>
+
+    <!-- Texto de interface densa: 14px -->
     <Style x:Key="Caption" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="10.5" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="CaptionStrong" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="18" />
+    </Style>
+
+    <Style x:Key="FinePrint" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="StatNumber" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="26" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="34" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
     </Style>
 
     <!-- ============ Cartao ============ -->
+    <!-- "Soft hairline" do documento: borda de 1px e nada de sombra. -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource CardBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush2}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource R}" />
-        <Setter Property="Padding" Value="18" />
+        <Setter Property="CornerRadius" Value="{StaticResource RLg}" />
+        <Setter Property="Padding" Value="{StaticResource PadCard}" />
+    </Style>
+
+    <!-- Faixa sem borda: a troca de superficie e o divisor -->
+    <Style x:Key="Tile" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RLg}" />
+        <Setter Property="Padding" Value="32,28" />
     </Style>
 
     <!-- ============ Botoes ============ -->
-    <!-- Primaria clara com texto escuro, como no tema de referencia. -->
+    <!--
+        Duas gramaticas, como no documento: pilula azul para acao, retangulo de 8px
+        para utilitario. Pressionar encolhe para 95% - a microinteracao do sistema.
+    -->
     <Style x:Key="PrimaryButton" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="18,9" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Padding" Value="22,11" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Root"
                             Background="{StaticResource AccentBrush}"
-                            CornerRadius="{StaticResource R}"
-                            Padding="{TemplateBinding Padding}">
+                            CornerRadius="{StaticResource RPill}"
+                            Padding="{TemplateBinding Padding}"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="Press" />
+                        </Border.RenderTransform>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.95" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.38" />
@@ -152,26 +245,97 @@
         </Setter>
     </Style>
 
-    <Style x:Key="GhostButton" TargetType="Button">
+    <!-- Pilula fantasma: a segunda acao quando duas aparecem juntas -->
+    <Style x:Key="GhostPillButton" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="Padding" Value="22,11" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Root"
                             Background="Transparent"
-                            BorderBrush="{StaticResource BorderBrush2}"
+                            BorderBrush="{StaticResource AccentBrush}"
                             BorderThickness="1"
-                            CornerRadius="{StaticResource R}"
-                            Padding="{TemplateBinding Padding}">
+                            CornerRadius="{StaticResource RPill}"
+                            Padding="{TemplateBinding Padding}"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="Press" />
+                        </Border.RenderTransform>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.95" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.38" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Utilitario compacto: 8px de raio, 14px de texto -->
+    <Style x:Key="GhostButton" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="15,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root"
+                            Background="{StaticResource MutedBrush}"
+                            CornerRadius="{StaticResource RSm}"
+                            Padding="{TemplateBinding Padding}"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="Press" />
+                        </Border.RenderTransform>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.95" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.38" />
@@ -186,7 +350,7 @@
     <Style x:Key="RailItem" TargetType="RadioButton">
         <Setter Property="Width" Value="44" />
         <Setter Property="Height" Value="44" />
-        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="Margin" Value="0,4" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="Template">
@@ -195,14 +359,7 @@
                     <Grid>
                         <Border x:Name="Pill"
                                 Background="Transparent"
-                                CornerRadius="{StaticResource R}" />
-
-                        <Border x:Name="Marker"
-                                Width="2" Height="20"
-                                HorizontalAlignment="Left"
-                                Margin="-12,0,0,0"
-                                Background="{StaticResource AccentBrush}"
-                                Opacity="0" />
+                                CornerRadius="{StaticResource RMd}" />
 
                         <TextBlock x:Name="Glyph"
                                    HorizontalAlignment="Center"
@@ -217,9 +374,10 @@
                             <Setter TargetName="Pill" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
                             <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                         </Trigger>
+                        <!-- Selecao por troca de superficie, nao por faixa colorida:
+                             "alternate surface before adding chrome". -->
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Pill" Property="Background" Value="{StaticResource MutedBrush}" />
-                            <Setter TargetName="Marker" Property="Opacity" Value="1" />
                             <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource AccentBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -230,14 +388,14 @@
 
     <!-- ============ Botoes da barra de titulo ============ -->
     <Style x:Key="CaptionButton" TargetType="Button">
-        <Setter Property="Width" Value="42" />
+        <Setter Property="Width" Value="44" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="Transparent" CornerRadius="{StaticResource R}">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="{StaticResource RSm}">
                         <TextBlock HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -265,20 +423,18 @@
     </Style>
 
     <!-- ============ Interruptor ============ -->
-    <!-- Continua em forma de pilula: ali a forma redonda e o proprio significado de
-         "liga e desliga", e o tema de referencia tambem mantem o dele assim. -->
     <Style x:Key="ToggleSwitch" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Grid Width="40" Height="22">
+                    <Grid Width="44" Height="26">
                         <Border x:Name="Track"
                                 Background="{StaticResource MutedBrush}"
                                 CornerRadius="{StaticResource RPill}" />
                         <Ellipse x:Name="Knob"
-                                 Width="16" Height="16"
+                                 Width="20" Height="20"
                                  Margin="3,0"
                                  HorizontalAlignment="Left"
                                  Fill="{StaticResource TextSecondaryBrush}" />
@@ -303,28 +459,25 @@
     </Style>
 
     <!-- ============ Linha de otimizacao ============ -->
+    <!-- Sem borda: separada da vizinha pelo espaco e pela propria superficie. -->
     <Style x:Key="TweakRow" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource CardBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush2}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource R}" />
-        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="CornerRadius" Value="{StaticResource RMd}" />
+        <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
 
     <!-- ============ Item da barra lateral de filtros ============ -->
     <Style x:Key="FilterItem" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="Margin" Value="0,2" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="Root"
                             Background="Transparent"
-                            BorderBrush="Transparent"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource R}"
-                            Padding="11,9">
+                            CornerRadius="{StaticResource RSm}"
+                            Padding="12,10">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -332,8 +485,7 @@
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentTintBrush}" />
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource MutedBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -341,21 +493,19 @@
         </Setter>
     </Style>
 
-    <!-- ============ Botao de perfil, em grupo ============ -->
+    <!-- ============ Perfil, em pilula ============ -->
     <Style x:Key="SegmentButton" TargetType="RadioButton">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="Root"
                             Background="{StaticResource MutedBrush}"
-                            BorderBrush="{StaticResource BorderBrush2}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource R}"
-                            Margin="0,0,8,0"
-                            Padding="18,8">
+                            CornerRadius="{StaticResource RPill}"
+                            Margin="0,0,10,0"
+                            Padding="20,9">
                         <TextBlock x:Name="Label"
                                    HorizontalAlignment="Center"
                                    Foreground="{StaticResource TextPrimaryBrush}"
@@ -367,7 +517,6 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentBrush}" />
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                             <Setter TargetName="Label" Property="Foreground" Value="{StaticResource OnAccentBrush}" />
                             <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
                         </Trigger>
@@ -390,7 +539,7 @@
                                 <Thumb.Template>
                                     <ControlTemplate TargetType="Thumb">
                                         <Border Background="{StaticResource BorderBrush2}"
-                                                CornerRadius="{StaticResource R}"
+                                                CornerRadius="{StaticResource RPill}"
                                                 Margin="2,0" />
                                     </ControlTemplate>
                                 </Thumb.Template>
@@ -410,16 +559,16 @@
                 <ControlTemplate TargetType="CheckBox">
                     <Grid>
                         <Border x:Name="Box"
-                                Width="18" Height="18"
+                                Width="20" Height="20"
                                 Background="Transparent"
                                 BorderBrush="{StaticResource BorderBrush2}"
                                 BorderThickness="1.5"
-                                CornerRadius="{StaticResource R}" />
+                                CornerRadius="{StaticResource RSm}" />
                         <TextBlock x:Name="Check"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                   FontSize="10"
+                                   FontSize="11"
                                    Foreground="{StaticResource OnAccentBrush}"
                                    Opacity="0"
                                    Text="&#xE73E;" />
@@ -449,10 +598,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
                     <Border Background="{StaticResource SurfaceHoverBrush}"
-                            BorderBrush="{StaticResource BorderBrush2}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource R}"
-                            Padding="10,6">
+                            CornerRadius="{StaticResource RSm}"
+                            Padding="12,8">
                         <ContentPresenter />
                     </Border>
                 </ControlTemplate>
@@ -460,7 +607,7 @@
         </Setter>
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="14" />
     </Style>
 
 </ResourceDictionary>

@@ -21,7 +21,7 @@
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                       FontSize="16"
+                                       FontSize="17"
                                        Foreground="{StaticResource TextSecondaryBrush}"
                                        Text="{TemplateBinding Content}" />
                         </Border>
@@ -46,7 +46,7 @@
                 <!-- ============ Saudacao e acoes ============ -->
                 <Grid>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                        <TextBlock FontSize="21" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
                             <Run Text="Ola, " /><Run Text="{Binding UserName, Mode=OneWay}"
                                                      Foreground="{StaticResource AccentBrush}" /><Run Text="!" />
                         </TextBlock>
@@ -58,9 +58,9 @@
                                        Text="Versao:" />
                             <Border Margin="7,0,0,0"
                                     Background="{StaticResource AccentTintBrush}"
-                                    CornerRadius="{StaticResource R}"
+                                    CornerRadius="{StaticResource RSm}"
                                     Padding="7,2">
-                                <TextBlock FontSize="10"
+                                <TextBlock FontSize="12"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource AccentBrush}"
                                            Text="{Binding VersionLabel}" />
@@ -132,7 +132,7 @@
                             Background="{StaticResource CardBrush}"
                             BorderBrush="{StaticResource WarningBrush}"
                             BorderThickness="1.5"
-                            CornerRadius="{StaticResource R}"
+                            CornerRadius="{StaticResource RSm}"
                             Padding="18"
                             Margin="0,0,12,0">
                         <Grid>
@@ -159,7 +159,7 @@
                                             VerticalAlignment="Center"
                                             Diameter="58"
                                             Thickness="5.5"
-                                            ValueFontSize="15"
+                                            ValueFontSize="17"
                                             Percent="{Binding OptimizationPercent}" />
                         </Grid>
                     </Border>
@@ -167,7 +167,7 @@
                     <!-- Assinatura -->
                     <Border Grid.Column="2" Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock FontSize="19"
+                            <TextBlock FontSize="21"
                                        FontWeight="Bold"
                                        Foreground="{StaticResource TextPrimaryBrush}"
                                        Text="PRO" />
@@ -195,10 +195,10 @@
                     <!-- Banner -->
                     <Border Grid.Column="0"
                             Margin="0,0,12,0"
-                            Background="{StaticResource HeroGradient}"
+                            Background="{StaticResource TileDeepBrush}"
                             BorderBrush="{StaticResource BorderBrush2}"
                             BorderThickness="1"
-                            CornerRadius="{StaticResource R}"
+                            CornerRadius="{StaticResource RSm}"
                             Padding="26,24">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -207,7 +207,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                <TextBlock FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
                                     <Run Text="FPS" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
                                 </TextBlock>
 
@@ -215,7 +215,7 @@
                                            Margin="0,10,0,0"
                                            MaxWidth="360"
                                            HorizontalAlignment="Left"
-                                           FontSize="12.5"
+                                           FontSize="14"
                                            Text="Aumenta o FPS e reduz a latencia em CS2, Fortnite e GTA V. Mede antes e depois para voce ver o ganho, e desfaz tudo quando voce quiser." />
 
                                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
@@ -252,9 +252,9 @@
                                 <TextBlock Style="{StaticResource H2}" Text="Novidades" />
                                 <Border HorizontalAlignment="Right"
                                         Background="{StaticResource AccentTintBrush}"
-                                        CornerRadius="{StaticResource R}"
+                                        CornerRadius="{StaticResource RSm}"
                                         Padding="8,2">
-                                    <TextBlock FontSize="9.5"
+                                    <TextBlock FontSize="12"
                                                FontWeight="Bold"
                                                Foreground="{StaticResource AccentBrush}"
                                                Text="{Binding VersionLabel}" />
@@ -277,9 +277,9 @@
                                                                Text="{Binding DateLabel}" />
                                                     <Border Margin="8,0,0,0"
                                                             Background="{StaticResource SuccessTintBrush}"
-                                                            CornerRadius="{StaticResource R}"
+                                                            CornerRadius="{StaticResource RSm}"
                                                             Padding="6,1">
-                                                        <TextBlock FontSize="8.5"
+                                                        <TextBlock FontSize="12"
                                                                    FontWeight="Bold"
                                                                    Foreground="{StaticResource SuccessBrush}"
                                                                    Text="{Binding Tag}" />
@@ -287,7 +287,7 @@
                                                 </StackPanel>
 
                                                 <TextBlock Margin="0,5,0,0"
-                                                           FontSize="12.5"
+                                                           FontSize="14"
                                                            FontWeight="SemiBold"
                                                            TextWrapping="Wrap"
                                                            Foreground="{StaticResource AccentBrush}"
@@ -295,7 +295,7 @@
 
                                                 <TextBlock Style="{StaticResource Body}"
                                                            Margin="0,4,0,0"
-                                                           FontSize="11.5"
+                                                           FontSize="12"
                                                            LineHeight="17"
                                                            Text="{Binding Body}" />
                                             </StackPanel>
@@ -329,7 +329,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="0,0,20,0">
-                                        <TextBlock FontSize="12.5"
+                                        <TextBlock FontSize="14"
                                                    FontWeight="SemiBold"
                                                    TextWrapping="Wrap"
                                                    Foreground="{StaticResource TextPrimaryBrush}"
@@ -340,7 +340,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Style="{StaticResource Body}"
                                                                Margin="0,0,0,3"
-                                                               FontSize="11.5"
+                                                               FontSize="12"
                                                                LineHeight="17"
                                                                Text="{Binding}" />
                                                 </DataTemplate>
@@ -358,7 +358,7 @@
                      Nao existe na referencia, e e justamente o que sustenta o produto. -->
                 <Grid Margin="0,24,8,0">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H1}" FontSize="19" Text="{Binding HealthHeadline}" />
+                        <TextBlock Style="{StaticResource H1}" FontSize="21" Text="{Binding HealthHeadline}" />
                         <TextBlock Style="{StaticResource Body}"
                                    Margin="0,6,0,0"
                                    MaxWidth="640"
@@ -400,7 +400,7 @@
 
                                     <Border Grid.Column="0"
                                             Width="4"
-                                            CornerRadius="{StaticResource R}"
+                                            CornerRadius="{StaticResource RSm}"
                                             Margin="0,2,16,2"
                                             VerticalAlignment="Stretch"
                                             Background="{Binding Severity, Converter={StaticResource SeverityToBrush}}" />
@@ -416,11 +416,11 @@
                                                     Background="{StaticResource AccentTintBrush}"
                                                     BorderBrush="{StaticResource AccentBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="{StaticResource R}"
+                                                    CornerRadius="{StaticResource RSm}"
                                                     Padding="10,3"
                                                     Visibility="{Binding FixableInApp, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="1 CLIQUE"
-                                                           FontSize="9"
+                                                           FontSize="12"
                                                            FontWeight="Bold"
                                                            Foreground="{StaticResource AccentBrush}" />
                                             </Border>

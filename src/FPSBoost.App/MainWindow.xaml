@@ -5,10 +5,10 @@
         xmlns:vm="clr-namespace:FPSBoost.App.ViewModels"
         xmlns:c="clr-namespace:FPSBoost.App.Controls"
         Title="FPSBoost"
-        Width="1180"
-        Height="780"
-        MinWidth="1020"
-        MinHeight="660"
+        Width="1320"
+        Height="820"
+        MinWidth="1120"
+        MinHeight="700"
         WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgBrush}"
@@ -20,7 +20,7 @@
         <shell:WindowChrome CaptionHeight="46"
                             ResizeBorderThickness="6"
                             GlassFrameThickness="0"
-                            CornerRadius="{StaticResource R}"
+                            CornerRadius="{StaticResource RSm}"
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
@@ -49,7 +49,7 @@
                         Margin="0,0,0,22"
                         HorizontalAlignment="Center"
                         Background="{StaticResource AccentBrush}"
-                        CornerRadius="{StaticResource R}">
+                        CornerRadius="{StaticResource RSm}">
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                FontSize="17"
@@ -118,7 +118,7 @@
             <Grid Grid.Row="0" Background="{StaticResource BgBrush}">
                 <TextBlock Margin="32,0,0,0"
                            VerticalAlignment="Center"
-                           FontSize="13"
+                           FontSize="14"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}">
                     <Run Text="FPS" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />

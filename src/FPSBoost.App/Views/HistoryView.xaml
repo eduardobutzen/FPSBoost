@@ -64,11 +64,11 @@
                                                     VerticalAlignment="Center"
                                                     BorderBrush="{StaticResource TextSecondaryBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="{StaticResource R}"
+                                                    CornerRadius="{StaticResource RSm}"
                                                     Padding="8,2"
                                                     Visibility="{Binding IsReverted, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="DESFEITA"
-                                                           FontSize="9"
+                                                           FontSize="12"
                                                            FontWeight="Bold"
                                                            Foreground="{StaticResource TextSecondaryBrush}" />
                                             </Border>
@@ -86,13 +86,13 @@
 
                                         <TextBlock Style="{StaticResource Body}"
                                                    Margin="0,5,0,0"
-                                                   FontSize="11"
+                                                   FontSize="12"
                                                    Opacity="0.7"
                                                    Text="{Binding ChangedItems}" />
 
                                         <TextBlock Style="{StaticResource Body}"
                                                    Margin="0,5,0,0"
-                                                   FontSize="11"
+                                                   FontSize="12"
                                                    Opacity="0.7"
                                                    Text="{Binding RestorePointLabel}" />
                                     </StackPanel>
