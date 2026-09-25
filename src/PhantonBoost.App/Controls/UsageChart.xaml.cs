@@ -10,16 +10,27 @@ namespace PhantonBoost.App.Controls;
 /// <para>
 /// Desenhado a mao com as formas do proprio WPF. Uma biblioteca de graficos resolveria o
 /// mesmo, mas traria dependencia, peso no instalador e mais superficie para antivirus
-/// reclamar - por uma linha, quatro riscos de grade e cinco rotulos.
+/// reclamar - por uma linha, seis riscos de grade e seis rotulos.
+/// </para>
+/// <para>
+/// Regra que nao pode ser quebrada aqui: o que o codigo desenha vai sempre em Canvas.
+/// Canvas nao soma o conteudo ao tamanho desejado. Numa versao anterior os rotulos iam
+/// num Grid, e desenhar na altura H fazia o controle pedir H de altura; o pai crescia, o
+/// SizeChanged disparava de novo, e o layout entrava em laco infinito.
 /// </para>
 /// </summary>
 public partial class UsageChart : UserControl
 {
     private static readonly double[] Niveis = [100, 80, 60, 40, 20, 0];
 
+    private const double LarguraEscala = 52;
+
     public static readonly DependencyProperty SamplesProperty =
         DependencyProperty.Register(nameof(Samples), typeof(double[]), typeof(UsageChart),
             new PropertyMetadata(null, OnSamplesChanged));
+
+    private bool _desenhando;
+    private Size _ultimoTamanho;
 
     public UsageChart()
     {
@@ -37,10 +48,26 @@ public partial class UsageChart : UserControl
     private static void OnSamplesChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((UsageChart)d).Redraw();
 
-    private void OnAreaResized(object sender, SizeChangedEventArgs e) => Redraw();
+    private void OnAreaResized(object sender, SizeChangedEventArgs e)
+    {
+        // Redesenhar so quando o tamanho muda de verdade. Sem isso, qualquer reentrada de
+        // layout viraria trabalho repetido a cada passe.
+        if (e.NewSize == _ultimoTamanho)
+        {
+            return;
+        }
+
+        _ultimoTamanho = e.NewSize;
+        Redraw();
+    }
 
     private void Redraw()
     {
+        if (_desenhando)
+        {
+            return;
+        }
+
         var largura = Area.ActualWidth;
         var altura = Area.ActualHeight;
 
@@ -49,8 +76,17 @@ public partial class UsageChart : UserControl
             return;
         }
 
-        DesenharGrade(largura, altura);
-        DesenharTraco(largura, altura);
+        _desenhando = true;
+
+        try
+        {
+            DesenharGrade(largura, altura);
+            DesenharTraco(largura, altura);
+        }
+        finally
+        {
+            _desenhando = false;
+        }
     }
 
     private void DesenharGrade(double largura, double altura)
@@ -67,10 +103,13 @@ public partial class UsageChart : UserControl
 
             Grade.Children.Add(new Line
             {
-                X1 = 0, X2 = largura, Y1 = y, Y2 = y,
+                X1 = 0,
+                X2 = largura,
+                Y1 = y,
+                Y2 = y,
                 Stroke = linha,
                 StrokeThickness = 1,
-                Opacity = nivel is 0 or 100 ? 0.6 : 0.3
+                Opacity = nivel is 0 or 100 ? 0.55 : 0.25
             });
 
             var rotulo = new TextBlock
@@ -79,11 +118,13 @@ public partial class UsageChart : UserControl
                 FontSize = 12,
                 Foreground = texto,
                 Opacity = 0.6,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Top,
-                // Sobe meia linha para o texto ficar centrado no risco.
-                Margin = new Thickness(0, y - 8, 0, 0)
+                Width = LarguraEscala - 10,
+                TextAlignment = TextAlignment.Right
             };
+
+            Canvas.SetLeft(rotulo, 0);
+            // Sobe meia linha para o texto ficar centrado no risco.
+            Canvas.SetTop(rotulo, y - 8);
 
             Escala.Children.Add(rotulo);
         }
@@ -106,8 +147,6 @@ public partial class UsageChart : UserControl
             pontos.Add(new Point(i * passo, altura - altura * Math.Clamp(amostras[i], 0, 100) / 100.0));
         }
 
-        var cor = Pincel("AccentBrush");
-
         // Area sob a linha: mesma cor do traco, quase transparente, para dar leitura de
         // volume sem competir com a grade.
         var area = new PointCollection(pontos) { new(largura, altura), new(0, altura) };
@@ -121,7 +160,7 @@ public partial class UsageChart : UserControl
         Traco.Children.Add(new Polyline
         {
             Points = pontos,
-            Stroke = cor,
+            Stroke = Pincel("AccentBrush"),
             StrokeThickness = 2,
             StrokeLineJoin = PenLineJoin.Round
         });
@@ -129,15 +168,17 @@ public partial class UsageChart : UserControl
         // Marca a leitura mais recente, que e a que o usuario esta olhando.
         var ultimo = pontos[^1];
 
-        Traco.Children.Add(new Ellipse
+        var ponta = new Ellipse
         {
             Width = 8,
             Height = 8,
-            Fill = cor,
-            Margin = new Thickness(ultimo.X - 4, ultimo.Y - 4, 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top
-        });
+            Fill = Pincel("AccentBrush")
+        };
+
+        Canvas.SetLeft(ponta, ultimo.X - 4);
+        Canvas.SetTop(ponta, ultimo.Y - 4);
+
+        Traco.Children.Add(ponta);
     }
 
     private static Brush Pincel(string chave) =>

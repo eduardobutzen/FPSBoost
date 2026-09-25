@@ -4,9 +4,16 @@
              x:Name="Root"
              ClipToBounds="True">
 
+    <!--
+        Tudo que o codigo desenha vai em Canvas, nunca em Grid ou StackPanel.
+        Canvas nao soma o conteudo ao tamanho desejado; um Grid soma. Com Grid, desenhar
+        um rotulo na altura H fazia o controle pedir H de altura, o pai crescia, o
+        SizeChanged disparava de novo e o layout entrava em laco infinito - a tela
+        congelava e nada aparecia.
+    -->
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="52" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -15,7 +22,7 @@
         </Grid.RowDefinitions>
 
         <!-- Escala vertical -->
-        <Grid x:Name="Escala" Grid.Row="0" Grid.Column="0" Width="42" Margin="0,0,10,0" />
+        <Canvas x:Name="Escala" Grid.Row="0" Grid.Column="0" />
 
         <!-- Area do grafico -->
         <Grid Grid.Row="0" Grid.Column="1" x:Name="Area" SizeChanged="OnAreaResized">
@@ -24,7 +31,7 @@
         </Grid>
 
         <!-- Escala horizontal -->
-        <Grid Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+        <Grid Grid.Row="1" Grid.Column="1" Margin="0,10,0,0">
             <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Left" Opacity="0.6" Text="60 segundos" />
             <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" Opacity="0.6" Text="30" />
             <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Right" Opacity="0.6" Text="agora" />

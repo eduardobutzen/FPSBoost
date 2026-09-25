@@ -238,9 +238,13 @@
                                 </StackPanel>
                             </Grid>
 
+                            <!-- Altura fixa de proposito. O cartao vive dentro de um
+                                 StackPanel, que oferece altura infinita aos filhos; ali
+                                 uma linha "*" nao resolve nada e o grafico ficaria sem
+                                 altura definida. -->
                             <c:UsageChart Grid.Row="1"
                                           Margin="0,20,0,0"
-                                          MinHeight="200"
+                                          Height="230"
                                           Samples="{Binding UsageSeries}" />
                         </Grid>
                     </Border>

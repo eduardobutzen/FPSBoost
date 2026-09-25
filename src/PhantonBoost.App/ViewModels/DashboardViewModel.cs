@@ -277,7 +277,11 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
         }
 
         _usageWired = true;
-        _usage.Sampled += () => System.Windows.Application.Current?.Dispatcher.Invoke(RefreshUsage);
+        // BeginInvoke, e nao Invoke: Invoke bloqueia a thread do temporizador ate a
+        // interface atender, e com a interface ocupada isso vira fila. Aqui a leitura e
+        // entregue e a thread segue.
+        _usage.Sampled += () => System.Windows.Application.Current?.Dispatcher
+            .BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, RefreshUsage);
     }
 
     private void RefreshUsage()

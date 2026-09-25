@@ -48,8 +48,10 @@ public sealed class UsageMonitor : IDisposable
         // Primeira leitura so estabelece a base: a conta de processador e por diferenca.
         ReadCpu();
 
+        // Uma so batida por vez, rearmada no fim de cada leitura. Com periodo fixo, uma
+        // leitura que demorasse mais de um segundo faria as chamadas se empilharem.
         _timer = new System.Threading.Timer(_ => Sample(), null,
-            TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+            TimeSpan.FromSeconds(1), Timeout.InfiniteTimeSpan);
     }
 
     /// <summary>Avisa que ha uma leitura nova, com a serie ja atualizada.</summary>
@@ -108,6 +110,13 @@ public sealed class UsageMonitor : IDisposable
         {
             // Telemetria e informativa: falhar aqui nao pode derrubar o painel.
             AppLog.Debug($"Leitura de uso falhou: {ex.Message}");
+        }
+        finally
+        {
+            if (!_disposed)
+            {
+                _timer.Change(TimeSpan.FromSeconds(1), Timeout.InfiniteTimeSpan);
+            }
         }
     }
 
