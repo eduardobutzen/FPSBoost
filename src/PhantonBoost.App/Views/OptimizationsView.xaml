@@ -257,8 +257,9 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Grid Margin="6,0,0,0" ToolTip="{Binding Label}">
-                                                        <Border Width="24" Height="24"
+                                                        <Border Width="26" Height="26"
                                                                 CornerRadius="{StaticResource RSm}"
+                                                                RenderOptions.BitmapScalingMode="HighQuality"
                                                                 Visibility="{Binding HasIcon, Converter={StaticResource BoolToVisibility}}">
                                                             <Border.Background>
                                                                 <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />

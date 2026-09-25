@@ -98,6 +98,13 @@ public static class GameIcons
             image.BeginInit();
             image.UriSource = uri;
             image.CacheOption = BitmapCacheOption.OnLoad;
+
+            // Decodifica em 256 em vez do tamanho original. Sobra folga para tela de alta
+            // densidade e evita guardar na memoria uma arte de mil pixels para desenhar
+            // em algumas dezenas. A reducao final fica a cargo do modo de alta qualidade
+            // declarado no XAML.
+            image.DecodePixelWidth = 256;
+
             image.EndInit();
             image.Freeze();
 
