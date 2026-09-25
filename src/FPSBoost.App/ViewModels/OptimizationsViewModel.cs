@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FPSBoost.App.Services;
@@ -87,23 +86,18 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         _activeFilter = GameFilters[0];
         _activeFilter.IsSelected = true;
 
-        // ListCollectionView direto, e nao CollectionViewSource.View: o CollectionViewSource
-        // seria uma variavel local, o coletor de lixo o levaria, e a view criada por ele
-        // passaria a estourar dentro do proprio WPF na hora de reordenar.
-        var view = new ListCollectionView(_allTweaks)
-        {
-            Filter = item => item is TweakItemViewModel tweak && _activeFilter.Matches(tweak.Tweak)
-        };
-
-        view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.GroupOrder), ListSortDirection.Ascending));
-        view.SortDescriptions.Add(new SortDescription(nameof(TweakItemViewModel.Name), ListSortDirection.Ascending));
-        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakItemViewModel.GroupLabel)));
-
-        Tweaks = view;
     }
 
-    /// <summary>Lista agrupada por jogo e filtrada pelo item escolhido na barra lateral.</summary>
-    public ICollectionView Tweaks { get; }
+    /// <summary>
+    /// Otimizacoes que passam pelo filtro atual.
+    /// <para>
+    /// A ordenacao e o agrupamento por jogo sao declarados no XAML, e o filtro e feito
+    /// reconstruindo esta lista. A versao anterior usava uma view com filtro e Refresh, e
+    /// aquilo estourava dentro do proprio WPF ao reordenar com a lista ja ligada a tela.
+    /// Reconstruir vinte e quatro itens custa nada e nao tem misterio.
+    /// </para>
+    /// </summary>
+    public ObservableCollection<TweakItemViewModel> VisibleTweaks { get; } = [];
 
     public IReadOnlyList<FilterItemViewModel> GameFilters { get; }
 
@@ -165,7 +159,7 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
             }
 
             RefreshCounts();
-            Tweaks.Refresh();
+            ApplyFilter();
             UpdateStatusLine();
             _services.UpdateScore(statuses);
         }
@@ -189,7 +183,7 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         }
 
         _activeFilter = filter;
-        Tweaks.Refresh();
+        ApplyFilter();
         UpdateStatusLine();
     }
 
@@ -332,6 +326,16 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         }
 
         StatusMessage = string.Join(" ", parts);
+    }
+
+    private void ApplyFilter()
+    {
+        VisibleTweaks.Clear();
+
+        foreach (var item in _allTweaks.Where(t => _activeFilter.Matches(t.Tweak)))
+        {
+            VisibleTweaks.Add(item);
+        }
     }
 
     private void RefreshCounts()

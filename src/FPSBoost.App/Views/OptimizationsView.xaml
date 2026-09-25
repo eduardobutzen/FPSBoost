@@ -2,12 +2,25 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:FPSBoost.App.ViewModels"
+             xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              d:DataContext="{d:DesignInstance Type=vm:OptimizationsViewModel}"
              mc:Ignorable="d">
 
     <UserControl.Resources>
+        <!-- Ordenacao e agrupamento declarados aqui: o WPF cuida do ciclo de vida da view,
+             e o codigo nao precisa mais chamar Refresh em nada. -->
+        <CollectionViewSource x:Key="PorJogo" Source="{Binding VisibleTweaks}">
+            <CollectionViewSource.SortDescriptions>
+                <scm:SortDescription PropertyName="GroupOrder" Direction="Ascending" />
+                <scm:SortDescription PropertyName="Name" Direction="Ascending" />
+            </CollectionViewSource.SortDescriptions>
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="GroupLabel" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+
         <!-- Item da barra lateral: icone, nome e quantas otimizacoes ha ali -->
         <DataTemplate x:Key="FilterTemplate">
             <RadioButton Style="{StaticResource FilterItem}"
@@ -165,7 +178,7 @@
 
             <!-- Linhas -->
             <ScrollViewer Grid.Row="2" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
-                <ItemsControl ItemsSource="{Binding Tweaks}">
+                <ItemsControl ItemsSource="{Binding Source={StaticResource PorJogo}}">
                     <ItemsControl.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>

@@ -9,32 +9,24 @@
              mc:Ignorable="d">
 
     <UserControl.Resources>
-        <!-- Botao redondo da barra superior (redes, idioma) -->
-        <Style x:Key="RoundIconButton" TargetType="Button">
-            <Setter Property="Width" Value="34" />
-            <Setter Property="Height" Value="34" />
+        <!-- Icone de sistema da barra superior, tambem sem moldura -->
+        <Style x:Key="PlainIconButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Margin" Value="14,0,0,0" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root"
-                                Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource BorderBrush2}"
-                                BorderThickness="1"
-                                CornerRadius="10">
+                        <Border Background="Transparent" Padding="2">
                             <TextBlock x:Name="Glyph"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                       FontSize="13"
+                                       FontSize="16"
                                        Foreground="{StaticResource TextSecondaryBrush}"
                                        Text="{TemplateBinding Content}" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
-                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                                 <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -42,6 +34,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
     </UserControl.Resources>
 
     <Grid>
@@ -78,26 +71,26 @@
                     <StackPanel Orientation="Horizontal"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center">
-                        <Button Style="{StaticResource RoundIconButton}"
-                                Content="&#xE8BD;"
+                        <Button Style="{StaticResource BrandIconButton}"
+                                Content="{StaticResource IconDiscord}"
+                                Tag="{StaticResource DiscordBrush}"
                                 ToolTip="Discord"
-                                Command="{Binding OpenLinkCommand}" />
-                        <Button Style="{StaticResource RoundIconButton}"
-                                Content="&#xE714;"
+                                Command="{Binding OpenLinkCommand}"
+                                CommandParameter="{Binding DiscordUrl}" />
+                        <Button Style="{StaticResource BrandIconButton}"
+                                Content="{StaticResource IconYouTube}"
+                                Tag="{StaticResource YouTubeBrush}"
                                 ToolTip="YouTube"
-                                Command="{Binding OpenLinkCommand}" />
-                        <Button Style="{StaticResource RoundIconButton}"
-                                Content="&#xE90A;"
+                                Command="{Binding OpenLinkCommand}"
+                                CommandParameter="{Binding YouTubeUrl}" />
+                        <Button Style="{StaticResource BrandIconButton}"
+                                Content="{StaticResource IconInstagram}"
+                                Tag="{StaticResource InstagramBrush}"
                                 ToolTip="Instagram"
-                                Command="{Binding OpenLinkCommand}" />
+                                Command="{Binding OpenLinkCommand}"
+                                CommandParameter="{Binding InstagramUrl}" />
 
-                        <Button Style="{StaticResource GhostButton}"
-                                Margin="10,0,0,0"
-                                Padding="16,8"
-                                Content="Sobre"
-                                Command="{Binding AboutCommand}" />
-
-                        <Button Style="{StaticResource RoundIconButton}"
+                        <Button Style="{StaticResource PlainIconButton}"
                                 Content="&#xE774;"
                                 ToolTip="Idioma"
                                 Command="{Binding OpenLinkCommand}" />

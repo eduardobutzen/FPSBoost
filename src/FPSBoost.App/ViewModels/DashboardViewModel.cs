@@ -103,6 +103,14 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     /// </summary>
     public string SubscriptionStatus => "Nao ativa";
 
+    // Enderecos dos canais oficiais. Vazio ate existirem; o botao avisa em vez de abrir
+    // uma pagina quebrada. Trocar aqui e o unico passo para liga-los.
+    public string DiscordUrl => string.Empty;
+
+    public string YouTubeUrl => string.Empty;
+
+    public string InstagramUrl => string.Empty;
+
     public IReadOnlyList<NewsItem> News { get; } = NewsFeed.Latest();
 
     public IReadOnlyList<TipItem> Tips { get; } = NewsFeed.Tips();
@@ -112,15 +120,6 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
         "Assinatura",
         "O licenciamento entra na proxima fase do desenvolvimento. Quando estiver pronto, e "
         + "aqui que voce vai ativar a sua chave.");
-
-    [RelayCommand]
-    private static void About() => Inform(
-        "Sobre o FPSBoost",
-        "Painel de otimizacao para CS2, Fortnite e GTA V.\n\n"
-        + "Nada e alterado sem que o estado anterior seja gravado antes, e tudo pode ser "
-        + "desfeito na aba Historico.\n\n"
-        + "O painel nao le nem escreve na memoria dos jogos e nao injeta nada neles, entao "
-        + "convive com VAC, EAC e BattlEye.");
 
     [RelayCommand]
     private static void OpenLink(string? url)

@@ -9,6 +9,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Theme.xaml" />
+                <ResourceDictionary Source="Themes/BrandIcons.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <conv:SeverityToBrushConverter x:Key="SeverityToBrush" />
