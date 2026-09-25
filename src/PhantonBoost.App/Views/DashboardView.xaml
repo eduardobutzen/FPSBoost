@@ -184,14 +184,18 @@
                 </Grid>
 
                 <!-- ============ Banner e novidades ============ -->
-                <Grid Margin="0,14,0,0">
+                <Grid Margin="0,20,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.45*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Uso do sistema -->
-                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,20,0">
+                    <!-- Uso do sistema: duas colunas, para a borda direita cair no mesmo
+                         lugar que a do cartao de suporte, logo acima. -->
+                    <Border Grid.Column="0" Grid.ColumnSpan="2"
+                            Style="{StaticResource Card}"
+                            Margin="0,0,20,0">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -250,7 +254,7 @@
                     </Border>
 
                     <!-- Novidades -->
-                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />

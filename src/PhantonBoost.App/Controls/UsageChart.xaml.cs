@@ -122,9 +122,14 @@ public partial class UsageChart : UserControl
                 TextAlignment = TextAlignment.Right
             };
 
+            const double MeiaLinha = 8;
+            const double AlturaTexto = 16;
+
             Canvas.SetLeft(rotulo, 0);
-            // Sobe meia linha para o texto ficar centrado no risco.
-            Canvas.SetTop(rotulo, y - 8);
+
+            // Centra o texto no risco, mas sem deixar sair da area: o rotulo de 100% fica
+            // no topo, e subir meia linha ali o cortava pela metade.
+            Canvas.SetTop(rotulo, Math.Clamp(y - MeiaLinha, 0, Math.Max(0, altura - AlturaTexto)));
 
             Escala.Children.Add(rotulo);
         }
