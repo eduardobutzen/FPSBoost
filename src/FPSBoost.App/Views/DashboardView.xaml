@@ -123,14 +123,19 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Banner -->
+                    <!--
+                        Banner na mesma superficie do cartao ao lado. O bloco azul saturado
+                        contrariava o proprio documento que estamos seguindo: o acento e
+                        reservado a elemento interativo, e ritmo se faz alternando superficie,
+                        nao matiz. Aqui o azul sobrou onde importa - a palavra Boost e o botao.
+                    -->
                     <Border Grid.Column="0"
-                            Margin="0,0,0,0"
-                            Background="{StaticResource TileDeepBrush}"
+                            Margin="0,0,20,0"
+                            Background="{StaticResource CardBrush}"
                             BorderBrush="{StaticResource BorderBrush2}"
                             BorderThickness="1"
-                            CornerRadius="{StaticResource RSm}"
-                            Padding="26,24">
+                            CornerRadius="{StaticResource RLg}"
+                            Padding="32,30">
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}">
                                 <Run Text="FPS" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
@@ -151,7 +156,7 @@
                     </Border>
 
                     <!-- Novidades -->
-                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="18,16">
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
