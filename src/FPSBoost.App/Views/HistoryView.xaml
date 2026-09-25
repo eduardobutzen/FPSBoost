@@ -64,7 +64,7 @@
                                                     VerticalAlignment="Center"
                                                     BorderBrush="{StaticResource TextSecondaryBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="20"
+                                                    CornerRadius="{StaticResource R}"
                                                     Padding="8,2"
                                                     Visibility="{Binding IsReverted, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="DESFEITA"
@@ -113,7 +113,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Border Background="#D90B0E14"
+        <Border Background="{StaticResource OverlayBrush}"
                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Style="{StaticResource H2}"
                        VerticalAlignment="Center"

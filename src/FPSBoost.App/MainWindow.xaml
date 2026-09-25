@@ -20,7 +20,7 @@
         <shell:WindowChrome CaptionHeight="46"
                             ResizeBorderThickness="6"
                             GlassFrameThickness="0"
-                            CornerRadius="0"
+                            CornerRadius="{StaticResource R}"
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
@@ -48,13 +48,13 @@
                         Width="40" Height="40"
                         Margin="0,0,0,22"
                         HorizontalAlignment="Center"
-                        Background="{StaticResource AccentGradient}"
-                        CornerRadius="12">
+                        Background="{StaticResource AccentBrush}"
+                        CornerRadius="{StaticResource R}">
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                FontSize="17"
                                FontWeight="Bold"
-                               Foreground="White"
+                               Foreground="{StaticResource OnAccentBrush}"
                                Text="F" />
                 </Border>
 
@@ -88,12 +88,12 @@
                                          Stroke="{StaticResource BorderBrush2}"
                                          StrokeThickness="2" />
                                 <Ellipse Margin="3"
-                                         Fill="{StaticResource AccentGradient}" />
+                                         Fill="{StaticResource AccentBrush}" />
                                 <TextBlock HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            FontSize="14"
                                            FontWeight="Bold"
-                                           Foreground="White"
+                                           Foreground="{StaticResource OnAccentBrush}"
                                            Text="{Binding UserInitials}" />
                             </Grid>
                             <ControlTemplate.Triggers>

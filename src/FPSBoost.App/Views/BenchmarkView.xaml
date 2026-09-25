@@ -105,7 +105,7 @@
                                             Margin="0,2,14,0"
                                             BorderBrush="{StaticResource InfoBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="20"
+                                            CornerRadius="{StaticResource R}"
                                             Padding="9,3">
                                         <TextBlock Text="{Binding PhaseLabel}"
                                                    FontSize="9"
@@ -136,7 +136,7 @@
         </ScrollViewer>
 
         <!-- Medindo -->
-        <Border Background="#D90B0E14"
+        <Border Background="{StaticResource OverlayBrush}"
                 Visibility="{Binding IsCapturing, Converter={StaticResource BoolToVisibility}}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Style="{StaticResource H1}"

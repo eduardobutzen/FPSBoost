@@ -19,7 +19,7 @@
         <Grid x:Name="Surface" Height="48" Background="Transparent" ClipToBounds="True">
             <!-- Pilula -->
             <Border x:Name="Pill"
-                    Background="{StaticResource AccentGradient}"
+                    Background="{StaticResource AccentBrush}"
                     CornerRadius="24" />
 
             <!-- Rotulo: comeca a esquerda e desliza para a direita ao passar o mouse -->
@@ -29,7 +29,7 @@
                        VerticalAlignment="Center"
                        FontSize="14"
                        FontWeight="SemiBold"
-                       Foreground="White"
+                       Foreground="{StaticResource OnAccentBrush}"
                        Text="{Binding Text, ElementName=Root}">
                 <TextBlock.RenderTransform>
                     <TranslateTransform x:Name="LabelShift" />
@@ -47,7 +47,7 @@
                     <TranslateTransform x:Name="BadgeShift" />
                 </Grid.RenderTransform>
 
-                <Ellipse Fill="{StaticResource TextPrimaryBrush}" />
+                <Ellipse Fill="{StaticResource OnAccentBrush}" />
 
                 <!-- Seta diagonal do Lucide (arrow-up-right), desenhada a traco -->
                 <Path x:Name="Arrow"
@@ -55,7 +55,7 @@
                       Height="16"
                       Data="M7 7 H17 V17 M7 17 L17 7"
                       Stretch="Uniform"
-                      Stroke="{StaticResource BgBrush}"
+                      Stroke="{StaticResource TextPrimaryBrush}"
                       StrokeThickness="2.2"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"

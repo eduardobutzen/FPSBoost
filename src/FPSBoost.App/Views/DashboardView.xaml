@@ -57,8 +57,8 @@
                                        FontWeight="Normal"
                                        Text="Versao:" />
                             <Border Margin="7,0,0,0"
-                                    Background="#332F6BFF"
-                                    CornerRadius="6"
+                                    Background="{StaticResource AccentTintBrush}"
+                                    CornerRadius="{StaticResource R}"
                                     Padding="7,2">
                                 <TextBlock FontSize="10"
                                            FontWeight="Bold"
@@ -132,7 +132,7 @@
                             Background="{StaticResource CardBrush}"
                             BorderBrush="{StaticResource WarningBrush}"
                             BorderThickness="1.5"
-                            CornerRadius="14"
+                            CornerRadius="{StaticResource R}"
                             Padding="18"
                             Margin="0,0,12,0">
                         <Grid>
@@ -198,7 +198,7 @@
                             Background="{StaticResource HeroGradient}"
                             BorderBrush="{StaticResource BorderBrush2}"
                             BorderThickness="1"
-                            CornerRadius="16"
+                            CornerRadius="{StaticResource R}"
                             Padding="26,24">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -251,8 +251,8 @@
                             <Grid Grid.Row="0">
                                 <TextBlock Style="{StaticResource H2}" Text="Novidades" />
                                 <Border HorizontalAlignment="Right"
-                                        Background="#332F6BFF"
-                                        CornerRadius="6"
+                                        Background="{StaticResource AccentTintBrush}"
+                                        CornerRadius="{StaticResource R}"
                                         Padding="8,2">
                                     <TextBlock FontSize="9.5"
                                                FontWeight="Bold"
@@ -276,8 +276,8 @@
                                                                Opacity="0.6"
                                                                Text="{Binding DateLabel}" />
                                                     <Border Margin="8,0,0,0"
-                                                            Background="#2631D48C"
-                                                            CornerRadius="5"
+                                                            Background="{StaticResource SuccessTintBrush}"
+                                                            CornerRadius="{StaticResource R}"
                                                             Padding="6,1">
                                                         <TextBlock FontSize="8.5"
                                                                    FontWeight="Bold"
@@ -400,7 +400,7 @@
 
                                     <Border Grid.Column="0"
                                             Width="4"
-                                            CornerRadius="2"
+                                            CornerRadius="{StaticResource R}"
                                             Margin="0,2,16,2"
                                             VerticalAlignment="Stretch"
                                             Background="{Binding Severity, Converter={StaticResource SeverityToBrush}}" />
@@ -413,10 +413,10 @@
 
                                             <Border HorizontalAlignment="Right"
                                                     VerticalAlignment="Top"
-                                                    Background="#332F6BFF"
+                                                    Background="{StaticResource AccentTintBrush}"
                                                     BorderBrush="{StaticResource AccentBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="20"
+                                                    CornerRadius="{StaticResource R}"
                                                     Padding="10,3"
                                                     Visibility="{Binding FixableInApp, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="1 CLIQUE"
