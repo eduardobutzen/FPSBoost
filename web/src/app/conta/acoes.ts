@@ -23,5 +23,9 @@ export async function soltarMaquina(dados: FormData): Promise<void> {
   // qualquer caminho que chame a operacao, e nao so para este formulario.
   await soltarMaquinaDaConta(eu.usuarioId, id);
 
+  // As duas telas mostram a lista: a visao geral resume as tres ultimas e
+  // /conta/computadores traz todas. Revalidar so uma deixaria a outra mostrando a
+  // maquina que o cliente acabou de soltar.
   revalidatePath("/conta");
+  revalidatePath("/conta/computadores");
 }

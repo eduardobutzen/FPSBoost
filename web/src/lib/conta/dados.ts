@@ -1,13 +1,15 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
+import { cache } from "react";
 
-import { ativacoes, db, licencas, versoes } from "@/lib/db";
+import { ativacoes, db, licencas } from "@/lib/db";
 
 /**
- * O que a area do cliente mostra.
+ * A licenca e as maquinas, do ponto de vista do cliente.
  *
- * Fica separado das telas para poder ser lido de uma vez so: a pagina faz uma chamada
- * e recebe tudo, em vez de cada componente consultar o banco por conta. Com o banco em
- * outro continente, cada ida a mais aparece como pagina lenta.
+ * As leituras sao embrulhadas em <code>cache</code> porque o layout do painel e a
+ * pagina aberta perguntam a mesma coisa na mesma requisicao - o selo de estado no topo
+ * e o cartao no meio da tela saem da mesma linha. Sem isso seria uma ida a mais ao
+ * banco, que fica em outro continente, em toda navegacao.
  */
 
 export interface MaquinaNaConta {
@@ -16,30 +18,38 @@ export interface MaquinaNaConta {
   impressaoDigital: string;
   primeiroAcesso: Date;
   ultimoAcesso: Date;
+  /**
+   * O app esta aberto nessa maquina agora.
+   *
+   * Decidido aqui e nao na tela: e uma regra sobre o dado - quanto tempo sem
+   * revalidar ainda conta como em uso - e nao sobre como desenhar o selo. Na tela
+   * tambem seria uma leitura de relogio no meio da renderizacao, que e justamente o
+   * tipo de coisa que faz duas renderizacoes da mesma pagina discordarem.
+   */
+  emUso: boolean;
 }
 
+/**
+ * Quanto tempo sem revalidar ainda conta como "em uso".
+ *
+ * O app bate no servidor num intervalo bem menor que isto; a folga existe para que
+ * internet ruim nao apague o selo de quem esta jogando.
+ */
+export const JANELA_EM_USO_MS = 3_600_000;
+
 export interface LicencaNaConta {
+  id: string;
   numero: string;
   plano: "mensal" | "anual";
   status: "ativa" | "inadimplente" | "suspensa";
   validaAte: Date;
   maxMaquinas: number;
-  maquinas: MaquinaNaConta[];
+  criadaEm: Date;
 }
 
-export interface VersaoParaBaixar {
-  versao: string;
-  publicadaEm: Date;
-  notas: string | null;
-  tamanhoBytes: number;
-}
-
-export interface PainelDoCliente {
-  licenca: LicencaNaConta | null;
-  versao: VersaoParaBaixar | null;
-}
-
-export async function carregarPainel(usuarioId: string): Promise<PainelDoCliente> {
+export const licencaAtual = cache(async function licencaAtual(
+  usuarioId: string,
+): Promise<LicencaNaConta | null> {
   const [linha] = await db
     .select()
     .from(licencas)
@@ -50,50 +60,35 @@ export async function carregarPainel(usuarioId: string): Promise<PainelDoCliente
     .orderBy(desc(licencas.validaAte), desc(licencas.criadaEm))
     .limit(1);
 
-  const [ultima] = await db
-    .select()
-    .from(versoes)
-    .where(eq(versoes.canal, "estavel"))
-    .orderBy(desc(versoes.publicadaEm))
-    .limit(1);
+  return linha ?? null;
+});
 
-  const versao = ultima
-    ? {
-        versao: ultima.versao,
-        publicadaEm: ultima.publicadaEm,
-        notas: ultima.notas,
-        tamanhoBytes: ultima.tamanhoBytes,
-      }
-    : null;
+/** So as maquinas ainda ativas. Quem foi solto sai da lista, nao vira linha apagada. */
+export const maquinasDaConta = cache(async function maquinasDaConta(
+  usuarioId: string,
+  agora: Date = new Date(),
+): Promise<MaquinaNaConta[]> {
+  const licenca = await licencaAtual(usuarioId);
 
-  if (!linha) {
-    return { licenca: null, versao };
+  if (!licenca) {
+    return [];
   }
 
-  const maquinas = await db
+  const linhas = await db
     .select()
     .from(ativacoes)
-    .where(and(eq(ativacoes.licencaId, linha.id), isNull(ativacoes.soltaEm)))
+    .where(and(eq(ativacoes.licencaId, licenca.id), isNull(ativacoes.soltaEm)))
     .orderBy(desc(ativacoes.ultimoAcesso));
 
-  return {
-    versao,
-    licenca: {
-      numero: linha.numero,
-      plano: linha.plano,
-      status: linha.status,
-      validaAte: linha.validaAte,
-      maxMaquinas: linha.maxMaquinas,
-      maquinas: maquinas.map((m) => ({
-        id: m.id,
-        apelido: m.apelido,
-        impressaoDigital: m.impressaoDigital,
-        primeiroAcesso: m.primeiroAcesso,
-        ultimoAcesso: m.ultimoAcesso,
-      })),
-    },
-  };
-}
+  return linhas.map((m) => ({
+    id: m.id,
+    apelido: m.apelido,
+    impressaoDigital: m.impressaoDigital,
+    primeiroAcesso: m.primeiroAcesso,
+    ultimoAcesso: m.ultimoAcesso,
+    emUso: agora.getTime() - m.ultimoAcesso.getTime() < JANELA_EM_USO_MS,
+  }));
+});
 
 /**
  * Solta uma maquina pela area do cliente.
@@ -125,4 +120,15 @@ export async function soltarMaquinaDaConta(
     .where(eq(ativacoes.id, alvo.id));
 
   return true;
+}
+
+/**
+ * Quantos dias faltam, arredondado para cima.
+ *
+ * Para cima porque "vence hoje" e informacao diferente de "venceu": enquanto sobrar
+ * qualquer fracao de dia o acesso ainda vale, e arredondar para baixo transformaria
+ * as ultimas horas em zero na tela de quem ainda esta pagando.
+ */
+export function diasAte(quando: Date, agora: Date = new Date()): number {
+  return Math.ceil((quando.getTime() - agora.getTime()) / 86_400_000);
 }

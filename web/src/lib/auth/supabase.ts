@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 
 import { db, usuarios } from "@/lib/db";
@@ -70,8 +71,14 @@ export interface Logado {
  * <p>Espelha na primeira visita em vez de depender de gatilho no banco: gatilho em
  * esquema de terceiro e coisa que some numa atualizacao do Supabase sem ninguem
  * perceber, e o sintoma seria cliente pagante sem linha em `usuarios`.</p>
+ *
+ * <p>Embrulhado em <code>cache</code> porque o layout e a pagina do painel chamam os
+ * dois na mesma requisicao. Sem isso seriam duas idas ao servidor de autenticacao e
+ * duas consultas ao banco - que fica em outro continente - para responder a mesma
+ * pergunta. O cache vale so dentro de uma requisicao, entao nao guarda sessao de
+ * ninguem entre visitas.</p>
  */
-export async function usuarioLogado(): Promise<Logado | null> {
+export const usuarioLogado = cache(async function usuarioLogado(): Promise<Logado | null> {
   const supabase = await clienteDoServidor();
 
   // getUser e nao getSession: getSession le o cookie sem conferir, e cookie e coisa
@@ -107,4 +114,4 @@ export async function usuarioLogado(): Promise<Logado | null> {
     .returning();
 
   return { usuarioId: criado.id, email: criado.email, nome: criado.nome };
-}
+});
