@@ -64,23 +64,33 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
     {
         _services = services;
 
+        // Dois eixos que respondem perguntas diferentes: "para qual jogo?" e "o que ela
+        // mexe?". Antes eles se cruzavam - havia "Geral do sistema" no primeiro e
+        // "Jogos" no segundo, que sao os dois lados da mesma divisao, entao a soma de um
+        // eixo reaparecia no outro. Agora o primeiro so fala de alcance e o segundo so
+        // de assunto.
         GameFilters =
         [
-            new("Todas", "", _ => true),
-            new("Counter-Strike 2", "", t => t.Games.HasFlag(GameTag.Cs2) && t.Games != GameTag.General),
-            new("Fortnite", "", t => t.Games.HasFlag(GameTag.Fortnite) && t.Games != GameTag.General),
-            new("GTA V", "", t => t.Games.HasFlag(GameTag.GtaV) && t.Games != GameTag.General),
-            new("Geral do sistema", "", t => t.Games == GameTag.General)
+            new("Todas", "\uE71D", _ => true),
+            new("Counter-Strike 2", "\uE7FC", t => t.Games.HasFlag(GameTag.Cs2) && t.Games != GameTag.General),
+            new("Fortnite", "\uE7FC", t => t.Games.HasFlag(GameTag.Fortnite) && t.Games != GameTag.General),
+            new("GTA V", "\uE7FC", t => t.Games.HasFlag(GameTag.GtaV) && t.Games != GameTag.General),
+            new("Vale para todos", "\uE713", t => t.Games == GameTag.General)
         ];
 
         CategoryFilters =
         [
-            new("Energia", "", t => t.Category == TweakCategory.Power),
-            new("Windows", "", t => t.Category == TweakCategory.System),
-            new("Placa de video", "", t => t.Category == TweakCategory.Gpu),
-            new("Monitor", "", t => t.Category == TweakCategory.Display),
-            new("Rede", "", t => t.Category == TweakCategory.Network),
-            new("Jogos", "", t => t.Category == TweakCategory.Game)
+            new("Energia", "\uE945", t => t.Category == TweakCategory.Power),
+            new("Windows", "\uE713", t => t.Category == TweakCategory.System),
+            new("Placa de video", "\uE950", t => t.Category == TweakCategory.Gpu),
+            new("Monitor", "\uE7F4", t => t.Category == TweakCategory.Display),
+            new("Rede", "\uE774", t => t.Category == TweakCategory.Network),
+            new("Disco", "\uEDA2", t => t.Category == TweakCategory.Storage),
+            new("Inicializacao", "\uE768", t => t.Category == TweakCategory.Startup),
+            new("Mouse e teclado", "\uE765", t => t.Category == TweakCategory.Input),
+            new("Privacidade", "\uE72E", t => t.Category == TweakCategory.Privacy),
+            new("Interface", "\uE790", t => t.Category == TweakCategory.Interface),
+            new("Arquivos de jogo", "\uE7FC", t => t.Category == TweakCategory.Game)
         ];
 
         _activeFilter = GameFilters[0];
@@ -107,9 +117,6 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         TweakProfile.All.Select(p => new ProfileOptionViewModel(p)).ToList();
 
     [ObservableProperty]
-    private bool _isLoading = true;
-
-    [ObservableProperty]
     private bool _isApplying;
 
     [ObservableProperty]
@@ -133,8 +140,6 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
     [RelayCommand]
     public async Task LoadAsync()
     {
-        IsLoading = true;
-
         try
         {
             var (_, engine) = await _services.EnsureReadyAsync();
@@ -166,10 +171,6 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
         {
             AppLog.Error("Falha ao carregar as otimizacoes.", ex);
             StatusMessage = $"Nao foi possivel ler o estado das otimizacoes: {ex.Message}";
-        }
-        finally
-        {
-            IsLoading = false;
         }
     }
 

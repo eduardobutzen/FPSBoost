@@ -51,6 +51,52 @@ public static class TweakCatalog
         new SysMainTweak(profile),
         new DiagTrackTweak(),
         new XboxServicesTweak(),
-        new MpoTweak()
+        new MpoTweak(),
+
+        // Energia
+        new UsbSelectiveSuspendTweak(),
+        new HibernateTweak(),
+        new FastStartupTweak(),
+
+        // Agendamento e resposta do sistema
+        new SystemResponsivenessTweak(),
+        new GamesTaskPriorityTweak(),
+        new ForegroundBoostTweak(),
+        new FullscreenExclusiveTweak(),
+        new ErrorReportingTweak(),
+        new RemoteAssistanceTweak(),
+
+        // Rede
+        new NagleTweak(),
+        new DeliveryOptimizationTweak(),
+        new QosReservationTweak(),
+
+        // Disco
+        new NtfsLastAccessTweak(),
+        new Ntfs8Dot3Tweak(),
+
+        // Privacidade
+        new TelemetryLevelTweak(),
+        new AdvertisingIdTweak(),
+        new ActivityHistoryTweak(),
+        new SuggestionsTweak(),
+        new CortanaTweak(),
+
+        // Interface e entrada
+        new WindowAnimationsTweak(),
+        new ToastNotificationsTweak(),
+        new KeyboardResponseTweak(),
+        new StickyKeysTweak(),
+
+        // Inicializacao
+        new StartupDelayTweak(),
+        new EdgeStartupBoostTweak(),
+
+        // Placa de video e servicos
+        new TdrDelayTweak(),
+        new NvidiaTelemetryTweak(),
+        new PrintSpoolerTweak(),
+        new RemoteRegistryTweak(),
+        new WindowsSearchTweak()
     ];
 }

@@ -84,24 +84,28 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Style="{StaticResource Card}" Padding="10,14" VerticalAlignment="Top">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Caption}"
-                               Margin="11,0,0,8"
-                               Opacity="0.7"
-                               Text="POR JOGO" />
+            <!-- Rolavel: com onze categorias a lista passa da altura da janela em
+                 resolucao baixa, e sem isso os ultimos filtros ficariam cortados. -->
+            <Border Grid.Row="0" Style="{StaticResource Card}" Padding="10,14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" c:ScrollFade.Enabled="True">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Caption}"
+                                   Margin="11,0,0,8"
+                                   Opacity="0.7"
+                                   Text="POR JOGO" />
 
-                    <ItemsControl ItemsSource="{Binding GameFilters}"
-                                  ItemTemplate="{StaticResource FilterTemplate}" />
+                        <ItemsControl ItemsSource="{Binding GameFilters}"
+                                      ItemTemplate="{StaticResource FilterTemplate}" />
 
-                    <TextBlock Style="{StaticResource Caption}"
-                               Margin="11,18,0,8"
-                               Opacity="0.7"
-                               Text="POR TIPO" />
+                        <TextBlock Style="{StaticResource Caption}"
+                                   Margin="11,18,0,8"
+                                   Opacity="0.7"
+                                   Text="POR TIPO" />
 
-                    <ItemsControl ItemsSource="{Binding CategoryFilters}"
-                                  ItemTemplate="{StaticResource FilterTemplate}" />
-                </StackPanel>
+                        <ItemsControl ItemsSource="{Binding CategoryFilters}"
+                                      ItemTemplate="{StaticResource FilterTemplate}" />
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
 
             <!-- Rodape com o resumo e a acao -->
@@ -178,7 +182,7 @@
             </StackPanel>
 
             <!-- Linhas -->
-            <ScrollViewer Grid.Row="2" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+            <ScrollViewer Grid.Row="2" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0" c:ScrollFade.Enabled="True">
                 <ItemsControl ItemsSource="{Binding Source={StaticResource PorJogo}}">
                     <ItemsControl.GroupStyle>
                         <GroupStyle>
@@ -257,13 +261,20 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Grid Margin="6,0,0,0" ToolTip="{Binding Label}">
+                                                        <!-- Image como filho, e nao ImageBrush no Background: ImageBrush e
+                                                             Freezable, nao entra na arvore visual e por isso nao herda o
+                                                             DataContext - o binding do logotipo falhava em silencio e a
+                                                             etiqueta aparecia como um quadrado vazio. O recorte arredondado
+                                                             que o Background dava vem agora do Clip. -->
                                                         <Border Width="26" Height="26"
                                                                 CornerRadius="{StaticResource RSm}"
-                                                                RenderOptions.BitmapScalingMode="HighQuality"
                                                                 Visibility="{Binding HasIcon, Converter={StaticResource BoolToVisibility}}">
-                                                            <Border.Background>
-                                                                <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
-                                                            </Border.Background>
+                                                            <Border.Clip>
+                                                                <RectangleGeometry Rect="0,0,26,26" RadiusX="8" RadiusY="8" />
+                                                            </Border.Clip>
+                                                            <Image Source="{Binding Icon}"
+                                                                   Stretch="UniformToFill"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality" />
                                                         </Border>
 
                                                         <Border Background="{StaticResource AccentTintBrush}"

@@ -50,13 +50,17 @@ public sealed partial class TweakItemViewModel(TweakStatus status) : ObservableO
     /// </summary>
     public string Glyph => Tweak.Category switch
     {
-        TweakCategory.Power => "",       // raio
-        TweakCategory.Gpu => "",         // processador
-        TweakCategory.Display => "",     // monitor
-        TweakCategory.Network => "",     // globo
-        TweakCategory.Storage => "",     // disco
-        TweakCategory.Game => "",        // controle
-        _ => ""                          // engrenagem
+        TweakCategory.Power => "\uE945",       // raio
+        TweakCategory.Gpu => "\uE950",         // processador
+        TweakCategory.Display => "\uE7F4",     // monitor
+        TweakCategory.Network => "\uE774",     // globo
+        TweakCategory.Storage => "\uEDA2",     // disco
+        TweakCategory.Startup => "\uE768",      // play
+        TweakCategory.Input => "\uE765",        // teclado
+        TweakCategory.Privacy => "\uE72E",      // cadeado
+        TweakCategory.Interface => "\uE790",    // paleta
+        TweakCategory.Game => "\uE7FC",         // controle
+        _ => "\uE713"                           // engrenagem
     };
 
     /// <summary>

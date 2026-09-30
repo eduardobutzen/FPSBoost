@@ -118,7 +118,7 @@ public sealed class MouseAccelerationTweak : RegistryTweak
 
     public override string ExpectedGain => "Nao muda FPS; muda sua consistencia de mira";
 
-    public override TweakCategory Category => TweakCategory.System;
+    public override TweakCategory Category => TweakCategory.Input;
 
     public override RiskLevel Risk => RiskLevel.Safe;
 
@@ -143,7 +143,7 @@ public sealed class BackgroundAppsTweak : RegistryTweak
 
     public override string ExpectedGain => "Libera RAM e evita travadas curtas no meio da partida";
 
-    public override TweakCategory Category => TweakCategory.System;
+    public override TweakCategory Category => TweakCategory.Startup;
 
     public override RiskLevel Risk => RiskLevel.Safe;
 
@@ -167,7 +167,7 @@ public sealed class VisualEffectsTweak : RegistryTweak
 
     public override string ExpectedGain => "Alt-tab mais rapido e um pouco de GPU liberada";
 
-    public override TweakCategory Category => TweakCategory.System;
+    public override TweakCategory Category => TweakCategory.Interface;
 
     public override RiskLevel Risk => RiskLevel.Safe;
 
@@ -218,7 +218,7 @@ public sealed class WidgetsTweak : RegistryTweak
 
     public override string ExpectedGain => "Menos CPU e RAM ocupadas em segundo plano";
 
-    public override TweakCategory Category => TweakCategory.System;
+    public override TweakCategory Category => TweakCategory.Interface;
 
     public override RiskLevel Risk => RiskLevel.Safe;
 

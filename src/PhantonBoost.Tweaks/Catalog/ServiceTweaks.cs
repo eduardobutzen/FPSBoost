@@ -76,6 +76,8 @@ public sealed class SysMainTweak(SystemProfile profile) : ServiceTweak
 
     public override string ExpectedGain => "Menos uso de disco em segundo plano e RAM livre";
 
+    public override TweakCategory Category => TweakCategory.Storage;
+
     protected override IReadOnlyList<string> ServiceNames => ["SysMain"];
 
     /// <summary>
@@ -109,6 +111,8 @@ public sealed class DiagTrackTweak : ServiceTweak
         + "jogo precise.";
 
     public override string ExpectedGain => "Menos CPU, disco e rede em segundo plano";
+
+    public override TweakCategory Category => TweakCategory.Privacy;
 
     protected override IReadOnlyList<string> ServiceNames => ["DiagTrack", "dmwappushservice"];
 }
