@@ -59,3 +59,16 @@ public sealed class InverseBoolToVisibilityConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value is Visibility.Collapsed;
 }
+
+/// <summary>
+/// Inverte um booleano. Usado onde a propriedade natural do modelo e a negacao do que o
+/// controle espera - "protegido" contra "pode mexer", por exemplo.
+/// </summary>
+public sealed class InverseBoolConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is not true;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is not true;
+}
