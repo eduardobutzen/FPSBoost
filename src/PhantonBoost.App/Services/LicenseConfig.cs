@@ -15,7 +15,7 @@ public static class LicenseConfig
     /// producao vem do dominio, definido no momento de publicar.
     /// </summary>
     public static Uri BaseAddress { get; } = new(
-        Environment.GetEnvironmentVariable("PHANTONBOOST_API") ?? "http://localhost:3000/");
+        Environment.GetEnvironmentVariable("PHANTONBOOST_API") ?? "https://fpsboost-five.vercel.app/");
 
     /// <summary>
     /// Chaves aceitas, em ordem. Mais de uma existe para permitir rotacao: durante a
@@ -23,8 +23,8 @@ public static class LicenseConfig
     /// </summary>
     public static IReadOnlyList<string> PublicKeys { get; } =
     [
-        // Desenvolvimento. Ao publicar, esta linha e trocada pela chave de producao -
-        // chave que circulou em maquina de desenvolvimento nao assina cliente pagante.
-        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoAYwOPy9wYvQz4ILOTJWoBgmr20Xc6/aXqFrBECxedBj5hqIKUecuFlBsKfxqnqmNZJGjlTerUtdi+VijIr4PQ=="
+        // Producao. Gerada separadamente da de desenvolvimento: chave que
+        // circulou em maquina de dev nao assina licenca de cliente pagante.
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPhJ0frHmeWxLCmXQtFYaqwFeAMVoC7F65bVvVsrg8M02no3s89tonsyBRkUym2F3MwmZh4npTvn5QXqQlpIjfQ=="
     ];
 }
