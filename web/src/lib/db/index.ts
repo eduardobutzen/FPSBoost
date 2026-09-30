@@ -4,44 +4,65 @@ import postgres from "postgres";
 import * as schema from "./schema";
 
 /**
- * Conexao com o Postgres do Supabase.
+ * Conexao com o Postgres.
  *
- * Use sempre a URL do <b>pooler</b> na porta 6543, nao a conexao direta na 5432. O
- * Next.js abre e fecha contextos o tempo todo, e a conexao direta do Supabase tem um
- * teto baixo de conexoes simultaneas - estourar esse teto derruba o site inteiro num
- * pico de acesso, que e justamente quando ele nao pode cair.
+ * A conexao e criada na PRIMEIRA CONSULTA, nao ao importar o modulo. A diferenca
+ * importa mais do que parece: o `next build` avalia os modulos das paginas, e se a
+ * conexao nascesse aqui, faltar uma variavel de ambiente derrubaria a compilacao
+ * inteira - com o sintoma sendo um site publicado vazio, sem pagina nenhuma, que e o
+ * tipo de falha que custa horas para diagnosticar porque nada aponta para o banco.
+ *
+ * Compilar nao precisa de banco. Atender pedido precisa.
  */
-function urlDoBanco(): string {
+
+/**
+ * Use sempre a URL do <b>pooler</b>, porta 6543. A conexao direta do Supabase tem teto
+ * baixo de conexoes simultaneas, e o Next abre e fecha contextos o tempo todo - o teto
+ * estoura justamente num pico de acesso, que e quando o site nao pode cair.
+ */
+function conectar() {
   const url = process.env.DATABASE_URL;
 
   if (!url) {
     throw new Error(
-      "DATABASE_URL nao definida. Copie .env.example para .env.local e cole a URL de " +
-        "conexao do Supabase (Project Settings > Database > Connection pooling).",
+      "DATABASE_URL nao definida. Em desenvolvimento, copie .env.example para " +
+        ".env.local; na Vercel, defina em Settings > Environment Variables.",
     );
   }
 
-  return url;
-}
-
-// Uma conexao por processo. Em desenvolvimento o Next recarrega o modulo a cada
-// alteracao, e sem guardar no globalThis cada recarga abriria um pool novo ate o
-// banco recusar novas conexoes.
-const global_ = globalThis as unknown as { __pg?: ReturnType<typeof postgres> };
-
-const cliente =
-  global_.__pg ??
-  postgres(urlDoBanco(), {
+  return postgres(url, {
     // O pooler ja multiplexa; mais que isso por processo so desperdica.
     max: 5,
     // prepare desligado e exigencia do pooler em modo transacao.
     prepare: false,
   });
-
-if (process.env.NODE_ENV !== "production") {
-  global_.__pg = cliente;
 }
 
-export const db = drizzle(cliente, { schema });
+// Uma conexao por processo. Em desenvolvimento o Next recarrega o modulo a cada
+// alteracao, e sem guardar no globalThis cada recarga abriria um pool novo ate o
+// banco recusar novas conexoes.
+const global_ = globalThis as unknown as {
+  __pg?: ReturnType<typeof postgres>;
+  __db?: ReturnType<typeof drizzle<typeof schema>>;
+};
+
+function instancia() {
+  if (!global_.__db) {
+    global_.__pg ??= conectar();
+    global_.__db = drizzle(global_.__pg, { schema });
+  }
+
+  return global_.__db;
+}
+
+/**
+ * O acesso ao banco.
+ *
+ * E um Proxy para que `instancia()` so rode quando alguem realmente consultar algo -
+ * importar este modulo continua sendo de graca, inclusive durante a compilacao.
+ */
+export const db = new Proxy({} as ReturnType<typeof drizzle<typeof schema>>, {
+  get: (_alvo, propriedade) => Reflect.get(instancia(), propriedade),
+});
 
 export * from "./schema";
