@@ -1,0 +1,274 @@
+<UserControl x:Class="PhantonBoost.App.Views.BackupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PhantonBoost.App.Controls"
+             xmlns:vm="clr-namespace:PhantonBoost.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DataContext="{d:DesignInstance Type=vm:BackupViewModel}"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!-- Colunas declaradas uma vez e reaproveitadas pelo cabecalho e pelas linhas:
+             duas definicoes separadas saem de alinhamento na primeira mudanca. -->
+        <GridLength x:Key="ColMarca">44</GridLength>
+        <GridLength x:Key="ColData">220</GridLength>
+        <GridLength x:Key="ColTipo">150</GridLength>
+        <GridLength x:Key="ColUsar">70</GridLength>
+    </UserControl.Resources>
+
+    <Grid Margin="28,4,28,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===================== Cabecalho ===================== -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Style="{StaticResource H1}" Text="Backup e restauracao" />
+            <TextBlock Style="{StaticResource Body}"
+                       Margin="0,4,0,0"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="Pontos de restauracao do Windows: crie antes de mexer, volte quando precisar." />
+        </StackPanel>
+
+        <!-- ===================== Busca e acoes ===================== -->
+        <Grid Grid.Row="1" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="360" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="{StaticResource CardBrush}"
+                    CornerRadius="{StaticResource RSm}"
+                    Padding="12,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Margin="0,0,9,0"
+                               VerticalAlignment="Center"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Text="&#xE721;" />
+
+                    <Grid Grid.Column="1">
+                        <TextBox x:Name="Busca"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="0,9"
+                                 VerticalContentAlignment="Center"
+                                 FontFamily="{StaticResource UiFont}"
+                                 FontSize="14"
+                                 CaretBrush="{StaticResource TextPrimaryBrush}"
+                                 Foreground="{StaticResource TextPrimaryBrush}"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <!-- O WPF nao tem placeholder nativo; o texto fica atras e some
+                             assim que houver conteudo. -->
+                        <TextBlock IsHitTestVisible="False"
+                                   VerticalAlignment="Center"
+                                   FontSize="14"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Opacity="0.7"
+                                   Text="Buscar">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=Busca}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button Style="{StaticResource GhostButton}"
+                        Margin="0,0,10,0"
+                        Content="Atualizar"
+                        Command="{Binding RefreshCommand}" />
+
+                <Button Style="{StaticResource GhostButton}"
+                        Margin="0,0,10,0"
+                        Content="Apagar"
+                        Command="{Binding DeleteCommand}" />
+
+                <Button Style="{StaticResource PrimaryButton}"
+                        MinWidth="140"
+                        Content="Criar novo"
+                        Command="{Binding CreateCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ===================== Recado ===================== -->
+        <Border Grid.Row="2"
+                Margin="0,0,0,14"
+                Padding="16,13"
+                Background="{StaticResource WarningTintBrush}"
+                CornerRadius="{StaticResource RMd}"
+                Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Margin="0,0,12,0"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                           FontSize="16"
+                           Foreground="{StaticResource WarningBrush}"
+                           Text="&#xE7BA;" />
+                <TextBlock MaxWidth="900"
+                           VerticalAlignment="Center"
+                           FontSize="13.5"
+                           TextWrapping="Wrap"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           Text="{Binding Notice}" />
+            </StackPanel>
+        </Border>
+
+        <!-- ===================== Cabecalho da tabela ===================== -->
+        <Border Grid.Row="3"
+                Background="{StaticResource SurfaceBrush}"
+                CornerRadius="{StaticResource RSm}"
+                Padding="16,11">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource ColMarca}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="{StaticResource ColData}" />
+                    <ColumnDefinition Width="{StaticResource ColTipo}" />
+                    <ColumnDefinition Width="{StaticResource ColUsar}" />
+                </Grid.ColumnDefinitions>
+
+                <CheckBox Grid.Column="0"
+                          VerticalAlignment="Center"
+                          IsChecked="{Binding AllSelected, Mode=OneWay}"
+                          Command="{Binding ToggleAllCommand}"
+                          ToolTip="Marcar ou desmarcar todos" />
+
+                <TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="NOME" />
+                <TextBlock Grid.Column="2" Style="{StaticResource Caption}" Text="CRIADO EM" />
+                <TextBlock Grid.Column="3" Style="{StaticResource Caption}" Text="TIPO" />
+                <TextBlock Grid.Column="4" Style="{StaticResource Caption}" Text="USAR" />
+            </Grid>
+        </Border>
+
+        <!-- ===================== Linhas ===================== -->
+        <ScrollViewer Grid.Row="4" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto" c:ScrollFade.Enabled="True">
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource TweakRow}" Padding="16,13">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource ColMarca}" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="{StaticResource ColData}" />
+                                    <ColumnDefinition Width="{StaticResource ColTipo}" />
+                                    <ColumnDefinition Width="{StaticResource ColUsar}" />
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox Grid.Column="0"
+                                          VerticalAlignment="Center"
+                                          IsChecked="{Binding IsSelected}" />
+
+                                <TextBlock Grid.Column="1"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,16,0"
+                                           FontSize="14"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           ToolTip="{Binding Name}"
+                                           Text="{Binding Name}" />
+
+                                <TextBlock Grid.Column="2"
+                                           VerticalAlignment="Center"
+                                           FontSize="13"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Text="{Binding CreatedLabel}" />
+
+                                <!-- Selo do tipo: o que o painel criou se destaca do resto -->
+                                <Border Grid.Column="3"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Padding="10,3"
+                                        CornerRadius="{StaticResource RSm}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FromPanel}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource AccentTintBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+
+                                    <TextBlock FontSize="11.5" FontWeight="SemiBold" Text="{Binding Kind}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding FromPanel}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+
+                                <Button Grid.Column="4"
+                                        Style="{StaticResource IconAction}"
+                                        HorizontalAlignment="Left"
+                                        ToolTip="Voltar o sistema para este ponto"
+                                        Content="&#xE768;"
+                                        Command="{Binding DataContext.UseCommand,
+                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Border Grid.Row="5"
+                Margin="0,12,0,20"
+                Padding="20,15"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="{StaticResource RMd}">
+            <TextBlock FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimaryBrush}"
+                       Text="{Binding Summary}" />
+        </Border>
+
+        <!-- Criar um ponto leva dezenas de segundos; sem cortina a tela parece travada -->
+        <Border Grid.Row="0"
+                Grid.RowSpan="6"
+                Margin="-28,-4,-28,0"
+                Background="{StaticResource OverlayBrush}"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Style="{StaticResource H2}"
+                           HorizontalAlignment="Center"
+                           MaxWidth="520"
+                           TextAlignment="Center"
+                           Text="{Binding BusyMessage}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
