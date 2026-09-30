@@ -37,6 +37,10 @@ yarn-error.log*
 # nao descobre quais variaveis precisa preencher.
 !.env.example
 
+# Token de acesso da Vercel, quando usado para publicar pela linha de comando.
+.token
+.vercel
+
 # vercel
 .vercel
 
