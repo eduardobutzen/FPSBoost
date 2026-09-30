@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# O exemplo e documentacao: so marcadores, nenhum segredo. Sem esta excecao o
+# padrao acima o esconde junto com os arquivos reais, e quem clonar o repositorio
+# nao descobre quais variaveis precisa preencher.
+!.env.example
 
 # vercel
 .vercel
