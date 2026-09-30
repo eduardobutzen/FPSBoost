@@ -31,7 +31,19 @@ public sealed class TweakEngine(IReadOnlyList<ITweak> catalog, SnapshotStore sto
     public ITweak? Find(string id) =>
         Catalog.FirstOrDefault(t => t.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 
-    public async Task<IReadOnlyList<TweakStatus>> DetectAllAsync(CancellationToken ct = default)
+    /// <summary>
+    /// Le o estado de todas as otimizacoes.
+    /// <para>
+    /// Roda dentro de Task.Run de proposito. Quase toda otimizacao devolve Task.FromResult,
+    /// ou seja, o trabalho acontece antes de a Task existir e nao ha ponto de espera real:
+    /// sem isso a deteccao inteira executaria na thread de quem chamou, que e a da
+    /// interface, e a tela congelaria ate terminar.
+    /// </para>
+    /// </summary>
+    public Task<IReadOnlyList<TweakStatus>> DetectAllAsync(CancellationToken ct = default) =>
+        Task.Run(() => DetectAll(ct), ct);
+
+    private async Task<IReadOnlyList<TweakStatus>> DetectAll(CancellationToken ct)
     {
         var statuses = new List<TweakStatus>(Catalog.Count);
 

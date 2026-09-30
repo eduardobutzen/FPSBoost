@@ -13,38 +13,95 @@ public static class NvidiaProfileAction
     private const string ProfileEntryType = "NvProfile";
     private const string SettingEntryType = "NvSetting";
 
+    /// <summary>
+    /// Por quanto tempo uma sessao de leitura pode ser reaproveitada.
+    /// <para>
+    /// Abrir uma sessao custa perto de trezentos milissegundos, porque carrega os mais de
+    /// sete mil perfis que a NVIDIA distribui com o driver. A tela de otimizacoes le os
+    /// tres jogos em sequencia, com milissegundos de diferenca: sem reaproveitar, a mesma
+    /// carga acontece tres vezes seguidas. A janela e curta de proposito, para que uma
+    /// mudanca feita no Painel de Controle da NVIDIA apareca na proxima abertura da aba.
+    /// </para>
+    /// </summary>
+    private static readonly TimeSpan JanelaDeLeitura = TimeSpan.FromSeconds(5);
+
+    private static readonly Lock Trava = new();
+
+    private static DriverSettingsSession? _sessao;
+    private static Timer? _expiracao;
+    private static bool? _disponivel;
+
+    /// <summary>
+    /// Roda uma leitura sobre uma sessao do driver, reaproveitando a anterior se ela ainda
+    /// estiver dentro da janela. Escrita nao passa por aqui: <see cref="Apply"/> e
+    /// <see cref="Restore"/> abrem sessao propria e descartam esta antes.
+    /// </summary>
+    private static T Lendo<T>(Func<DriverSettingsSession, T> leitura)
+    {
+        lock (Trava)
+        {
+            if (_sessao is null)
+            {
+                _sessao = DriverSettingsSession.CreateAndLoad();
+            }
+
+            // Cada leitura empurra a expiracao para frente; quando a rodada acaba, o
+            // temporizador fecha a sessao sozinho. Sem isso o handle ficaria aberto
+            // indefinidamente, atrapalhando quem tambem quer escrever no driver.
+            _expiracao ??= new Timer(_ => FecharSessao(), null, Timeout.Infinite, Timeout.Infinite);
+            _expiracao.Change(JanelaDeLeitura, Timeout.InfiniteTimeSpan);
+
+            return leitura(_sessao);
+        }
+    }
+
+    /// <summary>Fecha a sessao de leitura. Chamada antes de qualquer escrita.</summary>
+    private static void FecharSessao()
+    {
+        lock (Trava)
+        {
+            try
+            {
+                _sessao?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Debug($"Falha ao fechar a sessao do driver: {ex.Message}");
+            }
+
+            _sessao = null;
+        }
+    }
+
+    /// <summary>
+    /// Se o driver aceita trabalhar com perfis. A resposta e guardada para sempre: driver
+    /// de video nao aparece nem some no meio da execucao do programa.
+    /// </summary>
     public static bool IsAvailable()
     {
+        if (_disponivel is { } lembrado)
+        {
+            return lembrado;
+        }
+
         try
         {
-            using var session = DriverSettingsSession.CreateAndLoad();
-            return true;
+            _disponivel = Lendo(_ => true);
         }
         catch (Exception ex)
         {
             AppLog.Debug($"Driver NVIDIA indisponivel para perfis: {ex.Message}");
-            return false;
+            _disponivel = false;
         }
+
+        return _disponivel.Value;
     }
 
     public static TweakState Detect(GameProfileSpec spec)
     {
         try
         {
-            using var session = DriverSettingsSession.CreateAndLoad();
-
-            var profiles = ResolveProfiles(session, spec);
-            if (profiles.Count == 0)
-            {
-                return TweakState.NotApplied;
-            }
-
-            var expected = profiles.Count * spec.Settings.Count;
-            var applied = profiles.Sum(p => spec.Settings.Count(s => ReadSetting(p, s.Id) == s.Value));
-
-            return applied == expected ? TweakState.Applied
-                : applied == 0 ? TweakState.NotApplied
-                : TweakState.Partial;
+            return Lendo(session => Ler(session, spec));
         }
         catch (Exception ex)
         {
@@ -53,11 +110,31 @@ public static class NvidiaProfileAction
         }
     }
 
+    private static TweakState Ler(DriverSettingsSession session, GameProfileSpec spec)
+    {
+        var profiles = ResolveProfiles(session, spec);
+        if (profiles.Count == 0)
+        {
+            return TweakState.NotApplied;
+        }
+
+        var expected = profiles.Count * spec.Settings.Count;
+        var applied = profiles.Sum(p => spec.Settings.Count(s => ReadSetting(p, s.Id) == s.Value));
+
+        return applied == expected ? TweakState.Applied
+            : applied == 0 ? TweakState.NotApplied
+            : TweakState.Partial;
+    }
+
     /// <summary>
     /// Aplica as configuracoes do perfil e devolve o estado anterior.
     /// </summary>
     public static IReadOnlyList<RestoreEntry> Apply(GameProfileSpec spec)
     {
+        // Escrever com uma sessao de leitura aberta deixaria a leitura seguinte
+        // devolvendo o estado antigo, e duas sessoes vivas disputam o mesmo driver.
+        FecharSessao();
+
         using var session = DriverSettingsSession.CreateAndLoad();
 
         var entries = new List<RestoreEntry>();
@@ -120,6 +197,10 @@ public static class NvidiaProfileAction
     /// </summary>
     public static void Restore(RestoreEntry entry)
     {
+        // Escrever com uma sessao de leitura aberta deixaria a leitura seguinte
+        // devolvendo o estado antigo, e duas sessoes vivas disputam o mesmo driver.
+        FecharSessao();
+
         using var session = DriverSettingsSession.CreateAndLoad();
 
         if (entry.ValueType == ProfileEntryType)
