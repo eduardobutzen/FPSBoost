@@ -13,8 +13,8 @@
     "db:aplicar": "dotenvx run -f .env.local -- drizzle-kit migrate",
     "env": "node scripts/preparar-env.mjs",
     "db:conferir": "dotenvx run -f .env.local --quiet -- node scripts/conferir-banco.mjs",
-    "licenca:criar": "dotenvx run -f .env.local --quiet -- node scripts/licenca-de-teste.mjs",
-    "licenca:limpar": "dotenvx run -f .env.local --quiet -- node scripts/licenca-de-teste.mjs --limpar"
+    "conta:criar": "dotenvx run -f .env.local --quiet -- node scripts/conta-de-teste.mjs",
+    "conta:limpar": "dotenvx run -f .env.local --quiet -- node scripts/conta-de-teste.mjs --limpar"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -36,6 +36,7 @@
     "eslint-config-next": "16.3.6",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vercel": "^62.0.0",
     "vitest": "^5.0.2"
   }
 }
