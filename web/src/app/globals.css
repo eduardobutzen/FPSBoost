@@ -61,3 +61,64 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===================== Landing ===================== */
+
+/**
+ * Aparecer conforme rola, sem JavaScript.
+ *
+ * `animation-timeline: view()` amarra a animacao a posicao do elemento na janela, e o
+ * navegador cuida disso fora da thread principal. A alternativa usual - um observador
+ * em componente de cliente - custa hidratacao em toda secao da pagina e some com o
+ * conteudo antes de hidratar, que e ruim para quem le e para quem indexa.
+ *
+ * Fora do @supports nada se esconde: onde a regra nao existe, a pagina simplesmente
+ * aparece inteira. Degradar assim vale mais do que animar em todo lugar.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revelar {
+      animation: surgir linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 26%;
+    }
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/** A malha de fundo. Dois gradientes repetidos custam menos que uma imagem. */
+.malha {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--borda) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--borda) 55%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/** Brilho de fundo do topo. Fica atras de tudo e nao intercepta clique. */
+.brilho {
+  background: radial-gradient(
+    60% 50% at 50% 0%,
+    color-mix(in oklab, var(--acento) 16%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+/**
+ * A seta do acordeao das perguntas.
+ *
+ * `<details>` nativo em vez de componente com estado: abre sem JavaScript, ja vem com
+ * o papel de ARIA certo e o Ctrl+F do navegador acha o texto de dentro mesmo fechado.
+ */
+.pergunta summary::-webkit-details-marker {
+  display: none;
+}
