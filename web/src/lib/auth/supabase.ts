@@ -13,12 +13,33 @@ import { db, usuarios } from "@/lib/db";
  * continua valendo se a autenticacao um dia mudar de lugar.
  */
 
+/**
+ * Falha dizendo o que falta, em vez de um 500 mudo.
+ *
+ * Variavel de ambiente ausente e o erro mais comum de primeira publicacao, e o padrao
+ * - passar undefined adiante e explodir la dentro - produz um rastro que nao aponta
+ * para a causa. Esta mensagem aparece no log da funcao e resolve o diagnostico em
+ * segundos.
+ */
+function exigir(nome: string): string {
+  const valor = process.env[nome];
+
+  if (!valor) {
+    throw new Error(
+      `${nome} nao definida. Na Vercel: Settings > Environment Variables. ` +
+        "Localmente: copie .env.example para .env.local.",
+    );
+  }
+
+  return valor;
+}
+
 export async function clienteDoServidor() {
   const jar = await cookies();
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    exigir("NEXT_PUBLIC_SUPABASE_URL"),
+    exigir("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
     {
       cookies: {
         getAll: () => jar.getAll(),
