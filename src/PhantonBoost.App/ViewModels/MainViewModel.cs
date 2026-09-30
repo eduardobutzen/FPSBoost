@@ -39,12 +39,16 @@ public sealed partial class MainViewModel : ObservableObject
 
             new NavEntry
             {
+                Title = "Debloat",
+                Glyph = "",
+                Page = new DebloatViewModel()
+            },
+
+            new NavEntry
+            {
                 Title = "Jogos",
                 Glyph = "",
-                Page = new PlaceholderViewModel(
-                    "Jogos",
-                    "Presets de CS2, Fortnite e GTA V Enhanced escolhidos a partir do seu hardware.",
-                    "Fase 3: edicao dos arquivos oficiais de configuracao, sempre com copia de seguranca.")
+                Page = new GamesViewModel(_services)
             },
 
             new NavEntry
@@ -59,6 +63,13 @@ public sealed partial class MainViewModel : ObservableObject
                 Title = "Historico",
                 Glyph = "",
                 Page = new HistoryViewModel(_services)
+            },
+
+            new NavEntry
+            {
+                Title = "Backup",
+                Glyph = "",
+                Page = new BackupViewModel()
             }
         ];
 

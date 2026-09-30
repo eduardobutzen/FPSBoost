@@ -1,0 +1,135 @@
+<Window x:Class="PhantonBoost.App.Views.ActivationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PhantonBoost.App.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        d:DataContext="{d:DesignInstance Type=vm:ActivationViewModel}"
+        mc:Ignorable="d"
+        Title="PhantonBoost"
+        Width="520"
+        SizeToContent="Height"
+        WindowStyle="None"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Border Background="{StaticResource BgBrush}"
+            BorderBrush="{StaticResource BorderBrush2}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource RLg}"
+            Padding="36,32">
+        <StackPanel>
+
+            <!-- Identidade primeiro: o cliente acabou de instalar e precisa reconhecer
+                 de imediato que esta no lugar certo. -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+                <Border Width="34" Height="34"
+                        Background="{StaticResource AccentBrush}"
+                        CornerRadius="{StaticResource RSm}">
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource OnAccentBrush}"
+                               Text="P" />
+                </Border>
+
+                <TextBlock Style="{StaticResource H2}"
+                           Margin="12,0,0,0"
+                           VerticalAlignment="Center"
+                           Text="PhantonBoost" />
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource H1}" FontSize="24" Text="Entre na sua conta" />
+
+            <TextBlock Style="{StaticResource Body}"
+                       Margin="0,8,0,0"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="Vamos abrir seu navegador para voce entrar e autorizar este computador. Sua licenca vale para duas maquinas." />
+
+            <!-- Recado de conexao: diferente de recusa, e por isso tem cor diferente -->
+            <Border Margin="0,20,0,0"
+                    Padding="14,11"
+                    Background="{StaticResource WarningTintBrush}"
+                    CornerRadius="{StaticResource RMd}"
+                    Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="13.5"
+                           TextWrapping="Wrap"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           Text="{Binding Notice}" />
+            </Border>
+
+            <!-- Por que pelo navegador, e nao aqui dentro: assim o app funciona com
+                 qualquer forma de entrar que o site ofereca, e nunca ve sua senha. -->
+            <Border Margin="0,24,0,0"
+                    Padding="14,12"
+                    Background="{StaticResource CardBrush}"
+                    CornerRadius="{StaticResource RMd}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0,0,11,0"
+                               VerticalAlignment="Center"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               FontSize="15"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Text="&#xE72E;" />
+                    <TextBlock MaxWidth="370"
+                               VerticalAlignment="Center"
+                               FontSize="12.5"
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Text="Voce entra no site, nao aqui. O PhantonBoost nunca ve sua senha." />
+                </StackPanel>
+            </Border>
+
+            <!-- Recusa -->
+            <Border Margin="0,18,0,0"
+                    Padding="14,11"
+                    Background="{StaticResource CriticalTintBrush}"
+                    CornerRadius="{StaticResource RMd}"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="13.5"
+                           TextWrapping="Wrap"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           Text="{Binding Error}" />
+            </Border>
+
+            <Button Style="{StaticResource PrimaryButton}"
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Stretch"
+                    Content="Entrar e autorizar"
+                    IsDefault="True"
+                    Command="{Binding AuthorizeCommand}" />
+
+            <Grid Margin="0,18,0,0">
+                <TextBlock FontSize="12"
+                           Opacity="0.6"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           Text="{Binding MachineLabel, StringFormat='Este computador: {0}'}" />
+
+                <Button x:Name="BotaoSair"
+                        Style="{StaticResource GhostButton}"
+                        HorizontalAlignment="Right"
+                        Padding="14,6"
+                        FontSize="12.5"
+                        Content="Sair"
+                        Click="OnSair" />
+            </Grid>
+
+            <!-- Cortina durante a chamada: o botao sozinho nao deixa claro que algo
+                 esta acontecendo numa conexao lenta. -->
+            <Border Background="{StaticResource OverlayBrush}"
+                    Margin="-36,-32"
+                    CornerRadius="{StaticResource RLg}"
+                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource H2}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"
+                           MaxWidth="300"
+                           Text="Abrimos seu navegador. Termine por la e volte aqui." />
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>

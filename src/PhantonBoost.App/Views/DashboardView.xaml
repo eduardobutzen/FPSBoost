@@ -40,6 +40,7 @@
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       Padding="30,4,22,26"
+                      c:ScrollFade.Enabled="True"
                       Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibility}}">
             <StackPanel>
 
@@ -277,7 +278,9 @@
                             <ScrollViewer Grid.Row="1"
                                           Margin="0,12,0,0"
                                           MaxHeight="230"
-                                          VerticalScrollBarVisibility="Auto">
+                                          VerticalScrollBarVisibility="Auto"
+                                          c:ScrollFade.Enabled="True"
+                                          c:ScrollFade.Color="{StaticResource CardColor}">
                                 <ItemsControl ItemsSource="{Binding News}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>

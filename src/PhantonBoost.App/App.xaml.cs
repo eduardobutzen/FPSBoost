@@ -1,7 +1,11 @@
 using System.Windows;
 using System.Windows.Threading;
+using PhantonBoost.App.Services;
+using PhantonBoost.App.ViewModels;
+using PhantonBoost.App.Views;
 using PhantonBoost.Core.Infrastructure;
 using PhantonBoost.Gpu;
+using PhantonBoost.Licensing;
 
 namespace PhantonBoost.App;
 
@@ -21,7 +25,86 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             AppLog.Error("Excecao nao tratada fora da UI.", args.ExceptionObject as Exception);
 
+        if (!PassouPelaLicenca())
+        {
+            Shutdown();
+            return;
+        }
+
         base.OnStartup(e);
+    }
+
+    private LicenseService? _licencas;
+
+    /// <summary>
+    /// Portao de licenca, antes de a janela principal existir.
+    /// <para>
+    /// Roda somente com o que esta em disco - nada de rede aqui. A abertura do app nao
+    /// pode depender de conexao: quem pagou e esta sem internet continua entrando ate o
+    /// token vencer, e a revalidacao acontece depois, em segundo plano.
+    /// </para>
+    /// </summary>
+    private bool PassouPelaLicenca()
+    {
+        _licencas = new LicenseService(
+            new LicenseClient(LicenseConfig.BaseAddress),
+            new LicenseStore(),
+            LicenseConfig.PublicKeys,
+            new BrowserAuthorization(LicenseConfig.BaseAddress));
+
+        var estado = _licencas.Check();
+
+        if (estado.CanUseApp)
+        {
+            AppLog.Info($"Licenca valida ate {estado.Claims?.ExpiresOn:u}.");
+            RevalidarEmSegundoPlano();
+
+            return true;
+        }
+
+        var modelo = new ActivationViewModel(_licencas);
+        modelo.Prepare(estado);
+
+        var janela = new ActivationWindow(modelo);
+
+        // ShowDialog trava ate o cliente ativar ou desistir. E de proposito: nao ha
+        // painel para mostrar sem licenca.
+        janela.ShowDialog();
+
+        if (!janela.LicenseActivated)
+        {
+            AppLog.Info("Ativacao cancelada pelo usuario.");
+            return false;
+        }
+
+        AppLog.Info("Licenca ativada nesta maquina.");
+
+        return true;
+    }
+
+    /// <summary>
+    /// Revalida sem segurar a abertura. Falha aqui nao aparece na tela: o token em
+    /// disco ainda vale, e incomodar o cliente com um erro que nao muda nada seria
+    /// ruido.
+    /// </summary>
+    private void RevalidarEmSegundoPlano()
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var estado = await _licencas!.RefreshAsync();
+
+                if (estado.State == LicenseState.Refused)
+                {
+                    AppLog.Warn($"Licenca recusada na revalidacao: {estado.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Debug($"Revalidacao falhou: {ex.Message}");
+            }
+        });
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

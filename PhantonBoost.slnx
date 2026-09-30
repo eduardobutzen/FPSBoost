@@ -12,6 +12,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/PhantonBoost.Hardware/PhantonBoost.Hardware.csproj" />
+    <Project Path="src/PhantonBoost.Licensing/PhantonBoost.Licensing.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/PhantonBoost.Tweaks/PhantonBoost.Tweaks.csproj">
       <Platform Project="x64" />
     </Project>
@@ -27,6 +30,12 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/PhantonBoost.Gpu.Tests/PhantonBoost.Gpu.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/PhantonBoost.Licensing.Tests/PhantonBoost.Licensing.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/PhantonBoost.Tweaks.Tests/PhantonBoost.Tweaks.Tests.csproj">
       <Platform Project="x64" />
     </Project>
   </Folder>

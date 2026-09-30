@@ -38,6 +38,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PhantonBoost.Core\PhantonBoost.Core.csproj" />
+    <ProjectReference Include="..\PhantonBoost.Licensing\PhantonBoost.Licensing.csproj" />
     <ProjectReference Include="..\PhantonBoost.Hardware\PhantonBoost.Hardware.csproj" />
     <ProjectReference Include="..\PhantonBoost.Tweaks\PhantonBoost.Tweaks.csproj" />
     <ProjectReference Include="..\PhantonBoost.Bench\PhantonBoost.Bench.csproj" />

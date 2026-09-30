@@ -16,6 +16,7 @@
             <conv:ResourceKeyToBrushConverter x:Key="ResourceKeyToBrush" />
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+            <conv:InverseBoolConverter x:Key="InverseBool" />
 
             <!-- Cada ViewModel sabe se desenhar: a navegacao so troca o objeto, o WPF escolhe a View. -->
             <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
@@ -26,16 +27,37 @@
                 <views:OptimizationsView />
             </DataTemplate>
 
+            <DataTemplate DataType="{x:Type vm:DebloatViewModel}">
+                <views:DebloatView />
+            </DataTemplate>
+
+            <!-- Sub-abas do Debloat -->
+            <DataTemplate DataType="{x:Type vm:SystemCleanerViewModel}">
+                <views:SystemCleanerView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:AutorunsViewModel}">
+                <views:AutorunsView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:AppUninstallViewModel}">
+                <views:AppUninstallView />
+            </DataTemplate>
+
             <DataTemplate DataType="{x:Type vm:BenchmarkViewModel}">
                 <views:BenchmarkView />
             </DataTemplate>
 
-            <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
-                <views:HistoryView />
+            <DataTemplate DataType="{x:Type vm:GamesViewModel}">
+                <views:GamesView />
             </DataTemplate>
 
-            <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
-                <views:PlaceholderView />
+            <DataTemplate DataType="{x:Type vm:BackupViewModel}">
+                <views:BackupView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+                <views:HistoryView />
             </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>

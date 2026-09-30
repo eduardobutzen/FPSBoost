@@ -1,0 +1,41 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "dotenvx run -f .env.local --quiet -- vitest run",
+    "vetores": "node scripts/gerar-vetores.mjs",
+    "db:gerar": "dotenvx run -f .env.local -- drizzle-kit generate",
+    "db:aplicar": "dotenvx run -f .env.local -- drizzle-kit migrate",
+    "env": "node scripts/preparar-env.mjs",
+    "db:conferir": "dotenvx run -f .env.local --quiet -- node scripts/conferir-banco.mjs",
+    "licenca:criar": "dotenvx run -f .env.local --quiet -- node scripts/licenca-de-teste.mjs",
+    "licenca:limpar": "dotenvx run -f .env.local --quiet -- node scripts/licenca-de-teste.mjs --limpar"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.117.2",
+    "drizzle-orm": "^0.45.3",
+    "next": "16.3.6",
+    "postgres": "^3.4.9",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@dotenvx/dotenvx": "^2.31.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24.19.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.6",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^5.0.2"
+  }
+}
