@@ -5,8 +5,19 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <!-- Escrita em HKLM, controle de servicos e planos de energia exigem elevacao. -->
-        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+        <!--
+          asInvoker, e a elevacao e pedida em codigo (Services/Elevacao.cs).
+
+          Com requireAdministrator aqui, o Windows recusava iniciar o programa a
+          partir do instalador - que roda sem elevacao - com o erro 740. A instalacao
+          terminava dizendo "Parcialmente Bem-sucedida" porque o gancho que cria o
+          atalho nunca rodava.
+
+          O painel continua precisando de administrador para tudo que faz. A
+          diferenca e so QUANDO ele pede: depois de o gancho do instalador terminar,
+          e nao antes de o processo existir.
+        -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>
   </trustInfo>

@@ -20,6 +20,9 @@
     </Project>
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PhantonBoost.App.Tests/PhantonBoost.App.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/PhantonBoost.Bench.Tests/PhantonBoost.Bench.Tests.csproj">
       <Platform Project="x64" />
     </Project>

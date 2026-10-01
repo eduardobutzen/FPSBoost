@@ -28,6 +28,34 @@ public partial class App : Application
     {
         VelopackApp.Build().Run();
 
+        /*
+         * A elevacao vem depois do gancho, e nao do manifesto.
+         *
+         * O instalador executa este programa sem elevacao para criar atalho e
+         * registrar a versao. Se o manifesto exigisse administrador, o Windows
+         * recusaria inicia-lo e a instalacao terminaria pela metade - foi o que
+         * aconteceu. Aqui o gancho ja rodou e saiu; quem chega nesta linha e o
+         * painel de verdade.
+         */
+        switch (Elevacao.Garantir())
+        {
+            case Elevacao.Decisao.Relancado:
+                return;
+
+            case Elevacao.Decisao.Recusado:
+                MessageBox.Show(
+                    "O PhantomBoost precisa de permissao de administrador para mexer em "
+                    + "plano de energia, servicos e registro do Windows. Sem ela nao ha o "
+                    + "que o painel possa fazer."
+                    + Environment.NewLine + Environment.NewLine
+                    + "Abra de novo e escolha Sim.",
+                    "PhantomBoost",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+        }
+
         var app = new App();
 
         app.InitializeComponent();
