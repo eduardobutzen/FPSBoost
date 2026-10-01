@@ -302,18 +302,38 @@
                                                     </Border>
                                                 </StackPanel>
 
-                                                <TextBlock Margin="0,5,0,0"
-                                                           FontSize="14"
-                                                           FontWeight="SemiBold"
-                                                           TextWrapping="Wrap"
-                                                           Foreground="{StaticResource AccentBrush}"
-                                                           Text="{Binding Title}" />
+                                                <!-- Uma linha por mudanca, com marcador.
+                                                     Era titulo mais paragrafo: num cartao
+                                                     estreito isso obriga a ler tudo para
+                                                     achar o que mudou. -->
+                                                <ItemsControl Margin="0,6,0,0"
+                                                              ItemsSource="{Binding Topicos}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,0,0,3">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="12" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
 
-                                                <TextBlock Style="{StaticResource Body}"
-                                                           Margin="0,4,0,0"
-                                                           FontSize="12"
-                                                           LineHeight="17"
-                                                           Text="{Binding Body}" />
+                                                                <Ellipse Grid.Column="0"
+                                                                         Width="4"
+                                                                         Height="4"
+                                                                         Margin="0,7,0,0"
+                                                                         VerticalAlignment="Top"
+                                                                         HorizontalAlignment="Left"
+                                                                         Fill="{StaticResource AccentBrush}" />
+
+                                                                <TextBlock Grid.Column="1"
+                                                                           Style="{StaticResource Body}"
+                                                                           FontSize="12.5"
+                                                                           LineHeight="18"
+                                                                           TextWrapping="Wrap"
+                                                                           Text="{Binding}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

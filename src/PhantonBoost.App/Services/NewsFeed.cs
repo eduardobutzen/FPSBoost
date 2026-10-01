@@ -6,10 +6,13 @@ using PhantonBoost.Core.Infrastructure;
 namespace PhantonBoost.App.Services;
 
 /// <param name="Date">Data da novidade.</param>
-/// <param name="Tag">Etiqueta curta. Ex.: "NOVO", "CORRECAO".</param>
-/// <param name="Title">Titulo da entrada.</param>
-/// <param name="Body">Texto, ja quebrado em linhas.</param>
-public sealed record NewsItem(DateOnly Date, string Tag, string Title, string Body)
+/// <param name="Tag">Etiqueta curta. Ex.: a versao.</param>
+/// <param name="Topicos">
+/// Uma linha por mudanca. Era titulo mais paragrafo, e virou lista: num cartao
+/// estreito, texto corrido obriga a ler tudo para achar o que mudou - a lista deixa
+/// correr o olho.
+/// </param>
+public sealed record NewsItem(DateOnly Date, string Tag, IReadOnlyList<string> Topicos)
 {
     public string DateLabel => Date.ToString("dd/MM/yyyy");
 }
@@ -117,33 +120,34 @@ public static class NewsFeed
             .Where(l => l.Length > 0)
             .ToArray();
 
-        var titulo = linhas.Length > 0 ? linhas[0] : $"Versao {versao.Versao}";
-        var corpo = linhas.Length > 1 ? string.Join("\n", linhas.Skip(1)) : "";
-
         return new NewsItem(
             DateOnly.FromDateTime(versao.PublicadaEm.LocalDateTime),
             $"v{versao.Versao}",
-            titulo,
-            corpo);
+            linhas.Length > 0 ? linhas : [$"Versao {versao.Versao} publicada."]);
     }
 
     /// <summary>A reserva de quem esta sem internet. Nao envelhece: fala do produto.</summary>
     internal static IReadOnlyList<NewsItem> Embutidas() =>
     [
-        new(new DateOnly(2026, 9, 23), "MEDICAO",
-            "O painel mede antes e depois",
-            "FPS medio, 1% low e frametime pelo tempo de cada quadro.\n"
-            + "A medicao le eventos do proprio Windows, sem injetar nada no jogo, entao\n"
-            + "convive com VAC, EAC e BattlEye sem risco."),
+        new(new DateOnly(2026, 9, 23), "O PAINEL",
+        [
+            "Mede FPS medio, 1% low e frametime antes e depois.",
+            "Le eventos do Windows, sem injetar nada no jogo.",
+            "Convive com VAC, EAC e BattlEye.",
+        ]),
 
         new(new DateOnly(2026, 9, 23), "JOGOS",
-            "Otimizacoes separadas por jogo",
-            "CS2, Fortnite e GTA V tem ajustes nos arquivos oficiais de configuracao.\n"
-            + "Cada otimizacao mostra para qual jogo vale, e da para filtrar por titulo."),
+        [
+            "CS2, Fortnite e GTA V tem perfil proprio.",
+            "Cada otimizacao diz para qual jogo vale.",
+            "Da para filtrar a lista por titulo.",
+        ]),
 
         new(new DateOnly(2026, 9, 23), "SEGURANCA",
-            "Tudo continua reversivel",
-            "Antes de qualquer alteracao, o estado anterior vai para o disco. A aba Historico\n"
-            + "desfaz item por item ou tudo de uma vez, mesmo depois de reiniciar o PC."),
+        [
+            "O estado anterior vai para o disco antes de mudar.",
+            "A aba Historico desfaz item por item.",
+            "Funciona mesmo depois de reiniciar o PC.",
+        ]),
     ];
 }

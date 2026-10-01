@@ -1,0 +1,67 @@
+TERMOS DE USO DO PHANTOMBOOST
+
+Leia antes de instalar. Ao continuar, voce concorda com o que esta escrito aqui.
+
+
+1. O QUE O PROGRAMA FAZ
+
+O PhantomBoost altera configuracoes do Windows, do driver de video e dos arquivos
+de configuracao dos jogos para melhorar o desempenho. Ele precisa de permissao de
+administrador porque escreve no registro do Windows, controla servicos e muda o
+plano de energia. Sem essa permissao nao ha nada que ele possa fazer.
+
+
+2. O QUE O PROGRAMA NAO FAZ
+
+O PhantomBoost nunca le nem escreve memoria de processo de jogo, nunca injeta DLL e
+nunca instala driver de kernel proprio. Sao exatamente as tres coisas que VAC, EAC e
+BattlEye procuram. As mudancas que ele faz sao as mesmas que voce faria a mao.
+
+
+3. TUDO E REVERSIVEL
+
+Antes de alterar qualquer coisa, o estado anterior e gravado em disco. A aba
+Historico desfaz item por item ou tudo de uma vez, inclusive depois de reiniciar o
+computador. Antes do primeiro ajuste avancado, o programa cria um ponto de
+restauracao do Windows.
+
+
+4. RESULTADO
+
+O ganho de desempenho depende do seu computador. Um PC com placa de video sobrando
+e processador sufocado ganha muito; um PC ja bem configurado ganha pouco. Por isso o
+programa mede o seu desempenho antes e depois e mostra a diferenca, em vez de
+prometer um numero. Nao garantimos ganho de desempenho especifico.
+
+
+5. LICENCA E COMPUTADOR
+
+A licenca pertence a sua conta e vale para um computador por vez. O computador e
+identificado por uma impressao de hardware calculada a partir do identificador do
+Windows e do disco do sistema. Essa impressao nao e numero de serie, nao sai do seu
+PC em claro e nao serve para identificar voce fora do PhantomBoost.
+
+Se voce trocar de peca, formatar ou mudar de computador, a impressao muda e o
+programa para de abrir. Abra um chamado no site e liberamos a maquina nova.
+
+
+6. ASSINATURA
+
+A assinatura pode ser cancelada a qualquer momento pela sua conta, e continua
+valendo ate o fim do periodo ja pago. Cobranca recusada nao tira o seu acesso na
+hora: tentamos de novo antes de suspender qualquer coisa.
+
+
+7. RESPONSABILIDADE
+
+O programa e fornecido como esta. Mexer em configuracao de sistema tem risco, e por
+isso tudo aqui e reversivel e registrado. Nao nos responsabilizamos por perda de
+dados, instabilidade ou dano decorrente do uso - inclusive do uso das otimizacoes
+marcadas como avancadas, que trazem aviso proprio antes de serem aplicadas.
+
+
+8. MARCAS DE TERCEIROS
+
+Counter-Strike 2, Fortnite e GTA V sao marcas da Valve, da Epic Games e da Rockstar
+Games. O PhantomBoost nao e afiliado, patrocinado nem aprovado por nenhuma delas. Os
+nomes aparecem para identificar a qual jogo cada otimizacao se aplica.
