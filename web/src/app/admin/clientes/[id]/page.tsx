@@ -5,6 +5,7 @@ import {
   abrirLicenca,
   estender,
   reativarLicenca,
+  resetarHardware,
   soltarPeloAdmin,
   suspenderLicenca,
   trocarVagas,
@@ -24,13 +25,15 @@ import {
   haQuantoTempo,
 } from "@/components/painel/pecas";
 import { exigirAdmin } from "@/lib/admin/acesso";
+
+import { EditarUsuario } from "./editar";
 import { fichaDoCliente, type FichaDoCliente } from "@/lib/admin/clientes";
 import { emDinheiro } from "@/lib/conta/pagamentos";
 
 const PROVEDOR = { mercadopago: "Mercado Pago", paypal: "PayPal" } as const;
 
 export default async function Cliente({ params }: PageProps<"/admin/clientes/[id]">) {
-  await exigirAdmin();
+  const souEuId = (await exigirAdmin()).usuarioId;
 
   const { id } = await params;
   const ficha = await fichaDoCliente(id);
@@ -62,6 +65,17 @@ export default async function Cliente({ params }: PageProps<"/admin/clientes/[id
           </>
         }
       />
+
+      <div className="flex flex-col gap-3">
+        <Secao>Dados da conta</Secao>
+        <EditarUsuario
+          usuarioId={usuario.id}
+          nome={usuario.nome ?? ""}
+          email={usuario.email}
+          papel={usuario.papel}
+          souEu={usuario.id === souEuId}
+        />
+      </div>
 
       {licenca ? (
         <>
@@ -285,9 +299,23 @@ function Maquinas({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <Secao>
-        Computadores ({maquinas.length} de {maximo})
-      </Secao>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Secao>
+          Computadores ({maquinas.length} de {maximo})
+        </Secao>
+
+        {/*
+          O botao que o suporte mais usa. Solta todas de uma vez porque, com uma vaga
+          por conta, escolher qual linha e a antiga e uma pergunta sem resposta para
+          quem esta atendendo.
+        */}
+        <form action={resetarHardware}>
+          <input type="hidden" name="usuario" value={usuarioId} />
+          <Botao aparencia="secundario" className="px-3.5 py-2 text-xs">
+            Resetar HWID
+          </Botao>
+        </form>
+      </div>
 
       {maquinas.length === 0 ? (
         <Painel className="px-5 py-8 text-center text-sm text-texto-suave">

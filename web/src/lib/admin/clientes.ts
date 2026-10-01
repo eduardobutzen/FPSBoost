@@ -423,3 +423,110 @@ export async function soltarMaquina(
 
   return true;
 }
+
+/**
+ * Reseta a impressao de hardware do cliente.
+ *
+ * <p>E o pedido mais comum do suporte: trocou de placa-mae ou formatou, a impressao
+ * mudou, o app parou de abrir. Soltar <b>todas</b> as maquinas de uma vez em vez de
+ * escolher uma e o que o caso exige - quem esta do outro lado nao sabe qual das
+ * linhas e a antiga, e com uma vaga por conta a resposta e sempre "limpa tudo".</p>
+ *
+ * <p>Devolve quantas soltou: zero significa que a vaga ja estava livre, e o problema
+ * do cliente e outro.</p>
+ */
+export async function resetarHwid(
+  autorId: string,
+  usuarioId: string,
+  agora: Date = new Date(),
+): Promise<number> {
+  const [licenca] = await db
+    .select({ id: licencas.id, numero: licencas.numero })
+    .from(licencas)
+    .where(eq(licencas.usuarioId, usuarioId))
+    .orderBy(desc(licencas.validaAte), desc(licencas.criadaEm))
+    .limit(1);
+
+  if (!licenca) {
+    return 0;
+  }
+
+  const soltas = await db
+    .update(ativacoes)
+    .set({ soltaEm: agora, tokenHash: null })
+    .where(and(eq(ativacoes.licencaId, licenca.id), isNull(ativacoes.soltaEm)))
+    .returning({ id: ativacoes.id });
+
+  if (soltas.length > 0) {
+    await anotar(autorId, "hwid.resetar", licenca.numero, { maquinas: soltas.length });
+  }
+
+  return soltas.length;
+}
+
+export type ResultadoDaEdicao =
+  | { ok: true }
+  | { ok: false; motivo: "sem-conta" | "email" | "nome" | "ultimo-admin" | "login" };
+
+/**
+ * Edita os dados de um cliente.
+ *
+ * <p>O e-mail e o unico campo que nao mora so aqui: ele <b>e</b> o login, e vive no
+ * servico de autenticacao. Trocar so a nossa coluna deixaria a pessoa entrando com um
+ * endereco e aparecendo no painel com outro - entao a troca vai para os dois lados, e
+ * se o lado de la recusar, o nosso nao muda.</p>
+ */
+export async function editarUsuario(
+  autorId: string,
+  usuarioId: string,
+  campos: { nome: string; email: string; papel: "cliente" | "admin" },
+  trocarLogin?: (authId: string, email: string) => Promise<boolean>,
+): Promise<ResultadoDaEdicao> {
+  const nome = campos.nome.trim().slice(0, 60);
+  const email = campos.email.trim().toLowerCase();
+
+  if (nome.length === 0) {
+    return { ok: false, motivo: "nome" };
+  }
+
+  // Validacao de e-mail suficiente para pegar erro de digitacao. A prova de que o
+  // endereco existe e o login funcionar - nenhuma expressao regular da essa garantia.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return { ok: false, motivo: "email" };
+  }
+
+  const [antes] = await db.select().from(usuarios).where(eq(usuarios.id, usuarioId)).limit(1);
+
+  if (!antes) {
+    return { ok: false, motivo: "sem-conta" };
+  }
+
+  /*
+   * Ninguem se rebaixa sozinho.
+   *
+   * Um administrador que se tira o papel perde o painel na mesma requisicao, e se for
+   * o unico nao sobra quem devolva - a recuperacao passaria a exigir abrir o banco.
+   */
+  if (antes.papel === "admin" && campos.papel !== "admin" && usuarioId === autorId) {
+    return { ok: false, motivo: "ultimo-admin" };
+  }
+
+  if (email !== antes.email && trocarLogin) {
+    if (!(await trocarLogin(antes.authId, email))) {
+      return { ok: false, motivo: "login" };
+    }
+  }
+
+  await db
+    .update(usuarios)
+    .set({ nome, email, papel: campos.papel })
+    .where(eq(usuarios.id, usuarioId));
+
+  await anotar(autorId, "usuario.editar", antes.email, {
+    nome: antes.nome !== nome ? `${antes.nome ?? "-"} -> ${nome}` : undefined,
+    email: antes.email !== email ? `${antes.email} -> ${email}` : undefined,
+    papel: antes.papel !== campos.papel ? `${antes.papel} -> ${campos.papel}` : undefined,
+  });
+
+  return { ok: true };
+}

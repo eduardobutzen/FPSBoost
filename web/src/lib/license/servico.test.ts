@@ -4,7 +4,13 @@ import { afterAll, describe, expect, it } from "vitest";
 import { ativacoes, autorizacoes, db, licencas, usuarios } from "@/lib/db";
 
 import { desafioDe, sortear } from "./segredos";
-import { registrarAutorizacao, revalidar, soltar, trocarAutorizacao } from "./servico";
+import {
+  perfilDoDispositivo,
+  registrarAutorizacao,
+  revalidar,
+  soltar,
+  trocarAutorizacao,
+} from "./servico";
 import { conferirToken } from "./token";
 
 /**
@@ -299,5 +305,52 @@ describe("soltar", () => {
     await soltar(token, PC_1);
 
     expect((await soltar(token, PC_1)).ok).toBe(true);
+  });
+});
+
+describe("o perfil que o app mostra", () => {
+  it("devolve o nome e a foto do dono da maquina", async () => {
+    const licenca = await criarLicenca();
+
+    await db
+      .update(usuarios)
+      .set({ nome: "Eduardo", avatarUrl: "https://exemplo.invalido/foto.png" })
+      .where(eq(usuarios.id, licenca.usuarioId));
+
+    const r = await ativar(licenca.usuarioId, PC_1, "PC da sala");
+
+    const perfil = await perfilDoDispositivo(tokenDe(r), PC_1);
+
+    expect(perfil?.nome).toBe("Eduardo");
+    expect(perfil?.avatarUrl).toBe("https://exemplo.invalido/foto.png");
+  });
+
+  /**
+   * O que justifica este bloco. A impressao digital viaja no pedido e qualquer um
+   * pode copia-la de uma captura de tela; o que prova a posse da maquina e o token.
+   * Sem esta checagem, saber a impressao de alguem revelaria o nome e a foto dele.
+   */
+  it("token errado NAO devolve perfil", async () => {
+    const licenca = await criarLicenca();
+    const r = await ativar(licenca.usuarioId, PC_1);
+
+    expect(tokenDe(r)).toBeTruthy();
+    expect(await perfilDoDispositivo(sortear(), PC_1)).toBeNull();
+  });
+
+  it("maquina solta deixa de ter perfil", async () => {
+    const licenca = await criarLicenca();
+    const r = await ativar(licenca.usuarioId, PC_1);
+    const token = tokenDe(r);
+
+    expect(await perfilDoDispositivo(token, PC_1)).not.toBeNull();
+
+    await soltar(token, PC_1);
+
+    expect(await perfilDoDispositivo(token, PC_1)).toBeNull();
+  });
+
+  it("maquina que nunca foi autorizada nao existe", async () => {
+    expect(await perfilDoDispositivo(sortear(), PC_3)).toBeNull();
   });
 });

@@ -6,6 +6,8 @@ import { guardavel, sortear } from "@/lib/license/segredos";
 
 import {
   criarLicenca,
+  editarUsuario,
+  resetarHwid,
   estenderLicenca,
   fichaDoCliente,
   listarClientes,
@@ -318,6 +320,151 @@ describe("soltar maquina pelo admin", () => {
     expect(depois.soltaEm).not.toBeNull();
     // Sem isto a maquina solta continuaria revalidando com o token que ja tinha.
     expect(depois.tokenHash).toBeNull();
+  });
+});
+
+describe("resetar o HWID", () => {
+  async function comMaquina(licencaId: string, apelido: string) {
+    const [m] = await db
+      .insert(ativacoes)
+      .values({
+        licencaId,
+        impressaoDigital: crypto.randomUUID().replace(/-/g, "").slice(0, 32),
+        apelido,
+        tokenHash: guardavel(sortear()),
+      })
+      .returning();
+
+    return m;
+  }
+
+  /**
+   * Solta todas de uma vez. Com uma vaga por conta, escolher qual linha e a antiga e
+   * uma pergunta sem resposta para quem esta atendendo o chamado.
+   */
+  it("solta tudo e apaga as credenciais", async () => {
+    const autor = await administrador();
+    const { usuario, licenca } = await comLicenca({ maxMaquinas: 2 });
+
+    const a = await comMaquina(licenca.id, "PC velho");
+    const b = await comMaquina(licenca.id, "PC novo");
+
+    expect(await resetarHwid(autor, usuario.id)).toBe(2);
+
+    for (const m of [a, b]) {
+      const [depois] = await db.select().from(ativacoes).where(eq(ativacoes.id, m.id));
+      expect(depois.soltaEm).not.toBeNull();
+      expect(depois.tokenHash).toBeNull();
+    }
+
+    const linha = await ultimoRegistro(licenca.numero);
+    expect(linha.acao).toBe("hwid.resetar");
+    expect((linha.detalhe as { maquinas: number }).maquinas).toBe(2);
+  });
+
+  /** Zero significa que a vaga ja estava livre - o problema do cliente e outro. */
+  it("sem maquina autorizada devolve zero e nao registra nada", async () => {
+    const autor = await administrador();
+    const { usuario, licenca } = await comLicenca();
+
+    expect(await resetarHwid(autor, usuario.id)).toBe(0);
+    expect(await ultimoRegistro(licenca.numero)).toBeUndefined();
+  });
+
+  it("conta sem licenca nao quebra", async () => {
+    const autor = await administrador();
+    const usuario = await conta();
+
+    expect(await resetarHwid(autor, usuario.id)).toBe(0);
+  });
+});
+
+describe("editar os dados de um usuario", () => {
+  it("salva nome, e-mail e papel", async () => {
+    const autor = await administrador();
+    const alvo = await conta();
+    const novo = `${PREFIXO}${crypto.randomUUID()}@exemplo.invalido`;
+
+    const r = await editarUsuario(
+      autor,
+      alvo.id,
+      { nome: "Nome Novo", email: novo, papel: "admin" },
+      async () => true,
+    );
+
+    expect(r.ok).toBe(true);
+
+    const [depois] = await db.select().from(usuarios).where(eq(usuarios.id, alvo.id));
+
+    expect(depois.nome).toBe("Nome Novo");
+    expect(depois.email).toBe(novo);
+    expect(depois.papel).toBe("admin");
+  });
+
+  /**
+   * O e-mail e o login. Se o servico de autenticacao recusar a troca, a nossa coluna
+   * nao pode mudar: a pessoa entraria com um endereco e apareceria com outro.
+   */
+  it("login recusado deixa tudo como estava", async () => {
+    const autor = await administrador();
+    const alvo = await conta();
+
+    const r = await editarUsuario(
+      autor,
+      alvo.id,
+      { nome: "Tentativa", email: `${PREFIXO}outro@exemplo.invalido`, papel: "cliente" },
+      async () => false,
+    );
+
+    expect(!r.ok && r.motivo).toBe("login");
+
+    const [depois] = await db.select().from(usuarios).where(eq(usuarios.id, alvo.id));
+
+    expect(depois.email).toBe(alvo.email);
+    expect(depois.nome).toBe(alvo.nome);
+  });
+
+  /**
+   * Um administrador que se rebaixa perde o painel na mesma requisicao. Se for o
+   * unico, a recuperacao passaria a exigir abrir o banco na mao.
+   */
+  it("administrador NAO tira o proprio papel", async () => {
+    const autor = await administrador();
+
+    const r = await editarUsuario(
+      autor,
+      autor,
+      { nome: "Dono", email: `${PREFIXO}dono@exemplo.invalido`, papel: "cliente" },
+      async () => true,
+    );
+
+    expect(!r.ok && r.motivo).toBe("ultimo-admin");
+
+    const [depois] = await db.select().from(usuarios).where(eq(usuarios.id, autor));
+    expect(depois.papel).toBe("admin");
+  });
+
+  it("recusa e-mail sem cara de e-mail e nome em branco", async () => {
+    const autor = await administrador();
+    const alvo = await conta();
+
+    const base = { nome: "Alguem", email: alvo.email, papel: "cliente" as const };
+
+    expect((await editarUsuario(autor, alvo.id, { ...base, email: "sem-arroba" })).ok).toBe(false);
+    expect((await editarUsuario(autor, alvo.id, { ...base, email: "a@b" })).ok).toBe(false);
+    expect((await editarUsuario(autor, alvo.id, { ...base, nome: "   " })).ok).toBe(false);
+  });
+
+  it("conta que nao existe devolve sem-conta", async () => {
+    const autor = await administrador();
+
+    const r = await editarUsuario(autor, crypto.randomUUID(), {
+      nome: "X",
+      email: "x@exemplo.invalido",
+      papel: "cliente",
+    });
+
+    expect(!r.ok && r.motivo).toBe("sem-conta");
   });
 });
 

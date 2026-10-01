@@ -91,6 +91,14 @@ export const usuarios = pgTable(
     authId: uuid("auth_id").notNull(),
     email: text("email").notNull(),
     nome: text("nome"),
+    /**
+     * Endereco publico da foto, no armazenamento do Supabase.
+     *
+     * <p>Guarda o endereco e nao a imagem: binario em coluna de banco atravessa a
+     * rede em toda consulta que esquecer de exclui-lo, e aqui o retrato do usuario e
+     * lido em quase toda tela.</p>
+     */
+    avatarUrl: text("avatar_url"),
     papel: papelEnum("papel").notNull().default("cliente"),
     criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
   },

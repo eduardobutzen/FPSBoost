@@ -3,8 +3,12 @@
 import { revalidatePath } from "next/cache";
 
 import { exigirAdmin } from "@/lib/admin/acesso";
+import { createClient } from "@supabase/supabase-js";
+
 import {
   criarLicenca,
+  editarUsuario,
+  resetarHwid,
   estenderLicenca,
   mudarEstadoDaLicenca,
   mudarVagas,
@@ -131,6 +135,81 @@ export async function soltarDoChamado(dados: FormData): Promise<void> {
     await soltarMaquina(eu.usuarioId, ativacao);
     revalidatePath(`/admin/tickets/${ticket}`);
     revalidatePath("/admin/clientes");
+  }
+}
+
+/**
+ * Troca o e-mail de login no servico de autenticacao.
+ *
+ * <p>Fica aqui, e nao na camada de dados, porque e a unica coisa do painel que fala
+ * com um servico externo - e porque a chave de servico nao deve circular por modulos
+ * que so precisam do banco.</p>
+ */
+async function trocarLoginNoSupabase(authId: string, email: string): Promise<boolean> {
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+
+  const { error } = await supabase.auth.admin.updateUserById(authId, { email });
+
+  return !error;
+}
+
+export type EstadoDaEdicao = { erro?: string; feito?: string } | undefined;
+
+const RECADO_DA_EDICAO = {
+  "sem-conta": "Essa conta nao existe mais.",
+  email: "E-mail invalido.",
+  nome: "O nome nao pode ficar em branco.",
+  "ultimo-admin": "Voce nao pode tirar o proprio papel de administrador.",
+  login: "O servico de login recusou o e-mail novo. Ele ja pode estar em uso.",
+} as const;
+
+export async function salvarUsuario(
+  _anterior: EstadoDaEdicao,
+  dados: FormData,
+): Promise<EstadoDaEdicao> {
+  const eu = await exigirAdmin();
+  const usuario = String(dados.get("usuario") ?? "");
+
+  if (!usuario) {
+    return { erro: "Faltou dizer qual conta." };
+  }
+
+  const r = await editarUsuario(
+    eu.usuarioId,
+    usuario,
+    {
+      nome: String(dados.get("nome") ?? ""),
+      email: String(dados.get("email") ?? ""),
+      papel: dados.get("papel") === "admin" ? "admin" : "cliente",
+    },
+    trocarLoginNoSupabase,
+  );
+
+  if (!r.ok) {
+    return { erro: RECADO_DA_EDICAO[r.motivo] };
+  }
+
+  revalidatePath(`/admin/clientes/${usuario}`);
+  revalidatePath("/admin/clientes");
+
+  return { feito: "Dados salvos." };
+}
+
+/** Limpa a impressao de hardware para o cliente autorizar a maquina nova. */
+export async function resetarHardware(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const usuario = String(dados.get("usuario") ?? "");
+
+  if (usuario) {
+    await resetarHwid(eu.usuarioId, usuario);
+    revalidarCliente(dados);
+
+    const ticket = String(dados.get("ticket") ?? "");
+    if (ticket) revalidatePath(`/admin/tickets/${ticket}`);
   }
 }
 

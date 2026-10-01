@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { sair } from "@/app/entrar/acoes";
 import { Icone } from "@/components/painel/icones";
-import { Botao, SeloVivo } from "@/components/painel/pecas";
-import { Marca } from "@/components/marca";
+import { SeloVivo } from "@/components/painel/pecas";
+import { Navbar } from "@/components/navbar";
 import { Trilha } from "@/components/painel/trilha";
 import { usuarioLogado } from "@/lib/auth/supabase";
 import { diasAte, licencaAtual } from "@/lib/conta/dados";
@@ -28,7 +27,16 @@ export default async function LayoutDoPainel({ children }: LayoutProps<"/conta">
 
   return (
     <div className="flex min-h-full flex-col">
-      <BarraDeCima email={eu.email} nome={eu.nome} papel={eu.papel} licenca={licenca} />
+      <Navbar area="conta" />
+
+      {/*
+        O estado da licenca saiu da barra: a barra agora e a mesma do site inteiro.
+        Aqui ele continua visivel, logo acima do conteudo, porque e a pergunta que
+        traz o cliente ao painel.
+      */}
+      <div className="mx-auto flex w-full max-w-6xl justify-end px-4 pt-4 lg:px-6">
+        <EstadoDaLicenca licenca={licenca} />
+      </div>
 
       <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4 py-6 lg:px-6">
         {/*
@@ -55,87 +63,6 @@ export default async function LayoutDoPainel({ children }: LayoutProps<"/conta">
 
       <TrilhaDeBaixo />
     </div>
-  );
-}
-
-function BarraDeCima({
-  email,
-  nome,
-  papel,
-  licenca,
-}: {
-  email: string;
-  nome: string | null;
-  papel: "cliente" | "admin";
-  licenca: Awaited<ReturnType<typeof licencaAtual>>;
-}) {
-  const inicial = (nome ?? email).trim().charAt(0).toUpperCase() || "?";
-
-  return (
-    <header className="sticky top-0 z-40 border-b border-borda-suave bg-fundo/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-5 px-4 lg:px-6">
-        <Marca href="/conta" />
-
-        <nav className="hidden items-center gap-1 sm:flex">
-          {/*
-            O caminho de volta para a administracao. Sem ele, quem administra tem de
-            digitar /admin na mao toda vez - e um endereco que nao aparece em lugar
-            nenhum e um endereco que se esquece.
-          */}
-          {papel === "admin" ? (
-            <Link
-              href="/admin"
-              className="rounded-md px-3 py-1.5 text-sm text-atencao transition-colors hover:bg-superficie"
-            >
-              Administracao
-            </Link>
-          ) : null}
-
-          <Link
-            href="/"
-            className="rounded-md px-3 py-1.5 text-sm text-texto-suave transition-colors hover:bg-superficie hover:text-texto"
-          >
-            Site
-          </Link>
-          <Link
-            href="/#perguntas"
-            className="rounded-md px-3 py-1.5 text-sm text-texto-suave transition-colors hover:bg-superficie hover:text-texto"
-          >
-            Ajuda
-          </Link>
-        </nav>
-
-        <div className="ml-auto flex items-center gap-3">
-          <div className="hidden sm:block">
-            <EstadoDaLicenca licenca={licenca} />
-          </div>
-
-          <div className="flex items-center gap-2.5 rounded-lg border border-borda-suave bg-superficie py-1 pl-1 pr-2.5">
-            <span className="grid size-7 place-items-center rounded-md bg-superficie-2 text-xs font-semibold text-texto-suave">
-              {inicial}
-            </span>
-
-            <span className="hidden max-w-[11rem] flex-col leading-tight sm:flex">
-              <span className="truncate text-xs font-medium">{nome ?? email}</span>
-              <span className="truncate text-[11px] text-texto-suave">
-                {nome ? email : "Cliente"}
-              </span>
-            </span>
-
-            <form action={sair} className="flex">
-              <Botao
-                aparencia="fantasma"
-                className="px-1.5 py-1"
-                title="Sair da conta"
-                aria-label="Sair da conta"
-              >
-                <Icone nome="sair" className="size-4" />
-              </Botao>
-            </form>
-          </div>
-        </div>
-      </div>
-    </header>
   );
 }
 

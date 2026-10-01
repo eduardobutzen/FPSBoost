@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 
-import { ativacoes, autorizacoes, db, licencas } from "@/lib/db";
+import { ativacoes, autorizacoes, db, licencas, usuarios } from "@/lib/db";
 
 import { podeAtivar, validadeDoToken, type LicencaConhecida } from "./ativacao";
 import { confere, desafioDe, guardavel, sortear } from "./segredos";
@@ -331,4 +331,42 @@ export async function soltar(
   const ocupadas = (await maquinasDe(ativacao.licencaId)).filter((m) => m.soltaEm === null).length;
 
   return { ok: true, vagasLivres: (licenca?.maxMaquinas ?? 0) - ocupadas };
+}
+
+/**
+ * Quem e o dono deste dispositivo.
+ *
+ * <p>Serve ao app, para mostrar o nome e a foto de quem esta logado sem nunca pedir
+ * senha nem guardar sessao de navegador. A credencial e a mesma do batimento: o token
+ * do dispositivo, que ja prova a posse da maquina.</p>
+ *
+ * <p>Usa <code>ativacaoPorToken</code>, a mesma busca do batimento, e nao uma propria.
+ * A primeira versao procurava a ativacao <b>pela impressao digital</b> e conferia o
+ * token depois - e um teste mostrou por que isso esta errado: a impressao e unica por
+ * licenca, nao no sistema inteiro. Duas licencas com a mesma impressao faziam o
+ * <code>limit 1</code> trazer a ativacao de outra pessoa, e o perfil vinha vazio.
+ * Procurar pelo hash do token acha a linha certa de primeira.</p>
+ *
+ * <p>Devolve so o que o app desenha. E-mail, numero de licenca e validade ficam de
+ * fora de proposito - e a mesma janela, no PC do cliente, onde um atendente pediria
+ * "manda um print".</p>
+ */
+export async function perfilDoDispositivo(
+  tokenDispositivo: string,
+  impressaoDigital: string,
+): Promise<{ nome: string | null; avatarUrl: string | null } | null> {
+  const ativacao = await ativacaoPorToken(tokenDispositivo, impressaoDigital);
+
+  if (!ativacao) {
+    return null;
+  }
+
+  const [linha] = await db
+    .select({ nome: usuarios.nome, avatarUrl: usuarios.avatarUrl })
+    .from(licencas)
+    .innerJoin(usuarios, eq(usuarios.id, licencas.usuarioId))
+    .where(eq(licencas.id, ativacao.licencaId))
+    .limit(1);
+
+  return linha ?? null;
 }

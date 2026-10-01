@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Baixar, Certo, Janelas, Seta, Simbolo } from "@/components/landing/icones";
 import { PainelIlustrado } from "@/components/landing/painel";
 import { Marca } from "@/components/marca";
+import { Navbar } from "@/components/navbar";
 import {
   CATEGORIAS,
   PERGUNTAS,
@@ -27,17 +28,10 @@ export const metadata: Metadata = {
   },
 };
 
-const MENU = [
-  { href: "#recursos", texto: "Recursos" },
-  { href: "#jogos", texto: "Jogos" },
-  { href: "#planos", texto: "Planos" },
-  { href: "#perguntas", texto: "Perguntas" },
-];
-
 export default function Home() {
   return (
     <>
-      <Topo />
+      <Navbar />
 
       <main className="flex-1">
         <Capa />
@@ -53,79 +47,6 @@ export default function Home() {
 
       <Rodape />
     </>
-  );
-}
-
-/* ============================== Topo ============================== */
-
-function Topo() {
-  return (
-    <header className="sticky top-0 z-50 border-b border-borda-suave bg-fundo/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-5">
-        <Marca />
-
-        <nav className="hidden flex-1 items-center gap-1 md:flex">
-          {MENU.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-3 py-1.5 text-sm text-texto-suave transition-colors hover:bg-superficie hover:text-texto"
-            >
-              {item.texto}
-            </a>
-          ))}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
-          <Link
-            href="/entrar"
-            className="rounded-lg px-3 py-1.5 text-sm text-texto-suave transition-colors hover:text-texto"
-          >
-            Entrar
-          </Link>
-
-          <a
-            href="#planos"
-            className="rounded-lg bg-acento px-3.5 py-1.5 text-sm font-medium text-acento-escuro transition-colors hover:bg-acento/90"
-          >
-            Assinar
-          </a>
-
-          {/*
-            Menu do celular em <details>: abre sem JavaScript e sem transformar o
-            cabecalho inteiro em componente de cliente por causa de quatro ancoras.
-          */}
-          <details className="relative md:hidden">
-            <summary className="grid size-8 cursor-pointer list-none place-items-center rounded-lg border border-borda text-texto-suave">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                className="size-4"
-                aria-hidden="true"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-              <span className="sr-only">Abrir o menu</span>
-            </summary>
-
-            <nav className="absolute right-0 top-10 flex w-44 flex-col rounded-lg border border-borda bg-superficie p-1.5 shadow-xl shadow-black/50">
-              {MENU.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-md px-3 py-2 text-sm text-texto-suave hover:bg-superficie-2 hover:text-texto"
-                >
-                  {item.texto}
-                </a>
-              ))}
-            </nav>
-          </details>
-        </div>
-      </div>
-    </header>
   );
 }
 

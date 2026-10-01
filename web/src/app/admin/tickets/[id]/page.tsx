@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { mudarChamado, soltarDoChamado } from "@/app/admin/acoes";
+import { mudarChamado, resetarHardware, soltarDoChamado } from "@/app/admin/acoes";
 import { Icone } from "@/components/painel/icones";
 import {
   Botao,
@@ -174,6 +174,21 @@ export default async function Chamado({ params }: PageProps<"/admin/tickets/[id]
                   ))}
                 </div>
               )}
+
+              {/*
+                Resetar e soltar tudo de uma vez. Com uma vaga por conta, e o que o
+                chamado de hardware quase sempre pede - e esta aqui, e nao noutra
+                tela, porque e aqui que a conversa esta acontecendo.
+              */}
+              {ficha?.maquinas.length ? (
+                <form action={resetarHardware} className="mt-3">
+                  <input type="hidden" name="usuario" value={c.cliente.id} />
+                  <input type="hidden" name="ticket" value={c.id} />
+                  <Botao aparencia="secundario" className="w-full px-3 py-1.5 text-xs">
+                    Resetar HWID
+                  </Botao>
+                </form>
+              ) : null}
             </div>
           </Painel>
         </div>

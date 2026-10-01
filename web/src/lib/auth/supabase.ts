@@ -63,6 +63,8 @@ export interface Logado {
   usuarioId: string;
   email: string;
   nome: string | null;
+  /** Endereco publico da foto, ou nulo enquanto a pessoa nao escolheu uma. */
+  avatarUrl: string | null;
   /**
    * Vem da coluna `papel` da tabela `usuarios`, nunca do token de autenticacao.
    *
@@ -111,6 +113,7 @@ export const usuarioLogado = cache(async function usuarioLogado(): Promise<Logad
       usuarioId: existente.id,
       email: existente.email,
       nome: existente.nome,
+      avatarUrl: existente.avatarUrl,
       papel: existente.papel,
     };
   }
@@ -120,9 +123,19 @@ export const usuarioLogado = cache(async function usuarioLogado(): Promise<Logad
     (conta.user_metadata?.name as string | undefined) ??
     null;
 
+  /*
+   * Quem entra pelo Discord ja chega com foto. Aproveitar aqui evita o perfil vazio
+   * logo depois de um login que trouxe os dados prontos - e nao impede trocar depois,
+   * porque a troca grava na coluna e esta linha so roda na primeira visita.
+   */
+  const avatarUrl =
+    (conta.user_metadata?.avatar_url as string | undefined) ??
+    (conta.user_metadata?.picture as string | undefined) ??
+    null;
+
   const [criado] = await db
     .insert(usuarios)
-    .values({ authId: conta.id, email, nome })
+    .values({ authId: conta.id, email, nome, avatarUrl })
     .onConflictDoUpdate({ target: usuarios.authId, set: { email } })
     .returning();
 
@@ -130,6 +143,7 @@ export const usuarioLogado = cache(async function usuarioLogado(): Promise<Logad
     usuarioId: criado.id,
     email: criado.email,
     nome: criado.nome,
+    avatarUrl: criado.avatarUrl,
     papel: criado.papel,
   };
 });

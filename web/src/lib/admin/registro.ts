@@ -21,6 +21,8 @@ export type Acao =
   | "licenca.estender"
   | "licenca.vagas"
   | "maquina.soltar"
+  | "hwid.resetar"
+  | "usuario.editar"
   | "versao.publicar"
   | "versao.remover";
 
@@ -70,6 +72,8 @@ export const NOME_DA_ACAO: Record<string, string> = {
   "licenca.estender": "Estendeu a validade",
   "licenca.vagas": "Mudou o limite de computadores",
   "maquina.soltar": "Soltou um computador",
+  "hwid.resetar": "Resetou o HWID",
+  "usuario.editar": "Editou os dados do usuario",
   "versao.publicar": "Publicou uma versao",
   "versao.remover": "Removeu uma versao",
 };

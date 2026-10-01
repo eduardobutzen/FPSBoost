@@ -15,6 +15,13 @@
       "when": 1790826773429,
       "tag": "0001_grey_franklin_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790829272722,
+      "tag": "0002_left_silver_surfer",
+      "breakpoints": true
     }
   ]
 }
