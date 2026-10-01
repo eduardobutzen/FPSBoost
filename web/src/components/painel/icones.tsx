@@ -18,7 +18,12 @@ export type IconePainel =
   | "seta"
   | "certo"
   | "aviso"
-  | "chave";
+  | "chave"
+  | "clientes"
+  | "vendas"
+  | "registro"
+  | "busca"
+  | "escudo";
 
 const FORMA: Record<IconePainel, React.ReactNode> = {
   visao: (
@@ -89,6 +94,37 @@ const FORMA: Record<IconePainel, React.ReactNode> = {
       <path d="m10.6 13.5 8-8M16.5 7.6l2.1 2.1M19 5.1l2.1 2.1" />
     </>
   ),
+
+  clientes: (
+    <>
+      <circle cx="9.2" cy="8" r="3.6" />
+      <path d="M2.8 20.2a6.4 6.4 0 0 1 12.8 0" />
+      <path d="M16.2 4.8a3.6 3.6 0 0 1 0 6.9M17.4 14.4a6.4 6.4 0 0 1 3.8 5.8" />
+    </>
+  ),
+
+  vendas: (
+    <>
+      <path d="M3.5 17.5 9 12l4 3.5 7.5-8" />
+      <path d="M15.5 7.5h5v5" />
+    </>
+  ),
+
+  registro: (
+    <>
+      <path d="M4.5 4.5h15v15h-15z" />
+      <path d="M8 9h8M8 12.5h8M8 16h5" />
+    </>
+  ),
+
+  busca: (
+    <>
+      <circle cx="10.8" cy="10.8" r="6.3" />
+      <path d="m15.4 15.4 4.3 4.3" />
+    </>
+  ),
+
+  escudo: <path d="M12 2.5 20 5.2v6.1c0 4.9-3.3 8.4-8 10.2-4.7-1.8-8-5.3-8-10.2V5.2L12 2.5Z" />,
 };
 
 export function Icone({

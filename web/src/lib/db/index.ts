@@ -31,8 +31,22 @@ function conectar() {
   }
 
   return postgres(url, {
-    // O pooler ja multiplexa; mais que isso por processo so desperdica.
-    max: 5,
+    /*
+     * Este numero nao e um ajuste fino: e um precipicio, e esta aqui com folga de
+     * proposito.
+     *
+     * Medido contra o pooler do Supabase: com `max: N`, N consultas simultaneas
+     * respondem em ~1,3 s e N+1 NUNCA VOLTA. Nao fica lenta - a fila interna do
+     * postgres.js nao volta a andar, e a funcao na Vercel gasta o tempo limite
+     * inteiro esperando. Reproduzido com max 5 (5 ok em 1,4 s, 8 travadas aos 20 s,
+     * inclusive com o pool ja cheio e saudavel) e com max 12 (12 em 1,3 s, e rodadas
+     * seguintes em 220 ms).
+     *
+     * A regra que vale: nenhuma pagina pode disparar mais consultas simultaneas do
+     * que este numero. Dez da folga sobre o maior leque que existe hoje, que e quatro.
+     * Se um dia faltar, a correcao certa e juntar consultas - nao subir este valor.
+     */
+    max: 10,
     // prepare desligado e exigencia do pooler em modo transacao.
     prepare: false,
   });

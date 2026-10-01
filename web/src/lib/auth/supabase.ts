@@ -63,6 +63,14 @@ export interface Logado {
   usuarioId: string;
   email: string;
   nome: string | null;
+  /**
+   * Vem da coluna `papel` da tabela `usuarios`, nunca do token de autenticacao.
+   *
+   * Papel guardado no token so muda quando o cliente entra de novo: tirar o acesso de
+   * um administrador levaria horas para valer. Aqui a leitura e do banco, entao
+   * rebaixar alguem vale na proxima requisicao.
+   */
+  papel: "cliente" | "admin";
 }
 
 /**
@@ -99,7 +107,12 @@ export const usuarioLogado = cache(async function usuarioLogado(): Promise<Logad
     .limit(1);
 
   if (existente) {
-    return { usuarioId: existente.id, email: existente.email, nome: existente.nome };
+    return {
+      usuarioId: existente.id,
+      email: existente.email,
+      nome: existente.nome,
+      papel: existente.papel,
+    };
   }
 
   const nome =
@@ -113,5 +126,10 @@ export const usuarioLogado = cache(async function usuarioLogado(): Promise<Logad
     .onConflictDoUpdate({ target: usuarios.authId, set: { email } })
     .returning();
 
-  return { usuarioId: criado.id, email: criado.email, nome: criado.nome };
+  return {
+    usuarioId: criado.id,
+    email: criado.email,
+    nome: criado.nome,
+    papel: criado.papel,
+  };
 });

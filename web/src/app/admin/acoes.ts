@@ -1,0 +1,132 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { exigirAdmin } from "@/lib/admin/acesso";
+import {
+  estenderLicenca,
+  mudarEstadoDaLicenca,
+  mudarVagas,
+  soltarMaquina,
+} from "@/lib/admin/clientes";
+import { publicar, remover } from "@/lib/admin/publicacao";
+
+/**
+ * As acoes do painel de administracao.
+ *
+ * <p>Toda funcao daqui comeca com <code>exigirAdmin</code>, inclusive as que ja estao
+ * atras de uma tela protegida. Uma acao de servidor e um endereco que o navegador
+ * chama: a proteccao do layout cuida de quem <i>abre</i> a pagina, e nao de quem
+ * <i>chama</i> a funcao. Confiar no layout aqui seria deixar qualquer pessoa suspender
+ * licenca alheia com uma requisicao montada a mao.</p>
+ */
+
+export async function suspenderLicenca(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const id = String(dados.get("licenca") ?? "");
+
+  if (id) {
+    await mudarEstadoDaLicenca(eu.usuarioId, id, "suspensa");
+    revalidarCliente(dados);
+  }
+}
+
+export async function reativarLicenca(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const id = String(dados.get("licenca") ?? "");
+
+  if (id) {
+    await mudarEstadoDaLicenca(eu.usuarioId, id, "ativa");
+    revalidarCliente(dados);
+  }
+}
+
+export async function estender(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const id = String(dados.get("licenca") ?? "");
+  const dias = Number(dados.get("dias"));
+
+  if (id && Number.isFinite(dias)) {
+    // O limite existe para proteger de erro de digitacao: um zero a mais em "30"
+    // daria trinta anos de licenca de graca, e ninguem confere depois.
+    await estenderLicenca(eu.usuarioId, id, Math.max(-3650, Math.min(3650, dias)));
+    revalidarCliente(dados);
+  }
+}
+
+export async function trocarVagas(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const id = String(dados.get("licenca") ?? "");
+  const vagas = Number(dados.get("vagas"));
+
+  if (id && Number.isFinite(vagas)) {
+    await mudarVagas(eu.usuarioId, id, vagas);
+    revalidarCliente(dados);
+  }
+}
+
+export async function soltarPeloAdmin(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const id = String(dados.get("ativacao") ?? "");
+
+  if (id) {
+    await soltarMaquina(eu.usuarioId, id);
+    revalidarCliente(dados);
+  }
+}
+
+export type EstadoDaPublicacao = { erros?: string[]; feito?: string } | undefined;
+
+export async function publicarVersao(
+  _anterior: EstadoDaPublicacao,
+  dados: FormData,
+): Promise<EstadoDaPublicacao> {
+  const eu = await exigirAdmin();
+
+  const r = await publicar(eu.usuarioId, {
+    versao: String(dados.get("versao") ?? ""),
+    canal: dados.get("canal") === "beta" ? "beta" : "estavel",
+    arquivo: String(dados.get("arquivo") ?? ""),
+    sha256: String(dados.get("sha256") ?? ""),
+    tamanhoBytes: Number(dados.get("tamanhoBytes")),
+    notas: String(dados.get("notas") ?? ""),
+  });
+
+  if (!r.ok) {
+    return { erros: r.erros };
+  }
+
+  revalidatePath("/admin/versoes");
+  // A area do cliente mostra a mesma tabela: sem isto, o cliente continuaria vendo a
+  // versao antiga ate a proxima vez que o cache dele caisse sozinho.
+  revalidatePath("/conta/download");
+  revalidatePath("/conta/atualizacoes");
+  revalidatePath("/conta");
+
+  return { feito: r.versao };
+}
+
+export async function removerVersao(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const id = String(dados.get("versao") ?? "");
+
+  if (id) {
+    await remover(eu.usuarioId, id);
+    revalidatePath("/admin/versoes");
+    revalidatePath("/conta/download");
+    revalidatePath("/conta/atualizacoes");
+    revalidatePath("/conta");
+  }
+}
+
+/** A ficha do cliente e a lista: as duas mostram o estado que acabou de mudar. */
+function revalidarCliente(dados: FormData): void {
+  const usuario = String(dados.get("usuario") ?? "");
+
+  if (usuario) {
+    revalidatePath(`/admin/clientes/${usuario}`);
+  }
+
+  revalidatePath("/admin/clientes");
+  revalidatePath("/admin");
+}

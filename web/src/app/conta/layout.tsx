@@ -27,7 +27,7 @@ export default async function LayoutDoPainel({ children }: LayoutProps<"/conta">
 
   return (
     <div className="flex min-h-full flex-col">
-      <BarraDeCima email={eu.email} nome={eu.nome} licenca={licenca} />
+      <BarraDeCima email={eu.email} nome={eu.nome} papel={eu.papel} licenca={licenca} />
 
       <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4 py-6 lg:px-6">
         {/*
@@ -60,10 +60,12 @@ export default async function LayoutDoPainel({ children }: LayoutProps<"/conta">
 function BarraDeCima({
   email,
   nome,
+  papel,
   licenca,
 }: {
   email: string;
   nome: string | null;
+  papel: "cliente" | "admin";
   licenca: Awaited<ReturnType<typeof licencaAtual>>;
 }) {
   const inicial = (nome ?? email).trim().charAt(0).toUpperCase() || "?";
@@ -79,6 +81,20 @@ function BarraDeCima({
         </Link>
 
         <nav className="hidden items-center gap-1 sm:flex">
+          {/*
+            O caminho de volta para a administracao. Sem ele, quem administra tem de
+            digitar /admin na mao toda vez - e um endereco que nao aparece em lugar
+            nenhum e um endereco que se esquece.
+          */}
+          {papel === "admin" ? (
+            <Link
+              href="/admin"
+              className="rounded-md px-3 py-1.5 text-sm text-atencao transition-colors hover:bg-superficie"
+            >
+              Administracao
+            </Link>
+          ) : null}
+
           <Link
             href="/"
             className="rounded-md px-3 py-1.5 text-sm text-texto-suave transition-colors hover:bg-superficie hover:text-texto"

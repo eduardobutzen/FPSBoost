@@ -53,6 +53,11 @@ export async function proxy(pedido: NextRequest) {
   // mandou.
   const { data } = await supabase.auth.getUser();
 
+  /*
+   * So /conta redireciona. /admin cai no notFound do layout de proposito: mandar para
+   * o login confirmaria para qualquer visitante anonimo que existe um painel ali.
+   * Entrando no matcher mesmo assim, a sessao do administrador continua sendo renovada.
+   */
   if (!data.user && pedido.nextUrl.pathname.startsWith("/conta")) {
     return NextResponse.redirect(
       new URL(paraLogin(pedido.nextUrl.pathname, pedido.nextUrl.search), pedido.url),
@@ -70,5 +75,5 @@ export async function proxy(pedido: NextRequest) {
  * de venda em funcao de servidor por causa de uma checagem que ela nao usa.
  */
 export const config = {
-  matcher: ["/conta/:path*", "/app/:path*"],
+  matcher: ["/conta/:path*", "/admin/:path*", "/app/:path*"],
 };

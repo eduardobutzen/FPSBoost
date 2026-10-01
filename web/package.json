@@ -15,7 +15,8 @@
     "db:conferir": "dotenvx run -f .env.local --quiet -- node scripts/conferir-banco.mjs",
     "conta:criar": "dotenvx run -f .env.local --quiet -- node scripts/conta-de-teste.mjs",
     "conta:limpar": "dotenvx run -f .env.local --quiet -- node scripts/conta-de-teste.mjs --limpar",
-    "conta:encher": "dotenvx run -f .env.local --quiet -- node scripts/encher-conta.mjs"
+    "conta:encher": "dotenvx run -f .env.local --quiet -- node scripts/encher-conta.mjs",
+    "papel": "dotenvx run -f .env.local --quiet -- node scripts/papel.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
