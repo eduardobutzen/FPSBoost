@@ -78,12 +78,26 @@ public static class GameIcons
     public static BitmapImage? Brand() =>
         Extensoes.Select(ext => Load("../Brand/logo" + ext)).FirstOrDefault(i => i is not null);
 
+    /// <summary>
+    /// O nome do assembly, perguntado ao proprio assembly.
+    /// <para>
+    /// Estava escrito a mao no endereco dos recursos. Quando o executavel foi
+    /// renomeado de PhantonBoost para PhantomBoost, o endereco passou a apontar para
+    /// um assembly que nao existe: <c>GetResourceStream</c> devolveu nulo, e a logo
+    /// e os tres icones de jogo sumiram de uma vez - sem erro, sem log, so a letra
+    /// de reserva no lugar. Perguntar em vez de repetir faz isso nao poder voltar.
+    /// </para>
+    /// </summary>
+    private static readonly string Assembly =
+        typeof(GameIcons).Assembly.GetName().Name
+        ?? throw new InvalidOperationException("Assembly sem nome.");
+
     private static BitmapImage? Load(string file)
     {
         // Caminho qualificado pelo assembly. A forma curta resolveria contra o
         // executavel de entrada, o que funciona no painel mas quebra em qualquer
         // outro processo que carregue esta biblioteca - como um teste.
-        var uri = new Uri($"pack://application:,,,/PhantonBoost;component/Assets/Games/{file}", UriKind.Absolute);
+        var uri = new Uri($"pack://application:,,,/{Assembly};component/Assets/Games/{file}", UriKind.Absolute);
 
         try
         {

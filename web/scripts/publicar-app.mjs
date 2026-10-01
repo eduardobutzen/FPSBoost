@@ -47,9 +47,26 @@ const supabase = createClient(
 // outro, e quem baixou a 1.0.0 continua podendo baixar exatamente aquele arquivo.
 const destino = `${versao}/${basename(caminho)}`;
 
+/*
+ * O tipo sai da extensao. Mandar um instalador como application/zip faz o navegador
+ * salvar com o nome certo e o conteudo certo, mas alguns antivirus e proxies olham o
+ * cabecalho antes do nome - e um .exe anunciado como zip e exatamente o padrao que
+ * eles tratam como tentativa de disfarce.
+ */
+const TIPOS = {
+  zip: "application/zip",
+  exe: "application/vnd.microsoft.portable-executable",
+  msi: "application/x-msi",
+};
+
+const extensao = caminho.split(".").pop().toLowerCase();
+
 const { error: erroEnvio } = await supabase.storage
   .from(BALDE)
-  .upload(destino, bytes, { contentType: "application/zip", upsert: true });
+  .upload(destino, bytes, {
+    contentType: TIPOS[extensao] ?? "application/octet-stream",
+    upsert: true,
+  });
 
 if (erroEnvio) {
   console.log("falhou o envio:", erroEnvio.message);

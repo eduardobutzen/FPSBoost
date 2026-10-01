@@ -6,11 +6,34 @@ using PhantonBoost.App.Views;
 using PhantonBoost.Core.Infrastructure;
 using PhantonBoost.Gpu;
 using PhantonBoost.Licensing;
+using Velopack;
 
 namespace PhantonBoost.App;
 
 public partial class App : Application
 {
+    /// <summary>
+    /// O ponto de entrada, escrito a mao.
+    /// <para>
+    /// O WPF geraria um <c>Main</c> sozinho, e foi assim por muito tempo. Deixou de
+    /// servir quando entrou o instalador: ele reexecuta o proprio programa com
+    /// argumentos proprios para criar atalho, migrar versao e desinstalar, e essas
+    /// passagens precisam terminar e sair <b>antes</b> de o WPF existir. Em
+    /// <c>OnStartup</c> ja seria tarde - a aplicacao estaria montada, e instalar
+    /// abriria janela.
+    /// </para>
+    /// </summary>
+    [STAThread]
+    public static void Main()
+    {
+        VelopackApp.Build().Run();
+
+        var app = new App();
+
+        app.InitializeComponent();
+        app.Run();
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         AppPaths.EnsureCreated();

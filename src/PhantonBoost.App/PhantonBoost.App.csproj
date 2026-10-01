@@ -23,13 +23,27 @@
       nao havia como dizer qual build estava rodando - nem para quem usa, nem para
       quem suporta. Subir aqui e publicar passam a ser o mesmo gesto.
     -->
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
+
+    <!-- Main escrito a mao em App.xaml.cs: o gancho do instalador precisa rodar antes
+         de o WPF existir. Sem isto o SDK geraria um segundo ponto de entrada. -->
+    <StartupObject>PhantonBoost.App.App</StartupObject>
 
     <!-- O painel le e escreve em HKLM, servicos e planos de energia: sem elevacao nao ha produto. -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
     <SatelliteResourceLanguages>pt-BR;en</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <!--
+    App.xaml deixa de ser ApplicationDefinition e vira Page. E o que impede o SDK de
+    gerar um Main proprio, que colidiria com o escrito a mao. O InitializeComponent
+    continua existindo: muda so quem chama Run().
+  -->
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Curinga de proposito: a pasta pode estar vazia sem quebrar a compilacao,
@@ -43,6 +57,7 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <ItemGroup>

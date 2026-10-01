@@ -146,6 +146,13 @@ function VersaoAtual({
   versao: NonNullable<Awaited<ReturnType<typeof ultimaVersao>>>;
   bloqueado: boolean;
 }) {
+  /*
+   * O nome do arquivo sai do proprio endereco. Escrito a mao, ele ficou errado no dia
+   * em que o pacote virou instalador - e um comando de conferencia que nao roda e
+   * pior que nenhum: quem tenta conferir conclui que o download veio corrompido.
+   */
+  const arquivo = decodeURIComponent(versao.arquivo.split("/").pop() ?? "PhantomBoost.exe");
+
   return (
     <Painel destaque className="overflow-hidden">
       <div className="relative">
@@ -195,7 +202,7 @@ function VersaoAtual({
         <p className="mt-2 text-sm leading-relaxed text-texto-suave">
           No PowerShell, rode{" "}
           <code className="rounded bg-superficie-2 px-1.5 py-0.5 font-mono text-xs">
-            Get-FileHash .\PhantomBoost.exe
+            {`Get-FileHash .\\${arquivo}`}
           </code>{" "}
           e compare com o valor abaixo. Se nao bater, o arquivo nao veio daqui.
         </p>
