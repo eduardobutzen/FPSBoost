@@ -10,11 +10,20 @@
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
 
-    <AssemblyName>PhantonBoost</AssemblyName>
+    <!-- O nome do arquivo que o cliente ve. Os namespaces continuam com N porque
+         renomea-los e mecanico e nao muda nada para quem usa. -->
+    <AssemblyName>PhantomBoost</AssemblyName>
     <RootNamespace>PhantonBoost.App</RootNamespace>
-    <Product>PhantonBoost</Product>
-    <Company>PhantonBoost</Company>
-    <Version>0.1.0</Version>
+    <Product>PhantomBoost</Product>
+    <Company>PhantomBoost</Company>
+
+    <!--
+      A versao aparece no canto da janela. Estava em 0.1.0 enquanto o site publicava
+      1.0.0 e 1.0.1, e isso custou caro: com a tela mostrando sempre o mesmo numero,
+      nao havia como dizer qual build estava rodando - nem para quem usa, nem para
+      quem suporta. Subir aqui e publicar passam a ser o mesmo gesto.
+    -->
+    <Version>1.0.2</Version>
 
     <!-- O painel le e escreve em HKLM, servicos e planos de energia: sem elevacao nao ha produto. -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
