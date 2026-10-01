@@ -5,6 +5,7 @@ import { ativacoes, db, licencas, registroAcoes, usuarios } from "@/lib/db";
 import { guardavel, sortear } from "@/lib/license/segredos";
 
 import {
+  criarLicenca,
   estenderLicenca,
   fichaDoCliente,
   listarClientes,
@@ -102,6 +103,80 @@ afterAll(async () => {
   await db.delete(registroAcoes).where(inArray(registroAcoes.autorId, doTeste));
   await db.delete(licencas).where(inArray(licencas.usuarioId, doTeste));
   await db.delete(usuarios).where(like(usuarios.email, `${PREFIXO}%`));
+});
+
+describe("criar licenca", () => {
+  it("cria ativa, com numero no formato que o cliente dita", async () => {
+    const autor = await administrador();
+    const usuario = await conta();
+
+    const r = await criarLicenca(autor, usuario.id, {
+      plano: "anual",
+      maxMaquinas: 3,
+      dias: 365,
+    });
+
+    expect(r.ok).toBe(true);
+
+    if (!r.ok) return;
+
+    // Sem I, L, O e U: o numero existe para ser ditado num chamado.
+    expect(r.numero).toMatch(/^PB(-[0-9A-HJ-KM-NP-TV-Z]{4}){4}$/);
+
+    const ficha = await fichaDoCliente(usuario.id);
+
+    expect(ficha?.licenca?.status).toBe("ativa");
+    expect(ficha?.licenca?.maxMaquinas).toBe(3);
+    expect(ficha?.licenca?.vigente).toBe(true);
+
+    const linha = await ultimoRegistro(r.numero);
+    expect(linha.acao).toBe("licenca.criar");
+  });
+
+  /**
+   * Duas licencas na mesma conta viram um numero na tela do cliente e outro no
+   * chamado: a area dele mostra a de maior validade, e ninguem sabe qual e qual.
+   */
+  it("recusa a segunda licenca na mesma conta", async () => {
+    const autor = await administrador();
+    const { usuario } = await comLicenca();
+
+    const r = await criarLicenca(autor, usuario.id, {
+      plano: "anual",
+      maxMaquinas: 2,
+      dias: 365,
+    });
+
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.motivo).toBe("ja-tem");
+  });
+
+  it("recusa numero de computadores e prazo absurdos", async () => {
+    const autor = await administrador();
+    const usuario = await conta();
+
+    const base = { plano: "anual" as const, maxMaquinas: 2, dias: 365 };
+
+    expect((await criarLicenca(autor, usuario.id, { ...base, maxMaquinas: 0 })).ok).toBe(false);
+    expect((await criarLicenca(autor, usuario.id, { ...base, maxMaquinas: 99 })).ok).toBe(false);
+    expect((await criarLicenca(autor, usuario.id, { ...base, dias: 0 })).ok).toBe(false);
+    expect((await criarLicenca(autor, usuario.id, { ...base, dias: 99999 })).ok).toBe(false);
+
+    // E nenhuma delas deixou licenca pela metade.
+    expect((await fichaDoCliente(usuario.id))?.licenca).toBeNull();
+  });
+
+  it("conta que nao existe nao vira licenca orfa", async () => {
+    const autor = await administrador();
+
+    const r = await criarLicenca(autor, crypto.randomUUID(), {
+      plano: "anual",
+      maxMaquinas: 2,
+      dias: 365,
+    });
+
+    expect(!r.ok && r.motivo).toBe("sem-conta");
+  });
 });
 
 describe("estender a validade", () => {

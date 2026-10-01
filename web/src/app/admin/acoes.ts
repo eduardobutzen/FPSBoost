@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { exigirAdmin } from "@/lib/admin/acesso";
 import {
+  criarLicenca,
   estenderLicenca,
   mudarEstadoDaLicenca,
   mudarVagas,
@@ -20,6 +21,28 @@ import { publicar, remover } from "@/lib/admin/publicacao";
  * <i>chama</i> a funcao. Confiar no layout aqui seria deixar qualquer pessoa suspender
  * licenca alheia com uma requisicao montada a mao.</p>
  */
+
+/**
+ * Cria a licenca de um cliente que pagou fora do site.
+ *
+ * Enquanto nao ha webhook de pagamento, e por aqui que uma venda vira acesso.
+ */
+export async function abrirLicenca(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+  const usuario = String(dados.get("usuario") ?? "");
+
+  if (!usuario) {
+    return;
+  }
+
+  await criarLicenca(eu.usuarioId, usuario, {
+    plano: dados.get("plano") === "mensal" ? "mensal" : "anual",
+    maxMaquinas: Number(dados.get("maquinas")),
+    dias: Number(dados.get("dias")),
+  });
+
+  revalidarCliente(dados);
+}
 
 export async function suspenderLicenca(dados: FormData): Promise<void> {
   const eu = await exigirAdmin();

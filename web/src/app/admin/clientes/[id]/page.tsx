@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
+  abrirLicenca,
   estender,
   reativarLicenca,
   soltarPeloAdmin,
@@ -69,14 +70,76 @@ export default async function Cliente({ params }: PageProps<"/admin/clientes/[id
           <Maquinas maquinas={maquinas} maximo={licenca.maxMaquinas} usuarioId={usuario.id} />
         </>
       ) : (
-        <Aviso tom="acento">
-          Esta conta nao tem licenca. Ela aparece aqui porque alguem se cadastrou — e
-          normal antes da primeira compra.
-        </Aviso>
+        <SemLicenca usuarioId={usuario.id} />
       )}
 
       <Cobrancas cobrancas={cobrancas} />
     </div>
+  );
+}
+
+/**
+ * A conta existe e nao tem licenca.
+ *
+ * Enquanto o pagamento nao esta ligado, toda venda e manual - alguem paga no Pix e
+ * alguem precisa transformar isso em acesso. Sem este formulario, o unico caminho
+ * seria abrir o banco, e e assim que um cliente que pagou fica esperando.
+ */
+function SemLicenca({ usuarioId }: { usuarioId: string }) {
+  return (
+    <Painel destaque className="p-6">
+      <Aviso tom="acento">
+        Esta conta ainda nao tem licenca. E o estado normal de quem se cadastrou e nao
+        comprou — e tambem o de quem pagou por fora e esta esperando voce liberar.
+      </Aviso>
+
+      <form action={abrirLicenca} className="mt-5 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="usuario" value={usuarioId} />
+
+        <label className="flex flex-col gap-1.5">
+          <Rotulo>Plano</Rotulo>
+          <select
+            name="plano"
+            defaultValue="anual"
+            className="rounded-lg border border-borda-suave bg-superficie-2 px-3 py-2 text-sm"
+          >
+            <option value="anual">Anual</option>
+            <option value="mensal">Mensal</option>
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <Rotulo>Computadores</Rotulo>
+          <input
+            type="number"
+            name="maquinas"
+            defaultValue={2}
+            min={1}
+            max={20}
+            className="w-24 rounded-lg border border-borda-suave bg-superficie-2 px-3 py-2 text-sm"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <Rotulo>Dias de validade</Rotulo>
+          <input
+            type="number"
+            name="dias"
+            defaultValue={365}
+            min={1}
+            max={3650}
+            className="w-28 rounded-lg border border-borda-suave bg-superficie-2 px-3 py-2 text-sm"
+          />
+        </label>
+
+        <Botao className="px-4 py-2 text-sm">Criar licenca</Botao>
+      </form>
+
+      <p className="mt-3 text-xs leading-relaxed text-texto-suave">
+        O numero e sorteado na hora e a licenca ja nasce ativa. Para esticar o prazo de
+        quem ja tem licenca, o caminho e somar dias — nao criar outra.
+      </p>
+    </Painel>
   );
 }
 

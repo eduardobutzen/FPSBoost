@@ -15,6 +15,7 @@ import { db, registroAcoes, usuarios } from "@/lib/db";
  */
 
 export type Acao =
+  | "licenca.criar"
   | "licenca.suspender"
   | "licenca.reativar"
   | "licenca.estender"
@@ -63,6 +64,7 @@ export async function listarRegistro(limite = 60): Promise<LinhaDoRegistro[]> {
 
 /** O texto que aparece na tela para cada acao. */
 export const NOME_DA_ACAO: Record<string, string> = {
+  "licenca.criar": "Criou uma licenca",
   "licenca.suspender": "Suspendeu a licenca",
   "licenca.reativar": "Reativou a licenca",
   "licenca.estender": "Estendeu a validade",

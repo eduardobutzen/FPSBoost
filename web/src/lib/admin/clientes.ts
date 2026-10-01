@@ -214,6 +214,95 @@ export async function fichaDoCliente(
 // ------------------------------------------------------------------ escrita
 
 /**
+ * Alfabeto do numero de licenca, sem I, L, O e U.
+ *
+ * O numero existe para ser ditado num chamado: I vira 1, O vira 0, L vira barra e U
+ * vira V em fonte estreita. Tirar as quatro letras custa pouca entropia e evita a
+ * conversa de "e i de igreja ou um?".
+ */
+const ALFABETO = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+function numeroNovo(): string {
+  const grupo = () =>
+    Array.from(
+      { length: 4 },
+      () => ALFABETO[Math.floor(Math.random() * ALFABETO.length)],
+    ).join("");
+
+  return ["PB", grupo(), grupo(), grupo(), grupo()].join("-");
+}
+
+export type ResultadoDaCriacao =
+  | { ok: true; numero: string }
+  | { ok: false; motivo: "ja-tem" | "sem-conta" | "parametros" };
+
+/**
+ * Cria uma licenca para uma conta que ainda nao tem.
+ *
+ * <p>Existe porque, antes de o pagamento estar ligado, <b>toda venda e manual</b> - e
+ * sem isto a unica forma de atender alguem que pagou por Pix na mao seria abrir o
+ * banco. O painel nascera sabendo mexer em licenca e nao sabendo criar uma, que e o
+ * caso mais comum nos primeiros clientes.</p>
+ *
+ * <p>Recusa quando ja existe licenca na conta em vez de criar a segunda: a area do
+ * cliente mostra a de maior validade, e duas licencas na mesma conta viram um numero
+ * na tela e outro no chamado. Para esticar o prazo de quem ja tem, o caminho e somar
+ * dias.</p>
+ */
+export async function criarLicenca(
+  autorId: string,
+  usuarioId: string,
+  opcoes: { plano: "mensal" | "anual"; maxMaquinas: number; dias: number },
+  agora: Date = new Date(),
+): Promise<ResultadoDaCriacao> {
+  const maxMaquinas = Math.trunc(opcoes.maxMaquinas);
+  const dias = Math.trunc(opcoes.dias);
+
+  if (!Number.isFinite(maxMaquinas) || maxMaquinas < 1 || maxMaquinas > 20) {
+    return { ok: false, motivo: "parametros" };
+  }
+
+  if (!Number.isFinite(dias) || dias < 1 || dias > 3650) {
+    return { ok: false, motivo: "parametros" };
+  }
+
+  const [conta] = await db
+    .select({ id: usuarios.id })
+    .from(usuarios)
+    .where(eq(usuarios.id, usuarioId))
+    .limit(1);
+
+  if (!conta) {
+    return { ok: false, motivo: "sem-conta" };
+  }
+
+  const [existente] = await db
+    .select({ id: licencas.id })
+    .from(licencas)
+    .where(eq(licencas.usuarioId, usuarioId))
+    .limit(1);
+
+  if (existente) {
+    return { ok: false, motivo: "ja-tem" };
+  }
+
+  const numero = numeroNovo();
+
+  await db.insert(licencas).values({
+    usuarioId,
+    numero,
+    plano: opcoes.plano,
+    status: "ativa",
+    maxMaquinas,
+    validaAte: new Date(agora.getTime() + dias * 86_400_000),
+  });
+
+  await anotar(autorId, "licenca.criar", numero, { plano: opcoes.plano, dias, maxMaquinas });
+
+  return { ok: true, numero };
+}
+
+/**
  * Muda o estado de uma licenca.
  *
  * Suspender e a acao mais pesada do painel inteiro: tira o acesso de quem pagou. Por
