@@ -50,8 +50,8 @@ export async function clienteDoServidor() {
               jar.set(name, value, options);
             }
           } catch {
-            // Componente de servidor nao pode escrever cookie. Quem renova a sessao e
-            // o middleware; aqui a falha e esperada e nao significa nada.
+            // Componente de servidor nao pode escrever cookie. Quem grava o cookie
+            // renovado e o proxy (src/proxy.ts); aqui a falha e esperada.
           }
         },
       },
