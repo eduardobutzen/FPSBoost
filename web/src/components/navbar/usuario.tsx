@@ -46,7 +46,7 @@ export function UsuarioNaBarra() {
     <>
       <Link
         href="/entrar"
-        className="rounded-lg px-3 py-1.5 text-sm text-texto-suave transition-colors hover:text-texto"
+        className="hidden rounded-lg px-3 py-1.5 text-sm text-texto-suave transition-colors hover:text-texto sm:block"
       >
         Entrar
       </Link>

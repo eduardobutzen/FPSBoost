@@ -78,13 +78,13 @@ function Capa() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
-              href="#planos"
+            <Link
+              href="/comprar"
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-acento px-5 py-3 text-sm font-medium text-acento-escuro transition-colors hover:bg-acento/90"
             >
               <Baixar />
               Comecar agora
-            </a>
+            </Link>
 
             <a
               href="#medicao"
@@ -639,23 +639,24 @@ function CartaoDePlano({ plano }: { plano: Plano }) {
         ))}
       </ul>
 
+      {/*
+        Leva ao checkout, e nao ao login: quem clicou aqui ja escolheu o plano, e
+        pedir conta antes de mostrar o que vem depois e onde se perde a venda.
+      */}
       <Link
-        href="/entrar"
+        href={`/comprar/${plano.id}`}
         className={`mt-7 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-medium transition-colors ${
           plano.destaque
             ? "bg-acento text-acento-escuro hover:bg-acento/90"
             : "border border-borda hover:bg-superficie-2"
         }`}
       >
-        {definido ? "Assinar" : "Criar conta e ser avisado"}
+        Escolher {plano.nome.toLowerCase()}
         <Seta />
       </Link>
 
       <p className="mt-3 text-xs leading-relaxed text-texto-suave/70">
-        {plano.observacao ??
-          (definido
-            ? "Pix e cartao pelo Mercado Pago."
-            : "Crie a conta agora: voce recebe o aviso quando o preco e o download abrirem.")}
+        {plano.observacao ?? "Pix e cartao pelo Mercado Pago."}
       </p>
     </div>
   );
