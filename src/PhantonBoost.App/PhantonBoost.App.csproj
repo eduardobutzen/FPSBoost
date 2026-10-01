@@ -32,7 +32,7 @@
       nao havia como dizer qual build estava rodando - nem para quem usa, nem para
       quem suporta. Subir aqui e publicar passam a ser o mesmo gesto.
     -->
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
 
     <!-- Main escrito a mao em App.xaml.cs: o gancho do instalador precisa rodar antes
          de o WPF existir. Sem isto o SDK geraria um segundo ponto de entrada. -->
@@ -84,6 +84,13 @@
     <ProjectReference Include="..\PhantonBoost.Hardware\PhantonBoost.Hardware.csproj" />
     <ProjectReference Include="..\PhantonBoost.Tweaks\PhantonBoost.Tweaks.csproj" />
     <ProjectReference Include="..\PhantonBoost.Bench\PhantonBoost.Bench.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A regra de "esta versao e mais nova?" e interna de proposito: ninguem fora
+         daqui deveria decidir isso. Os testes precisam dela porque as duas formas de
+         errar sao silenciosas - ou o botao nunca aparece, ou nunca some. -->
+    <InternalsVisibleTo Include="PhantonBoost.App.Tests" />
   </ItemGroup>
 
 </Project>

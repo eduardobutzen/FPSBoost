@@ -4,7 +4,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:vm="clr-namespace:PhantonBoost.App.ViewModels"
         xmlns:c="clr-namespace:PhantonBoost.App.Controls"
-        Title="PhantonBoost"
+        Title="PhantomBoost"
         Width="1320"
         Height="820"
         MinWidth="1120"
@@ -157,7 +157,87 @@
                            FontSize="14"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}">
-                    <Run Text="Phanton" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
+                    <Run Text="Phantom" /><Run Text="Boost" Foreground="{StaticResource AccentBrush}" />
+                </TextBlock>
+
+                <!--
+                    Aviso de versao nova.
+
+                    Fica na barra de titulo, e nao numa janela que abre sozinha: quem
+                    acabou de abrir o painel veio fazer outra coisa, e uma caixa de
+                    dialogo na frente obriga a pessoa a resolver a atualizacao antes do
+                    que ela veio fazer. Aqui o aviso espera o tempo que precisar, e
+                    some sozinho quando nao ha nada a instalar.
+
+                    Nao e arrastavel junto com a barra - daqui para a direita o chrome
+                    precisa de IsHitTestVisibleInChrome, senao o clique vira "mover
+                    janela" e o botao nunca dispara.
+                -->
+                <Border HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Visibility="{Binding TemAtualizacao, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Button Command="{Binding AtualizarCommand}"
+                                Style="{StaticResource GhostButton}"
+                                Padding="12,4"
+                                ToolTip="{Binding AtualizacaoTopicos}"
+                                Visibility="{Binding Atualizando, Converter={StaticResource InverseBoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7"
+                                         Margin="0,0,8,0"
+                                         VerticalAlignment="Center"
+                                         Fill="{StaticResource SuccessBrush}" />
+                                <TextBlock VerticalAlignment="Center"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           Text="{Binding AtualizacaoTitulo}" />
+                                <TextBlock Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           Text="Atualizar" />
+                            </StackPanel>
+                        </Button>
+
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding Atualizando, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Text="Baixando" />
+                            <ProgressBar Width="120" Height="4"
+                                         Margin="10,0"
+                                         VerticalAlignment="Center"
+                                         Maximum="100"
+                                         Background="{StaticResource SurfaceBrush}"
+                                         Foreground="{StaticResource AccentBrush}"
+                                         Value="{Binding ProgressoDaAtualizacao}" />
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Text="{Binding ProgressoDaAtualizacao, StringFormat={}{0}%}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TextBlock HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{StaticResource WarningBrush}"
+                           Text="{Binding ErroDaAtualizacao}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ErroDaAtualizacao}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
                 </TextBlock>
 
                 <StackPanel Orientation="Horizontal"

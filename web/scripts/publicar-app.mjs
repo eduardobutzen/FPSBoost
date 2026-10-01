@@ -5,12 +5,16 @@
  * pronto, e alguem precisa colocar o arquivo em algum lugar antes. Enquanto nao houver
  * instalador assinado e pagina de release, esse lugar e o balde do Supabase.
  *
- *   npm run app:publicar -- C:\caminho\PhantomBoost-1.0.0.zip 1.0.0 --notas notas.txt
+ *   npm run app:publicar -- C:\caminho\PhantomBoost-win.msi 1.1.1 \ 
+ *     --notas notas.txt --feed C:\caminho\pasta-do-vpk
+ *
+ * O --feed e o que faz o botao de atualizar funcionar: sem ele o cliente continua
+ * precisando baixar o instalador na mao.
  */
 
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
-import { basename } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 import postgres from "postgres";
@@ -27,7 +31,9 @@ const caminho = process.argv[2];
 const versao = process.argv[3];
 
 if (!caminho || !/^\d+\.\d+\.\d+$/.test(versao ?? "")) {
-  console.log("uso: npm run app:publicar -- <arquivo> <1.2.3> [--notas notas.txt] [--canal beta]");
+  console.log(
+    "uso: npm run app:publicar -- <arquivo> <1.2.3> [--notas notas.txt] [--canal beta] [--feed <pasta do vpk>]",
+  );
   process.exit(1);
 }
 
@@ -74,6 +80,53 @@ if (erroEnvio) {
 }
 
 const { data } = supabase.storage.from(BALDE).getPublicUrl(destino);
+
+/*
+ * O feed do atualizador.
+ *
+ * O instalador e o feed sao duas coisas diferentes e as duas precisam subir. O MSI
+ * serve a quem ainda nao tem o programa; o feed serve a quem ja tem e clica em
+ * atualizar dentro do painel. Publicar so o MSI deixa o botao sem nada para baixar -
+ * e o cliente nao recebe erro nenhum, o botao simplesmente nunca aparece.
+ *
+ * Vai para uma pasta por canal, e nao por versao, porque o atualizador le sempre o
+ * mesmo endereco. Sobrescrever e o comportamento certo aqui: o releases.win.json
+ * descreve a versao mais nova, e e isso que ele precisa saber.
+ */
+async function subirFeed(pasta) {
+  const arquivos = readdirSync(pasta).filter(
+    (n) => n === "releases.win.json" || n.endsWith(".nupkg"),
+  );
+
+  if (!arquivos.some((n) => n === "releases.win.json")) {
+    console.log(`  feed     : ${pasta} nao tem releases.win.json - nada enviado`);
+    return;
+  }
+
+  for (const nome of arquivos) {
+    const { error } = await supabase.storage
+      .from(BALDE)
+      .upload(`canal/${canal}/${nome}`, readFileSync(join(pasta, nome)), {
+        contentType: nome.endsWith(".json") ? "application/json" : "application/octet-stream",
+        upsert: true,
+      });
+
+    if (error) {
+      console.log(`falhou o envio de ${nome}:`, error.message);
+      process.exit(1);
+    }
+  }
+
+  const { data: feed } = supabase.storage.from(BALDE).getPublicUrl(`canal/${canal}/`);
+
+  console.log(`  feed     : ${feed.publicUrl} (${arquivos.length} arquivos)`);
+}
+
+if (opcao("feed")) {
+  await subirFeed(opcao("feed"));
+} else {
+  console.log("  feed     : nao enviado - quem ja tem o app nao vai ver o botao de atualizar");
+}
 
 const sql = postgres(process.env.DATABASE_URL, { max: 2, prepare: false });
 

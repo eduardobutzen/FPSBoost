@@ -65,7 +65,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         AppPaths.EnsureCreated();
-        AppLog.Info($"PhantonBoost iniciado (versao {typeof(App).Assembly.GetName().Version}).");
+        AppLog.Info($"PhantomBoost iniciado (versao {typeof(App).Assembly.GetName().Version}).");
 
         // Ensina o restaurador generico a desfazer perfis de driver NVIDIA.
         NvidiaGameProfileTweak.RegisterRestoreHandler();
@@ -167,7 +167,7 @@ public partial class App : Application
 
         MessageBox.Show(
             $"Algo deu errado:\n\n{e.Exception.Message}\n\nO detalhe foi gravado em:\n{AppPaths.Logs}",
-            "PhantonBoost",
+            "PhantomBoost",
             MessageBoxButton.OK,
             MessageBoxImage.Error);
 
@@ -176,7 +176,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        AppLog.Info("PhantonBoost encerrado.");
+        AppLog.Info("PhantomBoost encerrado.");
         base.OnExit(e);
     }
 }

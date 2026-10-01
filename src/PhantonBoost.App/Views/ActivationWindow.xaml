@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         d:DataContext="{d:DesignInstance Type=vm:ActivationViewModel}"
         mc:Ignorable="d"
-        Title="PhantonBoost"
+        Title="PhantomBoost"
         Width="520"
         SizeToContent="Height"
         WindowStyle="None"
@@ -39,7 +39,7 @@
                 <TextBlock Style="{StaticResource H2}"
                            Margin="12,0,0,0"
                            VerticalAlignment="Center"
-                           Text="PhantonBoost" />
+                           Text="PhantomBoost" />
             </StackPanel>
 
             <TextBlock Style="{StaticResource H1}" FontSize="24" Text="Entre na sua conta" />
@@ -79,7 +79,7 @@
                                FontSize="12.5"
                                TextWrapping="Wrap"
                                Foreground="{StaticResource TextSecondaryBrush}"
-                               Text="Voce entra no site, nao aqui. O PhantonBoost nunca ve sua senha." />
+                               Text="Voce entra no site, nao aqui. O PhantomBoost nunca ve sua senha." />
                 </StackPanel>
             </Border>
 

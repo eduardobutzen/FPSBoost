@@ -48,6 +48,17 @@ public sealed class LicenseService(
     public static readonly TimeSpan IntervaloDeRevalidacao = TimeSpan.FromHours(24);
 
     /// <summary>
+    /// A identificacao desta maquina, ou <c>null</c> quando ela nao foi autorizada.
+    /// <para>
+    /// Exposta porque o atualizador precisa dela: o feed de versoes e autenticado por
+    /// dispositivo, para que uma licenca cancelada pare de receber atualizacao. Ela ja
+    /// atravessa a rede em toda revalidacao - o que nao pode e aparecer em log ou em
+    /// tela, e por isso nada aqui a imprime.
+    /// </para>
+    /// </summary>
+    public string? DeviceToken => store.Read()?.DeviceToken;
+
+    /// <summary>
     /// Estado atual, sem falar com o servidor. Roda na abertura do app e precisa ser
     /// instantanea.
     /// </summary>

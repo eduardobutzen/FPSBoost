@@ -16,6 +16,18 @@ import { erro } from "../../_lib/pedido";
  * documentacao desta versao. Se um dia voltar a ser cacheado, a resposta de uma licenca
  * apareceria para outra, e este comentario e o aviso de que essa checagem importa aqui.
  */
+/**
+ * Pasta publica com o feed do Velopack daquele canal.
+ *
+ * Caminho fixo por canal, e nao por versao: o atualizador le sempre o mesmo
+ * releases.win.json, e publicar e sobrescrever aquele arquivo.
+ */
+function feedDoCanal(canal: string) {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+
+  return `${base}/storage/v1/object/public/aplicativo/canal/${canal}/`;
+}
+
 export async function GET(pedido: Request) {
   const url = new URL(pedido.url);
   const token = url.searchParams.get("dispositivo") ?? "";
@@ -59,6 +71,16 @@ export async function GET(pedido: Request) {
     return NextResponse.json({
       ok: true,
       versao: ultima.versao,
+      /*
+       * Onde o atualizador do app procura os pacotes.
+       *
+       * Vai na resposta, e nao embutido no executavel, porque a versao instalada e
+       * justamente a velha: se um dia o balde mudar de endereco, um app que carrega o
+       * endereco antigo nunca mais se atualiza - e a unica forma de corrigir seria
+       * pedir para todo mundo baixar na mao, que e exatamente o que este recurso veio
+       * acabar.
+       */
+      feed: feedDoCanal(canal),
       canal: ultima.canal,
       arquivo: ultima.arquivo,
       sha256: ultima.sha256,

@@ -90,6 +90,7 @@ public sealed partial class MainViewModel : ObservableObject
         // Dispara e segue: a janela ja abre com o nome do Windows e troca sozinha
         // quando a conta responde.
         _ = CarregarPerfilAsync();
+        _ = ProcurarAtualizacaoAsync();
     }
 
     public IReadOnlyList<NavEntry> Sections { get; }
@@ -127,6 +128,84 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string VersionLabel { get; } =
         $"v{typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0"}";
+
+    // ------------------------------------------------------------- atualizacao
+
+    /// <summary>
+    /// A versao nova, quando ha uma. Nula o tempo todo em que nao ha - e o que faz o
+    /// botao aparecer e sumir.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemAtualizacao))]
+    [NotifyPropertyChangedFor(nameof(AtualizacaoTitulo))]
+    [NotifyPropertyChangedFor(nameof(AtualizacaoTopicos))]
+    private AtualizacaoDisponivel? _atualizacao;
+
+    public bool TemAtualizacao => Atualizacao is not null;
+
+    public string AtualizacaoTitulo => $"Versao {Atualizacao?.Versao} disponivel";
+
+    /// <summary>O que mudou, para a dica que abre ao passar o mouse.</summary>
+    public string AtualizacaoTopicos =>
+        Atualizacao is null ? "" : string.Join("\n", Atualizacao.Topicos.Select(t => $"- {t}"));
+
+    /// <summary>Verdadeiro durante o download. Troca o botao pela barra de progresso.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NaoEstaAtualizando))]
+    private bool _atualizando;
+
+    public bool NaoEstaAtualizando => !Atualizando;
+
+    [ObservableProperty]
+    private int _progressoDaAtualizacao;
+
+    /// <summary>Erro do download, mostrado no lugar da barra. Nulo quando nao houve.</summary>
+    [ObservableProperty]
+    private string? _erroDaAtualizacao;
+
+    /// <summary>
+    /// Procura uma versao nova sem segurar a abertura.
+    /// <para>
+    /// Roda uma vez, na abertura. Nao fica perguntando de tempos em tempos de
+    /// proposito: quem deixa o painel aberto por horas nao ganha nada com um botao que
+    /// nasce sozinho no meio do uso, e quem fecha e abre - que e como este programa e
+    /// usado - ja veria do mesmo jeito.
+    /// </para>
+    /// </summary>
+    private async Task ProcurarAtualizacaoAsync()
+    {
+        Atualizacao = await Atualizador.ProcurarAsync();
+    }
+
+    /// <summary>
+    /// Baixa e reinicia no novo. Em caso de sucesso nao volta: o processo e trocado.
+    /// </summary>
+    [RelayCommand]
+    private async Task AtualizarAsync()
+    {
+        if (Atualizacao is null || Atualizando)
+        {
+            return;
+        }
+
+        Atualizando = true;
+        ErroDaAtualizacao = null;
+        ProgressoDaAtualizacao = 0;
+
+        // O Velopack relata o progresso de dentro do download, fora da thread da
+        // interface. Sem o Post, atribuir aqui lancaria.
+        var tela = System.Threading.SynchronizationContext.Current;
+
+        var falha = await Atualizador.AplicarAsync(
+            Atualizacao,
+            pct => tela?.Post(_ => ProgressoDaAtualizacao = pct, null));
+
+        // So chega aqui se deu errado - no caminho feliz o programa ja reiniciou.
+        Atualizando = false;
+        ErroDaAtualizacao = falha is null
+            ? null
+            : "Nao consegui atualizar agora. Tente de novo, ou baixe pelo site.";
+    }
 
     [RelayCommand]
     private void Select(NavEntry entry)
