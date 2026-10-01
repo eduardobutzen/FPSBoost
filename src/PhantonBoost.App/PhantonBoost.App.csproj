@@ -32,7 +32,7 @@
       nao havia como dizer qual build estava rodando - nem para quem usa, nem para
       quem suporta. Subir aqui e publicar passam a ser o mesmo gesto.
     -->
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
 
     <!-- Main escrito a mao em App.xaml.cs: o gancho do instalador precisa rodar antes
          de o WPF existir. Sem isto o SDK geraria um segundo ponto de entrada. -->
@@ -40,6 +40,15 @@
 
     <!-- O painel le e escreve em HKLM, servicos e planos de energia: sem elevacao nao ha produto. -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!--
+      O icone do arquivo e da barra de tarefas: a marca em branco sobre fundo azul.
+      E diferente de Assets/Brand/logo.png, que e a marca azul sobre transparente e
+      continua sendo o que aparece DENTRO do painel. Um icone precisa de fundo
+      proprio para nao sumir numa barra de tarefas clara; a logo do layout precisa
+      ser transparente para assentar sobre o tema escuro.
+    -->
+    <ApplicationIcon>Assets\Brand\icone.ico</ApplicationIcon>
 
     <SatelliteResourceLanguages>pt-BR;en</SatelliteResourceLanguages>
   </PropertyGroup>
