@@ -339,6 +339,44 @@ public sealed class LicenseServiceTests : IDisposable
         Assert.Null(await Servico().ProfileAsync());
         Assert.Equal(antes, _servidor.Chamadas);
     }
+    // ---------------------------------------------------------------- rede no meio
+
+    /// <summary>
+    /// Resposta em HTML nao e recusa de licenca.
+    /// <para>
+    /// Rede de empresa, portal de hotel e a protecao contra excesso de trafego da
+    /// hospedagem respondem uma pagina com codigo de erro. Se isso virasse recusa,
+    /// um cliente pagando atras de um proxy perderia o acesso por culpa da rede dele.
+    /// </para>
+    /// </summary>
+    [Fact]
+    public async Task Pagina_de_desafio_e_falha_temporaria_nao_recusa()
+    {
+        JaAutorizado();
+        _servidor.ResponderHtml(HttpStatusCode.Forbidden, "<!DOCTYPE html><html>desafio</html>");
+
+        var antes = Servico().Check();
+        var depois = await Servico().RefreshAsync(force: true);
+
+        // O acesso continua: o token em disco ainda vale.
+        Assert.True(antes.CanUseApp);
+        Assert.True(depois.CanUseApp);
+    }
+
+    /// <summary>A mensagem precisa dizer que a resposta nao veio do servidor.</summary>
+    [Fact]
+    public async Task Pagina_de_desafio_diz_que_nao_veio_do_servidor()
+    {
+        _servidor.ResponderHtml(HttpStatusCode.Forbidden, "<!DOCTYPE html><html>desafio</html>");
+
+        var cliente = new LicenseClient(_servidor.Endereco);
+        var r = await cliente.HeartbeatAsync("token-qualquer", MachineFingerprint.Current());
+
+        Assert.False(r.Ok);
+        Assert.True(r.IsTemporary);
+        Assert.Contains("nao veio do servidor", r.Message ?? "");
+    }
+
     private sealed class ServidorFalso : IDisposable
     {
         private readonly HttpListener _escuta = new();
@@ -346,6 +384,7 @@ public sealed class LicenseServiceTests : IDisposable
 
         private HttpStatusCode _codigo = HttpStatusCode.OK;
         private string _corpo = "{}";
+        private string _tipo = "application/json";
         private bool _morto;
 
         public int Chamadas { get; private set; }
@@ -367,6 +406,15 @@ public sealed class LicenseServiceTests : IDisposable
         {
             _codigo = codigo;
             _corpo = corpo;
+            _tipo = "application/json";
+        }
+
+        /// <summary>Responde HTML, como faz quem esta no meio do caminho.</summary>
+        public void ResponderHtml(HttpStatusCode codigo, string corpo)
+        {
+            _codigo = codigo;
+            _corpo = corpo;
+            _tipo = "text/html";
         }
 
         private async Task Atender()
@@ -389,7 +437,7 @@ public sealed class LicenseServiceTests : IDisposable
                 var dados = Encoding.UTF8.GetBytes(_corpo);
 
                 contexto.Response.StatusCode = (int)_codigo;
-                contexto.Response.ContentType = "application/json";
+                contexto.Response.ContentType = _tipo;
                 contexto.Response.ContentLength64 = dados.Length;
 
                 await contexto.Response.OutputStream.WriteAsync(dados);

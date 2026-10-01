@@ -214,6 +214,28 @@ public sealed class LicenseClient
                 return LicenseResponse.Refused(LicenseFailure.ServerError);
             }
 
+            /*
+             * Resposta que nao e JSON nao veio do nosso servidor.
+             *
+             * Entre o app e a API existe rede de empresa, portal de hotel, antivirus
+             * com inspecao e a propria protecao contra excesso de trafego da
+             * hospedagem - todos respondem HTML com codigo de erro. Tratar isso como
+             * recusa de licenca culparia o cliente por algo que nao e dele.
+             *
+             * Ja aconteceu aqui: a mitigacao automatica da Vercel passou a desafiar o
+             * IP desta maquina, e o log so dizia "403 Forbidden" - sem contar que a
+             * resposta era uma pagina de desafio, e nao a nossa API.
+             */
+            var tipo = resposta.Content.Headers.ContentType?.MediaType;
+
+            if (tipo is not null && !tipo.Contains("json", StringComparison.OrdinalIgnoreCase))
+            {
+                return LicenseResponse.Refused(
+                    LicenseFailure.ServerError,
+                    $"A resposta nao veio do servidor de licenca ({(int)resposta.StatusCode}, "
+                    + $"{tipo}). Algo na rede respondeu no lugar dele.");
+            }
+
             Recusa? recusa = null;
 
             try

@@ -67,9 +67,28 @@ public static class NewsFeed
         {
             using var http = new HttpClient { Timeout = Paciencia };
 
-            var resposta = await http.GetFromJsonAsync<RespostaDeNovidades>(
+            var bruta = await http.GetAsync(
                 new Uri(LicenseConfig.BaseAddress, "api/v1/novidades"), ct);
 
+            /*
+             * Confere o tipo antes de tentar ler. Rede de empresa, portal de hotel e
+             * protecao contra excesso de trafego respondem HTML com codigo de erro, e
+             * "nao consegui ler o JSON" nao conta a ninguem o que de fato aconteceu.
+             */
+            var tipo = bruta.Content.Headers.ContentType?.MediaType;
+
+            if (!bruta.IsSuccessStatusCode
+                || tipo?.Contains("json", StringComparison.OrdinalIgnoreCase) != true)
+            {
+                AppLog.Info(
+                    $"Novidades: o servidor respondeu {(int)bruta.StatusCode} como "
+                    + $"{tipo ?? "sem tipo"}. Isso nao e resposta da nossa API - algo na "
+                    + "rede respondeu no lugar dela.");
+
+                return Embutidas();
+            }
+
+            var resposta = await bruta.Content.ReadFromJsonAsync<RespostaDeNovidades>(ct);
             var itens = (resposta?.Novidades ?? []).Select(Converter).ToList();
 
             return itens.Count > 0 ? itens : Embutidas();

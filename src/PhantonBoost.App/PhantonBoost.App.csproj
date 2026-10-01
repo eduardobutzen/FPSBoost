@@ -10,6 +10,15 @@
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
 
+    <!--
+      Declarado para a restauracao sempre incluir este alvo.
+      Sem isto, um `dotnet build` da solucao reescreve project.assets.json sem
+      win-x64, e o `dotnet publish -r win-x64` seguinte - o que gera o instalador -
+      falha com "nao tem um destino para net10.0-windows/win-x64". Aconteceu duas
+      vezes, e as duas a saida foi rodar um restore extra na mao.
+    -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+
     <!-- O nome do arquivo que o cliente ve. Os namespaces continuam com N porque
          renomea-los e mecanico e nao muda nada para quem usa. -->
     <AssemblyName>PhantomBoost</AssemblyName>
@@ -23,7 +32,7 @@
       nao havia como dizer qual build estava rodando - nem para quem usa, nem para
       quem suporta. Subir aqui e publicar passam a ser o mesmo gesto.
     -->
-    <Version>1.0.4</Version>
+    <Version>1.0.5</Version>
 
     <!-- Main escrito a mao em App.xaml.cs: o gancho do instalador precisa rodar antes
          de o WPF existir. Sem isto o SDK geraria um segundo ponto de entrada. -->
