@@ -275,6 +275,19 @@
                                 </Border>
                             </Grid>
 
+                            <!--
+                              Um aviso discreto quando a lista nao veio do site. Sem
+                              ele, "sem conexao" e "nada mudou" sao identicos na tela.
+                            -->
+                            <TextBlock Grid.Row="0"
+                                       Margin="0,26,0,0"
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource WarningBrush}"
+                                       Text="Sem conexao com o site. Mostrando o que vem no programa."
+                                       TextWrapping="Wrap"
+                                       Visibility="{Binding SemServidor,
+                                                    Converter={StaticResource BoolToVisibility}}" />
+
                             <ScrollViewer Grid.Row="1"
                                           Margin="0,12,0,0"
                                           MaxHeight="230"

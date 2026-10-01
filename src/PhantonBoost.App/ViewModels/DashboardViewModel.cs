@@ -61,8 +61,23 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
         }
 
         _novidadesLidas = true;
-        News = await NewsFeed.LatestAsync();
+
+        var novidades = await NewsFeed.LatestAsync();
+
+        News = novidades.Itens;
+        SemServidor = !novidades.DoServidor;
     }
+
+    /// <summary>
+    /// A lista veio de dentro do programa, nao do site.
+    /// <para>
+    /// A tela precisa dizer isso. Sem conexao, o nome do perfil, a foto e as
+    /// novidades falham juntos e em silencio - e o painel passa a parecer quebrado
+    /// quando o problema esta na rede.
+    /// </para>
+    /// </summary>
+    [ObservableProperty]
+    private bool _semServidor;
 
     private bool _novidadesLidas;
 

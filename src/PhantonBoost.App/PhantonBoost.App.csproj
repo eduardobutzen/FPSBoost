@@ -32,7 +32,7 @@
       nao havia como dizer qual build estava rodando - nem para quem usa, nem para
       quem suporta. Subir aqui e publicar passam a ser o mesmo gesto.
     -->
-    <Version>1.0.9</Version>
+    <Version>1.1.0</Version>
 
     <!-- Main escrito a mao em App.xaml.cs: o gancho do instalador precisa rodar antes
          de o WPF existir. Sem isto o SDK geraria um segundo ponto de entrada. -->

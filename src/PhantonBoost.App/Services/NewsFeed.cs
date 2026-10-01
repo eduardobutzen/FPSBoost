@@ -49,6 +49,15 @@ internal sealed record RespostaDeNovidades
 /// programa sabe; quem esta online ve o que foi publicado.
 /// </para>
 /// </summary>
+/// <param name="Itens">O que a tela desenha.</param>
+/// <param name="DoServidor">
+/// Falso quando a lista veio de dentro do programa. A tela diz isso em voz baixa:
+/// sem esse sinal, "sem conexao" e "nada mudou" ficam identicos na tela, e foi
+/// exatamente essa confusao que custou tres idas e voltas - o painel parecia
+/// quebrado quando o problema era a rede.
+/// </param>
+public sealed record Novidades(IReadOnlyList<NewsItem> Itens, bool DoServidor);
+
 public static class NewsFeed
 {
     /// <summary>
@@ -64,7 +73,7 @@ public static class NewsFeed
     /// Nunca lanca: a tela inicial abre de qualquer jeito.
     /// </para>
     /// </summary>
-    public static async Task<IReadOnlyList<NewsItem>> LatestAsync(CancellationToken ct = default)
+    public static async Task<Novidades> LatestAsync(CancellationToken ct = default)
     {
         try
         {
@@ -88,19 +97,19 @@ public static class NewsFeed
                     + $"{tipo ?? "sem tipo"}. Isso nao e resposta da nossa API - algo na "
                     + "rede respondeu no lugar dela.");
 
-                return Embutidas();
+                return new Novidades(Embutidas(), false);
             }
 
             var resposta = await bruta.Content.ReadFromJsonAsync<RespostaDeNovidades>(ct);
             var itens = (resposta?.Novidades ?? []).Select(Converter).ToList();
 
-            return itens.Count > 0 ? itens : Embutidas();
+            return itens.Count > 0 ? new Novidades(itens, true) : new Novidades(Embutidas(), false);
         }
         catch (Exception ex)
         {
             AppLog.Info($"Novidades offline, usando a lista embutida: {ex.Message}");
 
-            return Embutidas();
+            return new Novidades(Embutidas(), false);
         }
     }
 
