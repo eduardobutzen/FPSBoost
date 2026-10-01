@@ -12,6 +12,11 @@ import { PERGUNTAS, PLANOS, RECURSOS, TOTAL_OTIMIZACOES } from "./produto";
  * C# e falha no dia em que os dois divergirem.
  */
 
+/*
+ * Os projetos .NET ainda se chamam `PhantonBoost.*`, com N - a grafia antiga. Renomear
+ * pasta, projeto e namespace e um trabalho mecanico grande e sem efeito nenhum para
+ * quem usa, entao fica para quando houver motivo. O que o cliente le ja diz Phantom.
+ */
 const CATALOGO = new URL("../../../../src/PhantonBoost.Tweaks/TweakCatalog.cs", import.meta.url);
 const PERFIS = new URL("../../../../src/PhantonBoost.Gpu/GameProfileSpec.cs", import.meta.url);
 

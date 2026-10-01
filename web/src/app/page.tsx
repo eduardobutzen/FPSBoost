@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { Baixar, Certo, Janelas, Seta, Simbolo } from "@/components/landing/icones";
 import { PainelIlustrado } from "@/components/landing/painel";
+import { Marca } from "@/components/marca";
 import {
   CATEGORIAS,
   PERGUNTAS,
@@ -13,15 +14,15 @@ import {
 } from "@/lib/conteudo/produto";
 
 export const metadata: Metadata = {
-  title: "PhantonBoost - otimize o PC e veja o quanto ganhou",
+  title: "PhantomBoost - otimize o PC e veja o quanto ganhou",
   description:
     `${TOTAL_OTIMIZACOES} otimizacoes para CS2, Fortnite e GTA V, com medicao de FPS medio, ` +
     "1% low e frametime antes e depois. Tudo reversivel, sem injecao e sem driver de kernel.",
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    siteName: "PhantonBoost",
-    title: "PhantonBoost - otimize o PC e veja o quanto ganhou",
+    siteName: "PhantomBoost",
+    title: "PhantomBoost - otimize o PC e veja o quanto ganhou",
     description: "O unico painel de otimizacao que mostra o antes e o depois do seu proprio PC.",
   },
 };
@@ -61,12 +62,7 @@ function Topo() {
   return (
     <header className="sticky top-0 z-50 border-b border-borda-suave bg-fundo/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-5">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="grid size-7 place-items-center rounded-md bg-acento text-sm font-bold text-acento-escuro">
-            P
-          </span>
-          <span className="font-semibold tracking-tight">PhantonBoost</span>
-        </Link>
+        <Marca />
 
         <nav className="hidden flex-1 items-center gap-1 md:flex">
           {MENU.map((item) => (
@@ -293,7 +289,7 @@ function Medicao() {
       }
       texto={
         <>
-          Todo programa desse tipo promete um numero. Nenhum mostra o seu. O PhantonBoost captura o
+          Todo programa desse tipo promete um numero. Nenhum mostra o seu. O PhantomBoost captura o
           desempenho pelo PresentMon - a mesma ferramenta da Intel que os sites de analise usam -
           antes e depois de cada perfil aplicado. O jogo nao e tocado: a captura le eventos do
           proprio Windows.
@@ -844,12 +840,7 @@ function Rodape() {
     <footer className="border-t border-borda-suave bg-superficie/30">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-7 place-items-center rounded-md bg-acento text-sm font-bold text-acento-escuro">
-              P
-            </span>
-            <span className="font-semibold tracking-tight">PhantonBoost</span>
-          </div>
+          <Marca />
 
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-texto-suave">
             Painel de desempenho para Windows que mede o antes e o depois do seu proprio computador
@@ -878,7 +869,7 @@ function Rodape() {
 
       <div className="border-t border-borda-suave">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-texto-suave">
-          <span>&copy; {new Date().getFullYear()} PhantonBoost</span>
+          <span>&copy; {new Date().getFullYear()} PhantomBoost</span>
           <span>
             Nao somos afiliados a Valve, a Epic Games nem a Rockstar Games. CS2, Fortnite e GTA V
             sao marcas dos seus respectivos donos.

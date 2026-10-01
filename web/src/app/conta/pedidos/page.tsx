@@ -12,7 +12,7 @@ import {
 import { usuarioLogado } from "@/lib/auth/supabase";
 import { emDinheiro, listarCobrancas } from "@/lib/conta/pagamentos";
 
-export const metadata = { title: "Pedidos - PhantonBoost" };
+export const metadata = { title: "Pedidos - PhantomBoost" };
 
 const PROVEDOR = { mercadopago: "Mercado Pago", paypal: "PayPal" } as const;
 

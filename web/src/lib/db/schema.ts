@@ -1,5 +1,6 @@
 import {
   bigint,
+  boolean,
   index,
   integer,
   jsonb,
@@ -51,6 +52,28 @@ export const provedorEnum = pgEnum("provedor", ["mercadopago", "paypal"]);
 export const canalEnum = pgEnum("canal", ["estavel", "beta"]);
 
 export const papelEnum = pgEnum("papel", ["cliente", "admin"]);
+
+export const ticketStatusEnum = pgEnum("ticket_status", [
+  /** A bola esta com a gente: o cliente escreveu e ninguem respondeu ainda. */
+  "aberto",
+  /** A bola esta com o cliente: respondemos e estamos esperando. */
+  "respondido",
+  "resolvido",
+]);
+
+/**
+ * Para que serve o chamado.
+ *
+ * Existe para o administrador saber o que o espera antes de abrir. `hardware` e a
+ * categoria mais importante: com uma maquina por conta, trocar uma peca vira um
+ * chamado, e esses precisam ser achados juntos.
+ */
+export const ticketAssuntoEnum = pgEnum("ticket_assunto", [
+  "hardware",
+  "pagamento",
+  "tecnico",
+  "outro",
+]);
 
 // ---------------------------------------------------------------- pessoas
 
@@ -185,8 +208,19 @@ export const licencas = pgTable(
     numero: text("numero").notNull(),
     plano: planoEnum("plano").notNull(),
     status: licencaStatusEnum("status").notNull().default("ativa"),
-    /** Desktop e notebook. Mudar e um numero aqui, nao uma alteracao de codigo. */
-    maxMaquinas: integer("max_maquinas").notNull().default(2),
+    /**
+     * Uma maquina por conta.
+     *
+     * <p>E o numero que sustenta a licenca: sem limite, uma conta vira licenca de
+     * grupo. O computador e identificado pela impressao de hardware, e troca de peca
+     * ou de PC passa pelo suporte - que e tambem onde se percebe uma conta sendo
+     * compartilhada.</p>
+     *
+     * <p>Continua sendo uma coluna, e nao uma constante, porque excecao existe: um
+     * cliente que joga no PC e no notebook pode receber duas vagas pelo painel sem
+     * mudar uma linha de codigo.</p>
+     */
+    maxMaquinas: integer("max_maquinas").notNull().default(1),
     validaAte: timestamp("valida_ate", { withTimezone: true }).notNull(),
     criadaEm: timestamp("criada_em", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -274,6 +308,63 @@ export const versoes = pgTable(
     publicadaEm: timestamp("publicada_em", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("versoes_canal_versao_idx").on(t.canal, t.versao)],
+);
+
+// ---------------------------------------------------------------- suporte
+
+/**
+ * Um chamado de ajuda.
+ *
+ * <p>Nasceu junto com o limite de uma maquina por conta: quem troca de placa de video
+ * perde o acesso ate alguem liberar, e esse alguem precisa de um lugar para ser
+ * encontrado. E-mail nao serve - some na caixa de entrada e nao mostra a licenca de
+ * quem escreveu.</p>
+ */
+export const tickets = pgTable(
+  "tickets",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "cascade" }),
+    assunto: ticketAssuntoEnum("assunto").notNull(),
+    titulo: text("titulo").notNull(),
+    status: ticketStatusEnum("status").notNull().default("aberto"),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * Mexe a cada mensagem. E por este campo que a fila e ordenada: chamado parado ha
+     * tres dias precisa aparecer antes de um que acabou de ser respondido.
+     */
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+    resolvidoEm: timestamp("resolvido_em", { withTimezone: true }),
+  },
+  (t) => [
+    index("tickets_usuario_idx").on(t.usuarioId),
+    // A consulta do painel: o que esta aberto, mais parado primeiro.
+    index("tickets_status_atualizado_idx").on(t.status, t.atualizadoEm),
+  ],
+);
+
+export const mensagens = pgTable(
+  "mensagens",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => tickets.id, { onDelete: "cascade" }),
+    autorId: uuid("autor_id").references(() => usuarios.id, { onDelete: "set null" }),
+    /**
+     * De que lado veio, gravado na hora.
+     *
+     * <p>Nao e derivado do papel do autor agora: se um cliente virar administrador - ou
+     * o contrario - as mensagens antigas trocariam de lado sozinhas, e a conversa
+     * passaria a mentir sobre quem disse o que.</p>
+     */
+    deAdmin: boolean("de_admin").notNull(),
+    corpo: text("corpo").notNull(),
+    criadaEm: timestamp("criada_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("mensagens_ticket_idx").on(t.ticketId, t.criadaEm)],
 );
 
 // ---------------------------------------------------------------- rastro

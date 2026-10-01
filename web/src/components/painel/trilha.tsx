@@ -31,12 +31,13 @@ export const GRUPOS: Grupo[] = [
       { href: "/conta", texto: "Visao geral", icone: "visao" },
       { href: "/conta/assinatura", texto: "Assinatura", icone: "assinatura" },
       { href: "/conta/pedidos", texto: "Pedidos", icone: "pedidos" },
+      { href: "/conta/suporte", texto: "Suporte", icone: "registro" },
     ],
   },
   {
     titulo: "Produto",
     itens: [
-      { href: "/conta/computadores", texto: "Computadores", icone: "computadores" },
+      { href: "/conta/computador", texto: "Meu computador", icone: "computadores" },
       { href: "/conta/download", texto: "Download", icone: "download" },
       { href: "/conta/atualizacoes", texto: "Atualizacoes", icone: "novidades" },
     ],
@@ -57,7 +58,12 @@ export function Trilha() {
           {grupo.itens.map((item) => {
             // Comparacao exata, nao startsWith: com prefixo, "/conta" ficaria aceso em
             // todas as paginas filhas e a trilha marcaria dois lugares ao mesmo tempo.
-            const aqui = caminho === item.href;
+            // A conversa de um chamado fica em /conta/suporte/<id>, e ali o item
+            // "Suporte" precisa continuar aceso - por isso o prefixo para ele.
+            const aqui =
+              item.href === "/conta/suporte"
+                ? caminho.startsWith(item.href)
+                : caminho === item.href;
 
             return (
               <Link

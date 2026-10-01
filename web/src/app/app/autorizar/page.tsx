@@ -5,7 +5,7 @@ import { usuarioLogado } from "@/lib/auth/supabase";
 import { autorizarMaquina } from "./acoes";
 
 /**
- * "O PhantonBoost quer usar sua licenca neste computador."
+ * "O PhantomBoost quer usar sua licenca neste computador."
  *
  * E a unica tela do fluxo que o cliente ve no navegador. Ela existe para que a
  * autorizacao seja um ato consciente: sem ela, qualquer programa que abrisse a URL
@@ -36,7 +36,7 @@ export default async function Autorizar({
     return (
       <Moldura titulo="Pedido invalido">
         <p className="text-sm text-neutral-400">
-          Este link nao veio do PhantonBoost, ou expirou. Abra o app e tente de novo.
+          Este link nao veio do PhantomBoost, ou expirou. Abra o app e tente de novo.
         </p>
       </Moldura>
     );
@@ -60,7 +60,7 @@ export default async function Autorizar({
   return (
     <Moldura titulo="Autorizar este computador">
       <p className="text-sm text-neutral-400">
-        O PhantonBoost quer usar a licenca de <strong className="text-neutral-200">{eu.email}</strong>{" "}
+        O PhantomBoost quer usar a licenca de <strong className="text-neutral-200">{eu.email}</strong>{" "}
         neste computador.
       </p>
 
@@ -93,7 +93,7 @@ export default async function Autorizar({
       </form>
 
       <p className="mt-4 text-xs text-neutral-500">
-        Se voce nao abriu o PhantonBoost agora, feche esta pagina.
+        Se voce nao abriu o PhantomBoost agora, feche esta pagina.
       </p>
     </Moldura>
   );

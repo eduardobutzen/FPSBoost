@@ -123,6 +123,27 @@ export function SeloCobranca({
   return <Selo tom={como[status].tom}>{como[status].texto}</Selo>;
 }
 
+/** O estado de um chamado, com as mesmas palavras nas duas telas. */
+export function SeloChamado({
+  status,
+  paraAdmin = false,
+}: {
+  status: "aberto" | "respondido" | "resolvido";
+  paraAdmin?: boolean;
+}) {
+  // O mesmo estado tem nomes diferentes dos dois lados: "aberto" para o cliente e
+  // ele esperando; para quem atende, e a fila dele.
+  if (status === "aberto") {
+    return <Selo tom="atencao">{paraAdmin ? "esperando voce" : "esperando resposta"}</Selo>;
+  }
+
+  if (status === "respondido") {
+    return <Selo tom="acento">{paraAdmin ? "aguardando cliente" : "respondido"}</Selo>;
+  }
+
+  return <Selo tom="bom">resolvido</Selo>;
+}
+
 const BOTAO = {
   principal: "bg-acento text-acento-escuro hover:bg-acento/90 disabled:opacity-50",
   secundario: "border border-borda text-texto hover:bg-superficie-2 disabled:opacity-50",

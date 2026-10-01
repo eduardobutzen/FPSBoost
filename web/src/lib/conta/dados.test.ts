@@ -4,14 +4,14 @@ import { afterAll, describe, expect, it } from "vitest";
 import { ativacoes, db, licencas, usuarios } from "@/lib/db";
 import { guardavel, sortear } from "@/lib/license/segredos";
 
-import { diasAte, licencaAtual, maquinasDaConta, soltarMaquinaDaConta } from "./dados";
+import { diasAte, licencaAtual, maquinasDaConta } from "./dados";
 
 /**
  * A area do cliente, contra o Postgres de verdade.
  *
- * O teste que justifica este arquivo e o de dono: uma tela que solta maquina por
- * identificador precisa provar que o identificador de outra pessoa nao serve. Esse
- * tipo de falha nao aparece no caminho feliz - so quem procura encontra.
+ * A checagem de dono que antes morava aqui foi junto com o botao de soltar: com uma
+ * licenca por computador, soltar deixou de ser coisa do cliente. Quem solta e o
+ * administrador, e o teste disso vive em `lib/admin/clientes.test.ts`.
  */
 
 const PREFIXO = "teste-conta-";
@@ -147,51 +147,6 @@ describe("os computadores", () => {
 
     expect(porApelido["Jogando agora"]).toBe(true);
     expect(porApelido["Parado"]).toBe(false);
-  });
-});
-
-describe("soltar maquina", () => {
-  it("o dono solta a propria maquina", async () => {
-    const { usuarioId, licenca } = await comLicenca();
-    const a = await maquina(licenca.id, "PC da sala");
-
-    expect(await soltarMaquinaDaConta(usuarioId, a.id)).toBe(true);
-    expect(await maquinasDaConta(usuarioId)).toHaveLength(0);
-  });
-
-  /**
-   * O teste que justifica este arquivo. O identificador da ativacao vai no formulario
-   * e volta do navegador: se a checagem de dono nao existisse, trocar esse valor na
-   * requisicao soltaria a maquina de qualquer cliente.
-   */
-  it("estranho NAO solta a maquina de outro", async () => {
-    const vitima = await comLicenca();
-    const atacante = await comLicenca();
-
-    const alvo = await maquina(vitima.licenca.id, "PC da vitima");
-
-    expect(await soltarMaquinaDaConta(atacante.usuarioId, alvo.id)).toBe(false);
-
-    // E continua la, de verdade - nao basta a funcao devolver false.
-    expect(await maquinasDaConta(vitima.usuarioId)).toHaveLength(1);
-  });
-
-  it("soltar tambem apaga a credencial da maquina", async () => {
-    const { usuarioId, licenca } = await comLicenca();
-    const a = await maquina(licenca.id, "PC da sala");
-
-    await soltarMaquinaDaConta(usuarioId, a.id);
-
-    const [depois] = await db.select().from(ativacoes).where(eq(ativacoes.id, a.id));
-
-    // Sem isso a maquina solta continuaria revalidando com o token que ja tinha.
-    expect(depois.tokenHash).toBeNull();
-  });
-
-  it("identificador inventado nao derruba nada", async () => {
-    const { usuarioId } = await comLicenca();
-
-    expect(await soltarMaquinaDaConta(usuarioId, crypto.randomUUID())).toBe(false);
   });
 });
 

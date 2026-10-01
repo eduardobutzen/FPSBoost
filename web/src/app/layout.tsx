@@ -7,7 +7,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-mono-ui", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "PhantonBoost",
+  title: "PhantomBoost",
   description:
     "Painel de otimizacao para CS2, Fortnite e GTA V. Mede o antes e o depois, e desfaz tudo quando voce quiser.",
 };

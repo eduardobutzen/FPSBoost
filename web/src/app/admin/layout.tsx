@@ -2,11 +2,13 @@ import Link from "next/link";
 
 import { sair } from "@/app/entrar/acoes";
 import { TrilhaAdmin } from "@/components/admin/trilha";
+import { Marca } from "@/components/marca";
 import { Icone } from "@/components/painel/icones";
 import { Botao, Selo } from "@/components/painel/pecas";
 import { exigirAdmin } from "@/lib/admin/acesso";
+import { quantosAbertos } from "@/lib/suporte/tickets";
 
-export const metadata = { title: "Administracao - PhantonBoost" };
+export const metadata = { title: "Administracao - PhantomBoost" };
 
 /**
  * O quadro do painel de administracao.
@@ -20,17 +22,13 @@ export const metadata = { title: "Administracao - PhantonBoost" };
  */
 export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   const eu = await exigirAdmin();
+  const chamadosAbertos = await quantosAbertos();
 
   return (
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-40 border-b border-borda-suave bg-fundo/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-4 px-4 lg:px-6">
-          <Link href="/admin" className="flex shrink-0 items-center gap-2.5">
-            <span className="grid size-7 place-items-center rounded-md bg-acento text-sm font-bold text-acento-escuro">
-              P
-            </span>
-            <span className="font-semibold tracking-tight">PhantonBoost</span>
-          </Link>
+          <Marca href="/admin" />
 
           {/*
             O selo nao e enfeite. As duas areas tem a mesma cara, e quem administra e
@@ -77,7 +75,7 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:px-6">
         <aside className="hidden w-52 shrink-0 lg:block">
           <div className="sticky top-[76px]">
-            <TrilhaAdmin />
+            <TrilhaAdmin chamadosAbertos={chamadosAbertos} />
           </div>
         </aside>
 

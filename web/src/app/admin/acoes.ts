@@ -11,6 +11,7 @@ import {
   soltarMaquina,
 } from "@/lib/admin/clientes";
 import { publicar, remover } from "@/lib/admin/publicacao";
+import { mudarStatus } from "@/lib/suporte/tickets";
 
 /**
  * As acoes do painel de administracao.
@@ -95,6 +96,41 @@ export async function soltarPeloAdmin(dados: FormData): Promise<void> {
   if (id) {
     await soltarMaquina(eu.usuarioId, id);
     revalidarCliente(dados);
+  }
+}
+
+/**
+ * Fecha ou reabre um chamado.
+ *
+ * <p>Passa <code>null</code> como dono: administrador mexe em qualquer chamado. E a
+ * unica chamada do sistema que faz isso, e por isso esta logo depois de
+ * <code>exigirAdmin</code>.</p>
+ */
+export async function mudarChamado(dados: FormData): Promise<void> {
+  await exigirAdmin();
+
+  const id = String(dados.get("ticket") ?? "");
+  const novo = dados.get("status") === "resolvido" ? "resolvido" : "aberto";
+
+  if (id) {
+    await mudarStatus(id, novo, null);
+    revalidatePath(`/admin/tickets/${id}`);
+    revalidatePath("/admin/tickets");
+    revalidatePath("/admin");
+  }
+}
+
+/** Solta a maquina do cliente sem sair do chamado - o caso mais comum do suporte. */
+export async function soltarDoChamado(dados: FormData): Promise<void> {
+  const eu = await exigirAdmin();
+
+  const ativacao = String(dados.get("ativacao") ?? "");
+  const ticket = String(dados.get("ticket") ?? "");
+
+  if (ativacao) {
+    await soltarMaquina(eu.usuarioId, ativacao);
+    revalidatePath(`/admin/tickets/${ticket}`);
+    revalidatePath("/admin/clientes");
   }
 }
 

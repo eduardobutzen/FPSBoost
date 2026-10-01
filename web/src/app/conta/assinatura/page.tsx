@@ -23,7 +23,7 @@ import {
   type AssinaturaNaConta,
 } from "@/lib/conta/pagamentos";
 
-export const metadata = { title: "Assinatura - PhantonBoost" };
+export const metadata = { title: "Assinatura - PhantomBoost" };
 
 const PROVEDOR = { mercadopago: "Mercado Pago", paypal: "PayPal" } as const;
 
@@ -151,7 +151,7 @@ export default async function Assinatura() {
         </div>
 
         <BotaoLink
-          href={`mailto:suporte@phantonboost.com.br?subject=Assinatura ${licenca.numero}`}
+          href={`mailto:suporte@phantomboost.com.br?subject=Assinatura ${licenca.numero}`}
           aparencia="secundario"
         >
           Falar com o suporte

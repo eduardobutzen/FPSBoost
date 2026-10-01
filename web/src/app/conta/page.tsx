@@ -14,9 +14,10 @@ import {
 import { usuarioLogado } from "@/lib/auth/supabase";
 import { diasAte, licencaAtual, maquinasDaConta } from "@/lib/conta/dados";
 import { assinaturaDe } from "@/lib/conta/pagamentos";
-import { emMegabytes, ultimaVersao } from "@/lib/conta/versoes";
+import { comoLista, emMegabytes, listarVersoes } from "@/lib/conta/versoes";
+import { ticketsDoCliente } from "@/lib/suporte/tickets";
 
-export const metadata = { title: "Visao geral - PhantonBoost" };
+export const metadata = { title: "Visao geral - PhantomBoost" };
 
 export default async function VisaoGeral() {
   const eu = await usuarioLogado();
@@ -25,20 +26,45 @@ export default async function VisaoGeral() {
     redirect("/entrar?destino=/conta");
   }
 
-  // Em paralelo: sao quatro consultas independentes e o banco esta em outro
-  // continente. Uma atras da outra somaria quatro idas antes de a tela pintar.
-  const [licenca, maquinas, assinatura, versao] = await Promise.all([
+  // Cinco leituras independentes, bem abaixo do limite do pool. Uma atras da outra
+  // somaria cinco travessias do continente antes de a tela pintar.
+  const [licenca, maquinas, assinatura, versoes, chamados] = await Promise.all([
     licencaAtual(eu.usuarioId),
     maquinasDaConta(eu.usuarioId),
     assinaturaDe(eu.usuarioId),
-    ultimaVersao(),
+    listarVersoes(3),
+    ticketsDoCliente(eu.usuarioId),
   ]);
 
   const primeiroNome = (eu.nome ?? eu.email).split(/[\s@]/)[0];
+  const versao = versoes[0] ?? null;
+  const respondidos = chamados.filter((t) => t.status === "respondido");
 
   return (
     <div className="flex flex-col gap-6">
       <Boasvindas nome={primeiroNome} temLicenca={licenca !== null} />
+
+      {/*
+        Resposta do suporte vem antes de tudo: e a unica coisa nesta tela que espera
+        a pessoa, e nao o contrario.
+      */}
+      {respondidos.length > 0 ? (
+        <Link
+          href={`/conta/suporte/${respondidos[0].id}`}
+          className="flex items-center gap-3 rounded-xl border border-acento/30 bg-acento-tenue px-5 py-4 transition-colors hover:bg-acento-tenue/70"
+        >
+          <Icone nome="registro" className="size-4 shrink-0 text-acento" />
+          <span className="min-w-0 flex-1 text-sm">
+            <strong className="font-medium text-acento">
+              {respondidos.length === 1
+                ? "O suporte respondeu voce."
+                : `${respondidos.length} chamados seus foram respondidos.`}
+            </strong>{" "}
+            <span className="text-texto-suave">{respondidos[0].titulo}</span>
+          </span>
+          <Icone nome="seta" className="size-4 shrink-0 text-acento" />
+        </Link>
+      ) : null}
 
       {licenca ? (
         <>
@@ -60,12 +86,18 @@ export default async function VisaoGeral() {
 
               <CartaoDeResumo
                 icone="computadores"
-                rotulo="Computadores"
-                valor={`${maquinas.length} de ${licenca.maxMaquinas}`}
+                rotulo={licenca.maxMaquinas > 1 ? "Computadores" : "Computador"}
+                valor={
+                  licenca.maxMaquinas > 1
+                    ? `${maquinas.length} de ${licenca.maxMaquinas}`
+                    : maquinas.length > 0
+                      ? "Autorizado"
+                      : "Nenhum"
+                }
                 nota={
-                  maquinas.length >= licenca.maxMaquinas
-                    ? "Sem vaga. Solte um para liberar."
-                    : `${licenca.maxMaquinas - maquinas.length} vaga(s) livre(s)`
+                  maquinas.length > 0
+                    ? (maquinas[0].apelido ?? "Sem apelido")
+                    : "Autorize pelo app"
                 }
               />
 
@@ -93,10 +125,16 @@ export default async function VisaoGeral() {
                 texto="Instalador e soma"
               />
               <Atalho
-                href="/conta/computadores"
+                href="/conta/computador"
                 icone="computadores"
-                titulo="Computadores"
-                texto={`${maquinas.length} de ${licenca.maxMaquinas} em uso`}
+                titulo="Meu computador"
+                texto={maquinas.length > 0 ? "Autorizado" : "Nenhum ainda"}
+              />
+              <Atalho
+                href="/conta/suporte"
+                icone="registro"
+                titulo="Suporte"
+                texto={chamados.length > 0 ? `${chamados.length} chamado(s)` : "Abrir chamado"}
               />
               <Atalho
                 href="/conta/assinatura"
@@ -104,20 +142,10 @@ export default async function VisaoGeral() {
                 titulo="Assinatura"
                 texto="Plano e datas"
               />
-              <Atalho
-                href="/conta/atualizacoes"
-                icone="novidades"
-                titulo="Atualizacoes"
-                texto="O que mudou"
-              />
             </div>
           </div>
 
-          <UltimosComputadores
-            maquinas={maquinas}
-            maximo={licenca.maxMaquinas}
-            numero={licenca.numero}
-          />
+          <Novidades versoes={versoes} />
         </>
       ) : (
         <Vazio
@@ -125,8 +153,8 @@ export default async function VisaoGeral() {
           titulo="Sua conta ainda nao tem assinatura"
           acao={<BotaoLink href="/#planos">Ver os planos</BotaoLink>}
         >
-          Assim que voce assinar, o download, a licenca e a lista de computadores
-          aparecem aqui.
+          Assim que voce assinar, o download, a licenca e o seu computador aparecem
+          aqui.
         </Vazio>
       )}
     </div>
@@ -149,7 +177,7 @@ function Boasvindas({ nome, temLicenca }: { nome: string; temLicenca: boolean })
           </h1>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-texto-suave">
             {temLicenca
-              ? "Sua assinatura, seus computadores e o download do painel — tudo em um lugar so."
+              ? "Sua assinatura, seu computador e o download do painel — tudo em um lugar so."
               : "Crie sua assinatura para liberar o download e autorizar o seu computador."}
           </p>
         </div>
@@ -265,69 +293,71 @@ function Atalho({
   );
 }
 
-function UltimosComputadores({
-  maquinas,
-  maximo,
-  numero,
-}: {
-  maquinas: Awaited<ReturnType<typeof maquinasDaConta>>;
-  maximo: number;
-  numero: string;
-}) {
+/**
+ * O que mudou nas ultimas versoes, resumido.
+ *
+ * <p>Fica na primeira tela por um motivo: quem abre o painel quer saber se vale a
+ * pena atualizar, e essa resposta estava a dois cliques de distancia. Tres versoes e
+ * duas linhas de cada - o resumo e para decidir, nao para ler.</p>
+ */
+function Novidades({ versoes }: { versoes: Awaited<ReturnType<typeof listarVersoes>> }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <Secao>Seus computadores</Secao>
+        <Secao>Ultimas atualizacoes</Secao>
         <Link
-          href="/conta/computadores"
+          href="/conta/atualizacoes"
           className="text-xs text-acento transition-colors hover:text-acento/80"
         >
-          Ver todos
+          Ver todas
         </Link>
       </div>
 
-      <Painel className="divide-y divide-borda-suave">
-        {maquinas.length === 0 ? (
-          <div className="px-5 py-8 text-center text-sm text-texto-suave">
-            Nenhum computador autorizado ainda. Abra o painel no PC e clique em
-            autorizar — o navegador faz o resto.
-          </div>
-        ) : (
-          maquinas.slice(0, 3).map((m) => (
-            <div key={m.id} className="flex items-center gap-4 px-5 py-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-superficie-2 text-texto-suave">
-                <Icone nome="computadores" className="size-4" />
-              </span>
+      {versoes.length === 0 ? (
+        <Painel className="px-5 py-8 text-center text-sm text-texto-suave">
+          Nenhuma versao publicada ainda. O que mudar aparece aqui.
+        </Painel>
+      ) : (
+        <Painel className="divide-y divide-borda-suave">
+          {versoes.map((v, i) => {
+            const linhas = comoLista(v.notas);
 
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">
-                  {m.apelido ?? "Computador sem apelido"}
-                </p>
-                <p className="truncate font-mono text-[11px] text-texto-suave">
-                  {m.impressaoDigital.slice(0, 16)}
-                </p>
+            return (
+              <div key={v.versao} className="flex flex-col gap-2 px-5 py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="rounded bg-acento-tenue px-2 py-0.5 font-mono text-[11px] text-acento">
+                    {v.versao}
+                  </code>
+                  {i === 0 ? <Selo tom="bom">mais recente</Selo> : null}
+                  <span className="ml-auto text-xs text-texto-suave">
+                    {haQuantoTempo(v.publicadaEm)}
+                  </span>
+                </div>
+
+                {linhas.length === 0 ? (
+                  <p className="text-sm text-texto-suave">Publicada sem notas.</p>
+                ) : (
+                  <ul className="flex flex-col gap-1">
+                    {linhas.slice(0, 2).map((linha, j) => (
+                      <li key={j} className="flex gap-2 text-sm leading-relaxed">
+                        <span className="mt-[7px] size-1 shrink-0 rounded-full bg-texto-suave/50" />
+                        <span className="text-texto-suave">{linha}</span>
+                      </li>
+                    ))}
+
+                    {linhas.length > 2 ? (
+                      <li className="pl-4 text-xs text-texto-suave/70">
+                        e mais {linhas.length - 2}{" "}
+                        {linhas.length - 2 === 1 ? "mudanca" : "mudancas"}
+                      </li>
+                    ) : null}
+                  </ul>
+                )}
               </div>
-
-              <span
-                className="shrink-0 text-xs text-texto-suave"
-                title={m.ultimoAcesso.toLocaleString("pt-BR")}
-              >
-                {haQuantoTempo(m.ultimoAcesso)}
-              </span>
-            </div>
-          ))
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs text-texto-suave">
-          <span>
-            {maquinas.length} de {maximo} vagas em uso
-          </span>
-          <span className="flex items-center gap-2">
-            Licenca
-            <code className="font-mono text-texto-suave">{numero}</code>
-          </span>
-        </div>
-      </Painel>
+            );
+          })}
+        </Painel>
+      )}
     </div>
   );
 }

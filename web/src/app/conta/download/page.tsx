@@ -16,7 +16,7 @@ import { usuarioLogado } from "@/lib/auth/supabase";
 import { licencaAtual } from "@/lib/conta/dados";
 import { emMegabytes, listarVersoes, ultimaVersao } from "@/lib/conta/versoes";
 
-export const metadata = { title: "Download - PhantonBoost" };
+export const metadata = { title: "Download - PhantomBoost" };
 
 const PASSOS = [
   {
@@ -160,7 +160,7 @@ function VersaoAtual({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-semibold tracking-tight">
-                  PhantonBoost {versao.versao}
+                  PhantomBoost {versao.versao}
                 </h2>
                 <Selo tom="acento">mais recente</Selo>
               </div>
@@ -195,7 +195,7 @@ function VersaoAtual({
         <p className="mt-2 text-sm leading-relaxed text-texto-suave">
           No PowerShell, rode{" "}
           <code className="rounded bg-superficie-2 px-1.5 py-0.5 font-mono text-xs">
-            Get-FileHash .\PhantonBoost.exe
+            Get-FileHash .\PhantomBoost.exe
           </code>{" "}
           e compare com o valor abaixo. Se nao bater, o arquivo nao veio daqui.
         </p>

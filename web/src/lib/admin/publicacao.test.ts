@@ -14,7 +14,7 @@ import { conferir } from "./publicacao";
 const BOM = {
   versao: "1.2.0",
   canal: "estavel" as const,
-  arquivo: "https://exemplo.invalido/PhantonBoost-1.2.0.exe",
+  arquivo: "https://exemplo.invalido/PhantomBoost-1.2.0.exe",
   sha256: "a".repeat(64),
   tamanhoBytes: 61_000_000,
   notas: "Primeira linha\nSegunda linha",

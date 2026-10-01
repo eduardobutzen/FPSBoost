@@ -134,14 +134,3 @@ export function Aviso({
   );
 }
 
-/** A marca, usada no cabecalho das tres telas. */
-export function Marca({ href = "/" }: { href?: string }) {
-  return (
-    <Link href={href} className="flex items-center gap-2.5">
-      <span className="grid size-7 place-items-center rounded-md bg-acento text-sm font-bold text-acento-escuro">
-        P
-      </span>
-      <span className="font-semibold tracking-tight">PhantonBoost</span>
-    </Link>
-  );
-}

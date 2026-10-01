@@ -4,7 +4,14 @@ import { cache } from "react";
 import { ativacoes, db, licencas } from "@/lib/db";
 
 /**
- * A licenca e as maquinas, do ponto de vista do cliente.
+ * A licenca e o computador, do ponto de vista do cliente.
+ *
+ * <p>Nao ha como soltar a maquina por aqui, e isso e decisao de produto: com uma
+ * licenca por computador, um botao de liberar sozinho transforma a assinatura em
+ * passe livre entre duas pessoas. A troca passa pelo suporte, onde da para ver que
+ * ela e real - e quem solta e o administrador, em
+ * <code>lib/admin/clientes.ts</code>.</p>
+ *
  *
  * As leituras sao embrulhadas em <code>cache</code> porque o layout do painel e a
  * pagina aberta perguntam a mesma coisa na mesma requisicao - o selo de estado no topo
@@ -89,38 +96,6 @@ export const maquinasDaConta = cache(async function maquinasDaConta(
     emUso: agora.getTime() - m.ultimoAcesso.getTime() < JANELA_EM_USO_MS,
   }));
 });
-
-/**
- * Solta uma maquina pela area do cliente.
- *
- * Confere o dono antes de mexer. Sem isso, trocar o identificador na requisicao
- * soltaria a maquina de outra pessoa - o tipo de falha que nao aparece em teste feliz
- * e so e descoberta por quem procura.
- */
-export async function soltarMaquinaDaConta(
-  usuarioId: string,
-  ativacaoId: string,
-  agora: Date = new Date(),
-): Promise<boolean> {
-  const [alvo] = await db
-    .select({ id: ativacoes.id })
-    .from(ativacoes)
-    .innerJoin(licencas, eq(licencas.id, ativacoes.licencaId))
-    .where(and(eq(ativacoes.id, ativacaoId), eq(licencas.usuarioId, usuarioId)))
-    .limit(1);
-
-  if (!alvo) {
-    return false;
-  }
-
-  await db
-    .update(ativacoes)
-    // A credencial sai junto: maquina solta nao pode continuar revalidando.
-    .set({ soltaEm: agora, tokenHash: null })
-    .where(eq(ativacoes.id, alvo.id));
-
-  return true;
-}
 
 /**
  * Quantos dias faltam, arredondado para cima.

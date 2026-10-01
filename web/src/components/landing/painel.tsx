@@ -1,3 +1,5 @@
+import { Simbolo as SimboloDaMarca } from "@/components/marca";
+
 import { Simbolo } from "./icones";
 import type { Icone } from "@/lib/conteudo/produto";
 
@@ -62,14 +64,14 @@ export function PainelIlustrado() {
         <span className="size-2.5 rounded-full bg-critico/70" />
         <span className="size-2.5 rounded-full bg-atencao/70" />
         <span className="size-2.5 rounded-full bg-bom/70" />
-        <span className="ml-2 text-[11px] text-texto-suave">PhantonBoost</span>
+        <span className="ml-2 text-[11px] text-texto-suave">PhantomBoost</span>
       </div>
 
       <div className="flex">
         {/* Trilha de icones, igual a do app: 74 px de largura fixa. */}
         <nav className="hidden w-[58px] shrink-0 flex-col items-center gap-1.5 bg-superficie py-3 sm:flex">
-          <span className="mb-3 grid size-8 place-items-center rounded-md bg-acento text-sm font-bold text-acento-escuro">
-            P
+          <span className="mb-3 grid size-8 place-items-center">
+            <SimboloDaMarca tamanho={22} />
           </span>
 
           {ABAS.map((aba, i) => (

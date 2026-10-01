@@ -108,7 +108,7 @@ async function encher(email) {
       values (
         ${MARCA + "-" + versao},
         'estavel',
-        ${"https://exemplo.invalido/PhantonBoost-" + versao + ".exe"},
+        ${"https://exemplo.invalido/PhantomBoost-" + versao + ".exe"},
         ${[...crypto.getRandomValues(new Uint8Array(32))]
           .map((b) => b.toString(16).padStart(2, "0"))
           .join("")},

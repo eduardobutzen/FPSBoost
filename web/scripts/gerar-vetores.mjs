@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const DESTINOS = [
   join(AQUI, "..", "src", "lib", "license", "fixtures"),
+  // Pasta do projeto .NET, que mantem a grafia antiga com N.
   join(AQUI, "..", "..", "tests", "PhantonBoost.Licensing.Tests", "fixtures"),
 ];
 

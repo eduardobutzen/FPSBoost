@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { sair } from "@/app/entrar/acoes";
 import { Icone } from "@/components/painel/icones";
 import { Botao, SeloVivo } from "@/components/painel/pecas";
+import { Marca } from "@/components/marca";
 import { Trilha } from "@/components/painel/trilha";
 import { usuarioLogado } from "@/lib/auth/supabase";
 import { diasAte, licencaAtual } from "@/lib/conta/dados";
@@ -44,7 +45,7 @@ export default async function LayoutDoPainel({ children }: LayoutProps<"/conta">
               className="flex items-center justify-center gap-2 rounded-xl bg-acento px-4 py-3 text-sm font-medium text-acento-escuro transition-colors hover:bg-acento/90"
             >
               <Icone nome="download" className="size-4" />
-              Baixar o PhantonBoost
+              Baixar o PhantomBoost
             </Link>
           </div>
         </aside>
@@ -73,12 +74,7 @@ function BarraDeCima({
   return (
     <header className="sticky top-0 z-40 border-b border-borda-suave bg-fundo/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-5 px-4 lg:px-6">
-        <Link href="/conta" className="flex shrink-0 items-center gap-2.5">
-          <span className="grid size-7 place-items-center rounded-md bg-acento text-sm font-bold text-acento-escuro">
-            P
-          </span>
-          <span className="font-semibold tracking-tight">PhantonBoost</span>
-        </Link>
+        <Marca href="/conta" />
 
         <nav className="hidden items-center gap-1 sm:flex">
           {/*
@@ -197,7 +193,7 @@ function TrilhaDeBaixo() {
       <div className="mx-auto grid max-w-lg grid-cols-4">
         {[
           { href: "/conta", texto: "Inicio", icone: "visao" },
-          { href: "/conta/computadores", texto: "PCs", icone: "computadores" },
+          { href: "/conta/suporte", texto: "Suporte", icone: "registro" },
           { href: "/conta/download", texto: "Baixar", icone: "download" },
           { href: "/conta/assinatura", texto: "Plano", icone: "assinatura" },
         ].map((item) => (

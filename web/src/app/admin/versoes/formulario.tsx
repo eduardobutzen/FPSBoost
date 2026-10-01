@@ -65,7 +65,7 @@ export function FormularioDeVersao() {
         <Campo
           nome="arquivo"
           rotulo="Endereco do instalador"
-          dica="https://.../PhantonBoost-1.2.0.exe"
+          dica="https://.../PhantomBoost-1.2.0.exe"
           obrigatorio
         />
 

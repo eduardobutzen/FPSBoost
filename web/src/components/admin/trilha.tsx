@@ -13,7 +13,15 @@ import { Icone, type IconePainel } from "@/components/painel/icones";
  * atende dois donos acaba cheio de condicional.
  */
 
-const GRUPOS: { titulo: string; itens: { href: string; texto: string; icone: IconePainel }[] }[] = [
+interface ItemDaTrilha {
+  href: string;
+  texto: string;
+  icone: IconePainel;
+  /** Recebe o selo com quantos chamados esperam resposta. */
+  contador?: boolean;
+}
+
+const GRUPOS: { titulo: string; itens: ItemDaTrilha[] }[] = [
   {
     titulo: "Painel",
     itens: [{ href: "/admin", texto: "Visao geral", icone: "visao" }],
@@ -23,6 +31,7 @@ const GRUPOS: { titulo: string; itens: { href: string; texto: string; icone: Ico
     itens: [
       { href: "/admin/clientes", texto: "Clientes", icone: "clientes" },
       { href: "/admin/vendas", texto: "Vendas", icone: "vendas" },
+      { href: "/admin/tickets", texto: "Chamados", icone: "registro", contador: true },
     ],
   },
   {
@@ -35,7 +44,7 @@ const GRUPOS: { titulo: string; itens: { href: string; texto: string; icone: Ico
   },
 ];
 
-export function TrilhaAdmin() {
+export function TrilhaAdmin({ chamadosAbertos = 0 }: { chamadosAbertos?: number }) {
   const caminho = usePathname();
 
   return (
@@ -66,6 +75,16 @@ export function TrilhaAdmin() {
               >
                 <Icone nome={item.icone} />
                 {item.texto}
+
+                {/*
+                  O numero na trilha e o unico aviso que existe: sem ele, saber que
+                  alguem esta esperando exige lembrar de abrir a tela.
+                */}
+                {item.contador && chamadosAbertos > 0 ? (
+                  <span className="ml-auto grid size-5 place-items-center rounded-full bg-atencao/20 text-[11px] font-medium text-atencao">
+                    {chamadosAbertos > 9 ? "9+" : chamadosAbertos}
+                  </span>
+                ) : null}
               </Link>
             );
           })}

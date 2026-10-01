@@ -12,7 +12,7 @@ import {
 import { usuarioLogado } from "@/lib/auth/supabase";
 import { comoLista, emMegabytes, listarVersoes } from "@/lib/conta/versoes";
 
-export const metadata = { title: "Atualizacoes - PhantonBoost" };
+export const metadata = { title: "Atualizacoes - PhantomBoost" };
 
 export default async function Atualizacoes() {
   const eu = await usuarioLogado();
