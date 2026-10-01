@@ -1,3 +1,5 @@
+using System.IO;
+using System.Net.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhantonBoost.App.Services;
@@ -193,26 +195,42 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (!string.IsNullOrWhiteSpace(perfil.AvatarUrl))
         {
-            Avatar = BaixarFoto(perfil.AvatarUrl);
+            Avatar = await BaixarFotoAsync(perfil.AvatarUrl);
         }
     }
 
     /// <summary>
-    /// Baixa a foto para a memoria.
+    /// Baixa a foto e monta a imagem a partir dos bytes.
     /// <para>
-    /// <c>CacheOption.OnLoad</c> e o que faz a imagem ser lida inteira na hora, em vez
-    /// de o WPF segurar o fluxo aberto: sem isso a foto fica presa a conexao e some
-    /// quando ela cai. <c>Freeze</c> permite que ela cruze para a thread da interface.
+    /// A forma obvia - <c>UriSource</c> apontando para o endereco - <b>nao funciona</b>
+    /// aqui, e foi assim que a foto nao apareceu na 1.0.3. Com um endereco remoto o
+    /// WPF baixa em segundo plano: <c>EndInit</c> volta na hora, com a imagem ainda
+    /// vazia, e o <c>Freeze</c> seguinte congela o nada ou lanca. O nome aparecia e a
+    /// foto nao, sem erro nenhum.
+    /// </para>
+    /// <para>
+    /// Buscando os bytes antes, <c>StreamSource</c> decodifica na mesma hora e a
+    /// imagem ja nasce pronta para congelar - que e o que permite cruzar da thread de
+    /// rede para a da interface.
     /// </para>
     /// </summary>
-    private static System.Windows.Media.Imaging.BitmapImage? BaixarFoto(string endereco)
+    private static async Task<System.Windows.Media.Imaging.BitmapImage?> BaixarFotoAsync(
+        string endereco)
     {
         try
         {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+
+            var bytes = await http.GetByteArrayAsync(endereco);
+
+            using var memoria = new MemoryStream(bytes);
+
             var imagem = new System.Windows.Media.Imaging.BitmapImage();
 
             imagem.BeginInit();
-            imagem.UriSource = new Uri(endereco);
+            imagem.StreamSource = memoria;
+            // Le tudo agora: sem isto a imagem ficaria presa ao fluxo, que este metodo
+            // descarta ao sair.
             imagem.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
             imagem.DecodePixelWidth = 96;
             imagem.EndInit();

@@ -37,7 +37,34 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     private bool _usageWired;
 
     /// <summary>Abrir a tela nao ressonda o hardware de novo; o botao Analisar de novo faz isso.</summary>
-    public Task LoadAsync() => _loaded ? Task.CompletedTask : ScanAsync(forceRefresh: false);
+    public Task LoadAsync()
+    {
+        // As novidades correm ao lado da sondagem, nao atras dela: sao coisas
+        // independentes, e esperar o hardware para mostrar texto seria desperdicio.
+        _ = AtualizarNovidadesAsync();
+
+        return _loaded ? Task.CompletedTask : ScanAsync(forceRefresh: false);
+    }
+
+    /// <summary>
+    /// Troca a lista embutida pelo que o site publicou.
+    /// <para>
+    /// Uma vez por abertura. Novidade e coisa que muda em dias, nao em minutos, e
+    /// perguntar a cada volta para a tela inicial so somaria trafego.
+    /// </para>
+    /// </summary>
+    private async Task AtualizarNovidadesAsync()
+    {
+        if (_novidadesLidas)
+        {
+            return;
+        }
+
+        _novidadesLidas = true;
+        News = await NewsFeed.LatestAsync();
+    }
+
+    private bool _novidadesLidas;
 
     public ObservableCollection<Finding> Findings { get; } = [];
 
@@ -144,7 +171,16 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
 
     public string InstagramUrl => string.Empty;
 
-    public IReadOnlyList<NewsItem> News { get; } = NewsFeed.Latest();
+    /// <summary>
+    /// As novidades da tela inicial.
+    /// <para>
+    /// Comeca com a lista embutida e e trocada pelo que o site publicou assim que a
+    /// resposta chega. Esperar a rede antes de desenhar deixaria a tela inicial com
+    /// um buraco no lugar mais visivel do painel.
+    /// </para>
+    /// </summary>
+    [ObservableProperty]
+    private IReadOnlyList<NewsItem> _news = NewsFeed.Embutidas();
 
     [RelayCommand]
     private static void OpenLink(string? url)

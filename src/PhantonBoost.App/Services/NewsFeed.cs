@@ -1,3 +1,8 @@
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization;
+using PhantonBoost.Core.Infrastructure;
+
 namespace PhantonBoost.App.Services;
 
 /// <param name="Date">Data da novidade.</param>
@@ -9,37 +14,117 @@ public sealed record NewsItem(DateOnly Date, string Tag, string Title, string Bo
     public string DateLabel => Date.ToString("dd/MM/yyyy");
 }
 
+/// <summary>Uma versao publicada, do jeito que o servidor manda.</summary>
+internal sealed record Publicada
+{
+    [JsonPropertyName("versao")]
+    public string Versao { get; init; } = "";
+
+    [JsonPropertyName("notas")]
+    public string? Notas { get; init; }
+
+    [JsonPropertyName("publicadaEm")]
+    public DateTimeOffset PublicadaEm { get; init; }
+}
+
+internal sealed record RespostaDeNovidades
+{
+    [JsonPropertyName("novidades")]
+    public IReadOnlyList<Publicada> Novidades { get; init; } = [];
+}
+
 /// <summary>
 /// Novidades exibidas no painel inicial.
 /// <para>
-/// Hoje o conteudo vem embutido no aplicativo. Quando houver servidor, e so trocar a fonte
-/// desta classe por uma chamada de rede com cache local - o resto da tela nao muda. Ficar
-/// buscando na internet antes de existir o que buscar so adicionaria uma falha possivel.
+/// Vem das versoes publicadas no site - as mesmas que o cliente ve na area dele.
+/// Antes era uma lista escrita dentro do executavel, o que significava que publicar
+/// uma versao nao aparecia para ninguem que ja tivesse instalado.
+/// </para>
+/// <para>
+/// A lista embutida continua existindo como reserva, e nao por descuido: a tela
+/// inicial nao pode ficar vazia porque a internet caiu. Quem esta offline ve o que o
+/// programa sabe; quem esta online ve o que foi publicado.
 /// </para>
 /// </summary>
 public static class NewsFeed
 {
-    public static IReadOnlyList<NewsItem> Latest() =>
+    /// <summary>
+    /// Curto porque isto e enfeite da tela inicial. Esperar dez segundos por
+    /// novidades enquanto o resto do painel ja esta pronto seria trocar informacao
+    /// util por uma tela que parece travada.
+    /// </summary>
+    private static readonly TimeSpan Paciencia = TimeSpan.FromSeconds(6);
+
+    /// <summary>
+    /// O que o servidor publicou, ou a reserva quando nao da para perguntar.
+    /// <para>
+    /// Nunca lanca: a tela inicial abre de qualquer jeito.
+    /// </para>
+    /// </summary>
+    public static async Task<IReadOnlyList<NewsItem>> LatestAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = Paciencia };
+
+            var resposta = await http.GetFromJsonAsync<RespostaDeNovidades>(
+                new Uri(LicenseConfig.BaseAddress, "api/v1/novidades"), ct);
+
+            var itens = (resposta?.Novidades ?? []).Select(Converter).ToList();
+
+            return itens.Count > 0 ? itens : Embutidas();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Info($"Novidades offline, usando a lista embutida: {ex.Message}");
+
+            return Embutidas();
+        }
+    }
+
+    /// <summary>
+    /// Transforma uma versao publicada numa novidade.
+    /// <para>
+    /// A primeira linha das notas vira o titulo e o resto vira o corpo: e como quem
+    /// publica ja escreve, uma mudanca por linha, e evita inventar um campo de titulo
+    /// que o painel de administracao teria de pedir.
+    /// </para>
+    /// </summary>
+    private static NewsItem Converter(Publicada versao)
+    {
+        var linhas = (versao.Notas ?? "")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.TrimStart(' ', '-', '*', '•').Trim())
+            .Where(l => l.Length > 0)
+            .ToArray();
+
+        var titulo = linhas.Length > 0 ? linhas[0] : $"Versao {versao.Versao}";
+        var corpo = linhas.Length > 1 ? string.Join("\n", linhas.Skip(1)) : "";
+
+        return new NewsItem(
+            DateOnly.FromDateTime(versao.PublicadaEm.LocalDateTime),
+            $"v{versao.Versao}",
+            titulo,
+            corpo);
+    }
+
+    /// <summary>A reserva de quem esta sem internet. Nao envelhece: fala do produto.</summary>
+    internal static IReadOnlyList<NewsItem> Embutidas() =>
     [
-        new(new DateOnly(2026, 9, 23), "NOVO",
-            "Medicao de FPS antes e depois",
-            "O painel agora mede FPS medio, 1% low e 0.1% low pelo tempo de cada quadro.\n"
+        new(new DateOnly(2026, 9, 23), "MEDICAO",
+            "O painel mede antes e depois",
+            "FPS medio, 1% low e frametime pelo tempo de cada quadro.\n"
             + "A medicao le eventos do proprio Windows, sem injetar nada no jogo, entao\n"
             + "convive com VAC, EAC e BattlEye sem risco."),
 
-        new(new DateOnly(2026, 9, 23), "NOVO",
+        new(new DateOnly(2026, 9, 23), "JOGOS",
             "Otimizacoes separadas por jogo",
-            "CS2, Fortnite e GTA V ganharam ajustes nos arquivos oficiais de configuracao.\n"
+            "CS2, Fortnite e GTA V tem ajustes nos arquivos oficiais de configuracao.\n"
             + "Cada otimizacao mostra para qual jogo vale, e da para filtrar por titulo."),
-
-        new(new DateOnly(2026, 9, 23), "NOVO",
-            "Perfis de driver NVIDIA por jogo",
-            "O painel ajusta o perfil que a propria NVIDIA distribui para cada jogo, usando\n"
-            + "a mesma API do Painel de Controle da NVIDIA."),
 
         new(new DateOnly(2026, 9, 23), "SEGURANCA",
             "Tudo continua reversivel",
             "Antes de qualquer alteracao, o estado anterior vai para o disco. A aba Historico\n"
-            + "desfaz item por item ou tudo de uma vez, mesmo depois de reiniciar o PC.")
+            + "desfaz item por item ou tudo de uma vez, mesmo depois de reiniciar o PC."),
     ];
 }
