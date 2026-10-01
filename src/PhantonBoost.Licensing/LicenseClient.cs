@@ -84,6 +84,23 @@ public sealed record LicenseResponse(bool Ok, LicenseGrant? Grant, LicenseFailur
     public bool IsTemporary => !Ok && Failure is LicenseFailure.Offline or LicenseFailure.ServerError;
 }
 
+/// <summary>
+/// Quem e o dono desta maquina, do jeito que o app desenha.
+/// <para>
+/// So o que vai para a tela. O servidor nao manda e-mail nem numero de licenca aqui
+/// de proposito: e a mesma janela de onde sai o print que o cliente manda para um
+/// estranho pedindo ajuda.
+/// </para>
+/// </summary>
+public sealed record AccountProfile
+{
+    [JsonPropertyName("nome")]
+    public string? Name { get; init; }
+
+    [JsonPropertyName("avatarUrl")]
+    public string? AvatarUrl { get; init; }
+}
+
 /// <summary>Conversa com a API de licenca.</summary>
 public sealed class LicenseClient
 {
@@ -123,6 +140,33 @@ public sealed class LicenseClient
     public Task<LicenseResponse> DeactivateAsync(
         string deviceToken, string fingerprint, CancellationToken ct = default) =>
         PostAsync("api/v1/deactivate", new Dispositivo(deviceToken, fingerprint), ct, esperaToken: false);
+
+    /// <summary>
+    /// Busca o nome e a foto da conta.
+    /// <para>
+    /// Devolve <c>null</c> em qualquer problema, e quem chama nao trata erro: perfil e
+    /// enfeite. Sem rede, sem servidor ou com token recusado, o app continua abrindo
+    /// com as iniciais que ja tem - derrubar alguem de dentro do programa porque a
+    /// foto nao carregou seria absurdo.
+    /// </para>
+    /// </summary>
+    public async Task<AccountProfile?> FetchProfileAsync(
+        string deviceToken, string fingerprint, CancellationToken ct = default)
+    {
+        try
+        {
+            using var resposta = await _http.PostAsJsonAsync(
+                "api/v1/perfil", new Dispositivo(deviceToken, fingerprint), ct);
+
+            return resposta.IsSuccessStatusCode
+                ? await resposta.Content.ReadFromJsonAsync<AccountProfile>(ct)
+                : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
 
     private async Task<LicenseResponse> PostAsync(
         string rota, object corpo, CancellationToken ct, bool esperaToken = true)

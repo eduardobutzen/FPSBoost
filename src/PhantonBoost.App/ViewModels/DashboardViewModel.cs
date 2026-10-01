@@ -94,8 +94,19 @@ public sealed partial class DashboardViewModel(AppServices services) : Observabl
     [ObservableProperty]
     private string _revertibleCount = "0";
 
-    /// <summary>Nome de quem esta logado no Windows, usado so para cumprimentar.</summary>
-    public string UserName => Environment.UserName;
+    /// <summary>
+    /// Nome de quem assinou, usado so para cumprimentar.
+    /// <para>
+    /// Comeca com o usuario do Windows e troca quando o perfil da conta chega. O
+    /// evento e assinado no construtor e nunca removido de proposito: este modelo vive
+    /// enquanto a janela existir, e cancelar a inscricao no fim do processo nao muda
+    /// nada - o que importaria seria vazar entre telas, e esta nao e descartada.
+    /// </para>
+    /// </summary>
+    [ObservableProperty]
+    private string _userName = Sessao.Perfil?.Name is { Length: > 0 } nome
+        ? nome
+        : Environment.UserName;
 
     // ---------- Uso do sistema ----------
 

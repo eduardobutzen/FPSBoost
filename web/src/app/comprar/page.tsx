@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-import { Navbar } from "@/components/navbar";
+import { NavbarDoSite } from "@/components/navbar/site";
 import { Certo } from "@/components/landing/icones";
 import { Icone } from "@/components/painel/icones";
-import { PLANOS, type Plano } from "@/lib/conteudo/produto";
+import { economiaDoAnual, PLANOS, type Plano } from "@/lib/conteudo/produto";
 
 export const metadata = {
   title: "Escolha seu plano - PhantomBoost",
@@ -13,7 +13,7 @@ export const metadata = {
 export default function Comprar() {
   return (
     <>
-      <Navbar />
+      <NavbarDoSite />
 
       <main className="relative flex-1 overflow-hidden">
         <div
@@ -60,6 +60,7 @@ export default function Comprar() {
 
 function Cartao({ plano }: { plano: Plano }) {
   const definido = plano.centavos !== null;
+  const economia = plano.id === "anual" ? economiaDoAnual() : null;
 
   return (
     <div
@@ -69,7 +70,7 @@ function Cartao({ plano }: { plano: Plano }) {
     >
       {plano.destaque ? (
         <span className="absolute -top-2.5 left-7 rounded-md bg-acento px-2 py-0.5 text-[11px] font-medium text-acento-escuro">
-          Melhor custo
+          {economia ? `${economia}% mais barato` : "Melhor custo"}
         </span>
       ) : null}
 

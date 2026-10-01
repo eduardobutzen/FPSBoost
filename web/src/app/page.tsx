@@ -4,9 +4,10 @@ import type { Metadata } from "next";
 import { Baixar, Certo, Janelas, Seta, Simbolo } from "@/components/landing/icones";
 import { PainelIlustrado } from "@/components/landing/painel";
 import { Marca } from "@/components/marca";
-import { Navbar } from "@/components/navbar";
+import { NavbarDoSite } from "@/components/navbar/site";
 import {
   CATEGORIAS,
+  economiaDoAnual,
   PERGUNTAS,
   PLANOS,
   RECURSOS,
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <Navbar />
+      <NavbarDoSite />
 
       <main className="flex-1">
         <Capa />
@@ -601,6 +602,7 @@ function Planos() {
 
 function CartaoDePlano({ plano }: { plano: Plano }) {
   const definido = plano.centavos !== null;
+  const economia = plano.id === "anual" ? economiaDoAnual() : null;
 
   return (
     <div
@@ -610,7 +612,7 @@ function CartaoDePlano({ plano }: { plano: Plano }) {
     >
       {plano.destaque ? (
         <span className="absolute -top-2.5 left-7 rounded-md bg-acento px-2 py-0.5 text-[11px] font-medium text-acento-escuro">
-          Melhor custo
+          {economia ? `${economia}% mais barato` : "Melhor custo"}
         </span>
       ) : null}
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { PERGUNTAS, PLANOS, RECURSOS, TOTAL_OTIMIZACOES } from "./produto";
+import { economiaDoAnual, PERGUNTAS, PLANOS, RECURSOS, TOTAL_OTIMIZACOES } from "./produto";
 
 /**
  * O numero da propaganda contra o codigo que o cliente baixa.
@@ -80,5 +80,34 @@ describe("o que a pagina afirma", () => {
    */
   it("os recursos fecham a ultima fileira em duas e em tres colunas", () => {
     expect(RECURSOS.length % 6).toBe(0);
+  });
+});
+
+describe("os precos", () => {
+  it("os dois planos tem preco", () => {
+    for (const plano of PLANOS) {
+      expect(plano.centavos).toBeGreaterThan(0);
+    }
+  });
+
+  /**
+   * O selo de desconto sai da conta, nao de um texto fixo. Se um dia o anual passar
+   * a custar mais que doze mensais, o selo tem de sumir em vez de anunciar
+   * economia negativa.
+   */
+  it("a economia do anual bate com os precos", () => {
+    const mensal = PLANOS.find((p) => p.id === "mensal")!.centavos!;
+    const anual = PLANOS.find((p) => p.id === "anual")!.centavos!;
+
+    expect(economiaDoAnual()).toBe(Math.round((1 - anual / (mensal * 12)) * 100));
+    expect(economiaDoAnual()).toBeGreaterThan(0);
+  });
+
+  /** O que o cartao do anual promete por mes precisa bater com o que se paga. */
+  it("o anual por mes confere com o total", () => {
+    const anual = PLANOS.find((p) => p.id === "anual")!;
+    const porMes = (anual.centavos! / 12 / 100).toFixed(2).replace(".", ",");
+
+    expect(anual.inclui.some((l) => l.includes(porMes))).toBe(true);
   });
 });

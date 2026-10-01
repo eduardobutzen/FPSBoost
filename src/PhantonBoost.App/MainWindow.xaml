@@ -96,14 +96,41 @@
                                 <Ellipse x:Name="Aro"
                                          Stroke="{StaticResource BorderBrush2}"
                                          StrokeThickness="2" />
+                                <!-- A foto da conta, recortada em circulo.
+
+                                     Image com Clip, e NAO um ImageBrush no Fill de uma
+                                     Ellipse: ImageBrush e Freezable, e Freezable nao
+                                     herda DataContext - o binding simplesmente nao
+                                     resolve e a foto nunca aparece, sem erro visivel.
+                                     Ja aconteceu aqui com os icones dos jogos.
+
+                                     A geometria do recorte tambem e Freezable, mas tem
+                                     valores fixos: nada para herdar, nada para quebrar. -->
+                                <Image Width="40"
+                                       Height="40"
+                                       Stretch="UniformToFill"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Source="{Binding Avatar}"
+                                       Visibility="{Binding HasAvatar,
+                                                    Converter={StaticResource BoolToVisibility}}">
+                                    <Image.Clip>
+                                        <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                                    </Image.Clip>
+                                </Image>
+
+                                <!-- Sem foto: a inicial sobre o acento, como antes. -->
                                 <Ellipse Margin="3"
-                                         Fill="{StaticResource AccentBrush}" />
+                                         Fill="{StaticResource AccentBrush}"
+                                         Visibility="{Binding HasAvatar,
+                                                      Converter={StaticResource InverseBoolToVisibility}}" />
                                 <TextBlock HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            FontSize="14"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource OnAccentBrush}"
-                                           Text="{Binding UserInitials}" />
+                                           Text="{Binding UserInitials}"
+                                           Visibility="{Binding HasAvatar,
+                                                        Converter={StaticResource InverseBoolToVisibility}}" />
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Certo } from "@/components/landing/icones";
-import { Navbar } from "@/components/navbar";
+import { NavbarDoSite } from "@/components/navbar/site";
 import { Icone } from "@/components/painel/icones";
 import { Aviso, Botao, Painel, Rotulo, Selo } from "@/components/painel/pecas";
 import { usuarioLogado } from "@/lib/auth/supabase";
@@ -30,7 +30,7 @@ export default async function Finalizar({ params }: PageProps<"/comprar/[plano]"
 
   return (
     <>
-      <Navbar />
+      <NavbarDoSite />
 
       <main className="relative flex-1 overflow-hidden">
         <div

@@ -5,19 +5,16 @@ import { Icone } from "@/components/painel/icones";
 import { usuarioLogado } from "@/lib/auth/supabase";
 
 import { MenuDoPerfil, type QuemSou } from "./menu-do-perfil";
-import { UsuarioNaBarra } from "./usuario";
 
 /**
- * A barra de cima, uma so para o site inteiro.
+ * A barra das areas logadas: conta e administracao.
  *
- * <p>Antes eram tres - uma na landing, uma na area do cliente, uma na administracao -
- * e as tres ja divergiam em altura, espacamento e no que mostravam. A unica diferenca
- * que faz sentido e quem esta olhando: visitante ve "Entrar" e "Criar conta", cliente
- * ve a propria foto.</p>
+ * <p>No meio ficam as duas coisas que alguem pode querer de qualquer tela do painel:
+ * falar com o suporte e renovar. Nao ha botao "Site" nem rotulo dizendo onde se esta
+ * - a logo leva para a pagina inicial e a propria tela diz o resto.</p>
  *
- * <p>No meio ficam as duas coisas que alguem pode querer de qualquer tela: falar com
- * o suporte e comprar. Nao ha botao "Site" nem rotulo dizendo onde se esta - a logo
- * leva para a pagina inicial e a propria tela diz o resto.</p>
+ * <p>As paginas publicas usam outra - ver `site.tsx`. Ja foram a mesma, e ficou
+ * errada dos dois lados.</p>
  */
 
 /** O e-mail serve de nome enquanto ninguem preencheu um. */
@@ -32,17 +29,10 @@ function aoVivo(eu: Awaited<ReturnType<typeof usuarioLogado>>): QuemSou | null {
     : null;
 }
 
-export async function Navbar({
-  /** Area logada: o usuario ja foi carregado pelo layout e vem resolvido daqui. */
-  area,
-}: {
-  area?: "conta" | "admin";
-}) {
-  /*
-   * So as areas logadas perguntam no servidor. Na landing, quem pergunta e o
-   * navegador depois de a pagina chegar - ver `usuario.tsx`.
-   */
-  const eu: QuemSou | null = area ? aoVivo(await usuarioLogado()) : null;
+export async function Navbar() {
+  // O layout do painel ja carregou o usuario nesta requisicao; `cache` faz esta
+  // chamada custar nada.
+  const eu: QuemSou | null = aoVivo(await usuarioLogado());
 
   return (
     <header className="sticky top-0 z-50 border-b border-borda-suave bg-fundo/85 backdrop-blur-md">
@@ -78,7 +68,7 @@ export async function Navbar({
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          {area ? eu ? <MenuDoPerfil eu={eu} /> : null : <UsuarioNaBarra />}
+          {eu ? <MenuDoPerfil eu={eu} /> : null}
         </div>
       </div>
     </header>

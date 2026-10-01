@@ -21,7 +21,7 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <Navbar area="admin" />
+      <Navbar />
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:px-6">
         <aside className="hidden w-52 shrink-0 lg:block">

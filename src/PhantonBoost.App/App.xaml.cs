@@ -52,6 +52,9 @@ public partial class App : Application
             LicenseConfig.PublicKeys,
             new BrowserAuthorization(LicenseConfig.BaseAddress));
 
+        // A janela principal e montada pelo XAML e nao recebe isto por construtor.
+        Sessao.Licencas = _licencas;
+
         var estado = _licencas.Check();
 
         if (estado.CanUseApp)

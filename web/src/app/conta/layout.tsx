@@ -27,7 +27,7 @@ export default async function LayoutDoPainel({ children }: LayoutProps<"/conta">
 
   return (
     <div className="flex min-h-full flex-col">
-      <Navbar area="conta" />
+      <Navbar />
 
       {/*
         O estado da licenca saiu da barra: a barra agora e a mesma do site inteiro.

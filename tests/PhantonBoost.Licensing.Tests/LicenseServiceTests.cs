@@ -271,6 +271,74 @@ public sealed class LicenseServiceTests : IDisposable
         + "n1hQ4sLQ9vJ3qXk1pZ7nE2mY5cT8xW0rV6bN3dH9jK4sA1gF7uP2oQ==";
 
     /// <summary>Servidor HTTP de verdade, em porta livre. Sem simulacao de HttpClient.</summary>
+    // ---------------------------------------------------------------- perfil
+
+    /// <summary>
+    /// O nome e a foto que a janela mostra.
+    /// <para>
+    /// Antes o app cumprimentava pelo usuario do Windows: quem assinava como
+    /// "Eduardo" via "Ola, dudub". Agora vem da conta.
+    /// </para>
+    /// </summary>
+    [Fact]
+    public async Task Perfil_traz_nome_e_foto_da_conta()
+    {
+        JaAutorizado();
+        _servidor.Responder(HttpStatusCode.OK,
+            """{"ok":true,"nome":"Eduardo","avatarUrl":"https://exemplo.invalido/f.png"}""");
+
+        var perfil = await Servico().ProfileAsync();
+
+        Assert.Equal("Eduardo", perfil?.Name);
+        Assert.Equal("https://exemplo.invalido/f.png", perfil?.AvatarUrl);
+    }
+
+    /// <summary>Conta sem foto escolhida: nome sim, retrato nao.</summary>
+    [Fact]
+    public async Task Perfil_sem_foto_devolve_nome_e_nulo()
+    {
+        JaAutorizado();
+        _servidor.Responder(HttpStatusCode.OK, """{"ok":true,"nome":"Eduardo","avatarUrl":null}""");
+
+        var perfil = await Servico().ProfileAsync();
+
+        Assert.Equal("Eduardo", perfil?.Name);
+        Assert.Null(perfil?.AvatarUrl);
+    }
+
+    /// <summary>
+    /// Perfil e enfeite: servidor fora do ar nao pode virar excecao na abertura do
+    /// app. Devolve nulo e a janela segue com o que ja tinha.
+    /// </summary>
+    [Fact]
+    public async Task Perfil_com_servidor_fora_do_ar_nao_lanca()
+    {
+        JaAutorizado();
+        _servidor.Dispose();
+
+        Assert.Null(await Servico().ProfileAsync());
+    }
+
+    /// <summary>Token recusado tambem e silencio, nao excecao.</summary>
+    [Fact]
+    public async Task Perfil_recusado_devolve_nulo()
+    {
+        JaAutorizado();
+        _servidor.Responder(HttpStatusCode.Unauthorized,
+            """{"ok":false,"codigo":"dispositivo-invalido"}""");
+
+        Assert.Null(await Servico().ProfileAsync());
+    }
+
+    /// <summary>Maquina nunca autorizada: nem chega a perguntar ao servidor.</summary>
+    [Fact]
+    public async Task Perfil_sem_licenca_guardada_nao_chama_o_servidor()
+    {
+        var antes = _servidor.Chamadas;
+
+        Assert.Null(await Servico().ProfileAsync());
+        Assert.Equal(antes, _servidor.Chamadas);
+    }
     private sealed class ServidorFalso : IDisposable
     {
         private readonly HttpListener _escuta = new();

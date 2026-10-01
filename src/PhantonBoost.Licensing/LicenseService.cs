@@ -201,6 +201,23 @@ public sealed class LicenseService(
         return true;
     }
 
+    /// <summary>
+    /// O nome e a foto de quem assinou.
+    /// <para>
+    /// Devolve <c>null</c> quando esta maquina ainda nao foi autorizada ou quando o
+    /// servidor nao responde. Quem chama trata isso como "ainda nao sei" e mostra o
+    /// que ja tinha - nunca como erro.
+    /// </para>
+    /// </summary>
+    public async Task<AccountProfile?> ProfileAsync(CancellationToken ct = default)
+    {
+        var guardada = store.Read();
+
+        return guardada is null
+            ? null
+            : await client.FetchProfileAsync(guardada.DeviceToken, MachineFingerprint.Current(), ct);
+    }
+
     private LicenseStatus Guardar(string deviceToken, LicenseResponse resposta)
     {
         if (resposta is { Ok: true, Grant: { } concedido })

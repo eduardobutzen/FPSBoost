@@ -226,7 +226,7 @@ export const PLANOS: Plano[] = [
     id: "mensal",
     nome: "Mensal",
     chamada: "Para experimentar sem compromisso.",
-    centavos: null,
+    centavos: 2990,
     periodo: "por mes",
     destaque: false,
     inclui: [
@@ -242,18 +242,39 @@ export const PLANOS: Plano[] = [
     id: "anual",
     nome: "Anual",
     chamada: "O mesmo painel, pagando menos por mes.",
-    centavos: null,
+    centavos: 16790,
     periodo: "por ano",
     destaque: true,
     inclui: [
       "Tudo do plano mensal",
-      "Ate 3 computadores",
+      // 16790 / 12 = 1399,16...; o arredondamento para baixo e de proposito: numero
+      // de propaganda que arredonda para cima vira reclamacao na primeira conta.
+      "Sai por R$ 13,99 por mes",
       "Suporte com prioridade",
       "Preco travado enquanto voce renovar",
     ],
     observacao: "Pix e cartao pelo Mercado Pago. Fora do Brasil, PayPal.",
   },
 ];
+
+/**
+ * Quanto o anual economiza contra doze mensais, em pontos percentuais.
+ *
+ * <p>Calculado dos dois precos, e nao escrito a mao: numero de desconto em texto fixo
+ * e o primeiro a mentir quando um dos planos muda de valor - e ninguem confere.</p>
+ */
+export function economiaDoAnual(): number | null {
+  const mensal = PLANOS.find((p) => p.id === "mensal")?.centavos;
+  const anual = PLANOS.find((p) => p.id === "anual")?.centavos;
+
+  if (!mensal || !anual) {
+    return null;
+  }
+
+  const cheio = mensal * 12;
+
+  return anual >= cheio ? null : Math.round((1 - anual / cheio) * 100);
+}
 
 export interface Pergunta {
   pergunta: string;
