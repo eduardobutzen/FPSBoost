@@ -1,10 +1,11 @@
-import { desc, eq, inArray, like } from "drizzle-orm";
+import { and, desc, eq, inArray, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { ativacoes, db, licencas, registroAcoes, usuarios } from "@/lib/db";
 import { guardavel, sortear } from "@/lib/license/segredos";
 
 import {
+  contarAlvoDoLote,
   criarLicenca,
   editarUsuario,
   resetarHwid,
@@ -14,6 +15,8 @@ import {
   mudarEstadoDaLicenca,
   mudarVagas,
   soltarMaquina,
+  somarDiasEmLote,
+  type AlvoDoLote,
 } from "./clientes";
 
 /**
@@ -532,5 +535,219 @@ describe("a ficha do cliente", () => {
 
   it("identificador inventado devolve nulo em vez de quebrar", async () => {
     expect(await fichaDoCliente(crypto.randomUUID())).toBeNull();
+  });
+});
+
+/**
+ * O lote, e o cuidado que os testes dele exigem.
+ *
+ * <p>Estas funcoes nao recebem usuario nem licenca: elas varrem a tabela inteira. Um
+ * teste descuidado aqui daria dias a toda licenca do banco de desenvolvimento, e
+ * ninguem perceberia.</p>
+ *
+ * <p>O isolamento vem do relogio. Passando um <code>agora</code> em 2099, o alvo
+ * "em vigor" so pega licencas que valem depois de 2099 - e o painel nao consegue
+ * criar uma: o limite de prazo e de 3650 dias, dez anos. O alvo "vencidas" e uma
+ * janela de dias, mais estreita ainda. Sobram so as linhas que o teste semeou.</p>
+ *
+ * <p>O alvo "todas" nao tem como ser isolado - pegar tudo e o que ele faz - entao dele
+ * so a contagem e testada, que nao escreve.</p>
+ */
+describe("somar dias em lote", () => {
+  const AGORA = new Date("2099-06-01T12:00:00Z");
+
+  async function validadeDe(licencaId: string) {
+    const [l] = await db
+      .select({ validaAte: licencas.validaAte })
+      .from(licencas)
+      .where(eq(licencas.id, licencaId))
+      .limit(1);
+
+    return l.validaAte.toISOString();
+  }
+
+  async function ultimoLote(autor: string) {
+    const [linha] = await db
+      .select()
+      .from(registroAcoes)
+      .where(and(eq(registroAcoes.autorId, autor), eq(registroAcoes.acao, "licenca.lote")))
+      .orderBy(desc(registroAcoes.em))
+      .limit(1);
+
+    return linha;
+  }
+
+  /** A mesma regra de `estenderLicenca`: quem ainda tem prazo nao perde o que pagou. */
+  it("licenca em vigor soma a partir do vencimento dela", async () => {
+    const autor = await administrador();
+    const { licenca } = await comLicenca({ validaAte: new Date("2099-12-25T12:00:00Z") });
+
+    const r = await somarDiasEmLote(autor, 3, { quais: "em-vigor" }, AGORA);
+
+    expect(r.ok).toBe(true);
+    expect(await validadeDe(licenca.id)).toBe("2099-12-28T12:00:00.000Z");
+  });
+
+  /**
+   * O caso que engana. Somar a partir do vencimento daria a quem venceu dias que ja
+   * passaram: a compensacao nasceria vencida e o cliente continuaria sem acesso.
+   */
+  it("licenca vencida soma a partir de hoje", async () => {
+    const autor = await administrador();
+    const { licenca } = await comLicenca({ validaAte: new Date("2099-05-28T12:00:00Z") });
+
+    await somarDiasEmLote(autor, 3, { quais: "vencidas", desdeDias: 7 }, AGORA);
+
+    expect(await validadeDe(licenca.id)).toBe("2099-06-04T12:00:00.000Z");
+  });
+
+  it("vencida antes da janela fica de fora", async () => {
+    const autor = await administrador();
+    const dentro = await comLicenca({ validaAte: new Date("2099-05-30T12:00:00Z") });
+    const fora = await comLicenca({ validaAte: new Date("2099-05-20T12:00:00Z") });
+
+    await somarDiasEmLote(autor, 5, { quais: "vencidas", desdeDias: 7 }, AGORA);
+
+    expect(await validadeDe(dentro.licenca.id)).toBe("2099-06-06T12:00:00.000Z");
+    expect(await validadeDe(fora.licenca.id)).toBe("2099-05-20T12:00:00.000Z");
+  });
+
+  /**
+   * Suspensa e cancelamento ou estorno, e `podeAtivar` nega antes de olhar a validade.
+   * Dias ali nao devolvem acesso a ninguem: so inflariam a conta de quantas licencas
+   * foram atendidas e dariam prazo a quem pediu o dinheiro de volta.
+   */
+  it("licenca suspensa nao entra em nenhum alvo", async () => {
+    const autor = await administrador();
+
+    const vencida = await comLicenca({
+      status: "suspensa",
+      validaAte: new Date("2099-05-30T12:00:00Z"),
+    });
+
+    const vigente = await comLicenca({
+      status: "suspensa",
+      validaAte: new Date("2099-12-01T12:00:00Z"),
+    });
+
+    await somarDiasEmLote(autor, 5, { quais: "vencidas", desdeDias: 7 }, AGORA);
+    await somarDiasEmLote(autor, 5, { quais: "em-vigor" }, AGORA);
+
+    expect(await validadeDe(vencida.licenca.id)).toBe("2099-05-30T12:00:00.000Z");
+    expect(await validadeDe(vigente.licenca.id)).toBe("2099-12-01T12:00:00.000Z");
+  });
+
+  /**
+   * O limite que mais importa deste arquivo.
+   *
+   * O lote nao tem desfazer, e um "-30" digitado no lugar de "30" tiraria um mes de
+   * todos os clientes pagantes de uma vez - ninguem confere a validade da propria
+   * licenca todo dia para reclamar em tempo.
+   */
+  it("recusa dias que nao sejam de 1 a 365, sem escrever nada", async () => {
+    const autor = await administrador();
+    const { licenca } = await comLicenca({ validaAte: new Date("2099-12-25T12:00:00Z") });
+
+    for (const dias of [0, -1, -30, 366, 4000, Number.NaN]) {
+      const r = await somarDiasEmLote(autor, dias, { quais: "em-vigor" }, AGORA);
+
+      expect(!r.ok && r.motivo).toBe("parametros");
+    }
+
+    expect(await validadeDe(licenca.id)).toBe("2099-12-25T12:00:00.000Z");
+  });
+
+  it("recusa janela de vencimento fora de 1 a 365", async () => {
+    const autor = await administrador();
+    const { licenca } = await comLicenca({ validaAte: new Date("2099-05-30T12:00:00Z") });
+
+    for (const desdeDias of [0, -7, 400, undefined]) {
+      const r = await somarDiasEmLote(autor, 5, { quais: "vencidas", desdeDias }, AGORA);
+
+      expect(!r.ok && r.motivo).toBe("parametros");
+    }
+
+    expect(await validadeDe(licenca.id)).toBe("2099-05-30T12:00:00.000Z");
+  });
+
+  it("grava no registro os dias, o alvo e quais licencas foram", async () => {
+    const autor = await administrador();
+    const { licenca } = await comLicenca({ validaAte: new Date("2099-05-29T12:00:00Z") });
+
+    const r = await somarDiasEmLote(autor, 2, { quais: "vencidas", desdeDias: 7 }, AGORA);
+
+    const linha = await ultimoLote(autor);
+    const detalhe = linha.detalhe as {
+      dias: number;
+      alvo: string;
+      desdeDias: number;
+      numeros: string[];
+    };
+
+    expect(linha.acao).toBe("licenca.lote");
+    expect(detalhe.dias).toBe(2);
+    expect(detalhe.alvo).toBe("vencidas");
+    expect(detalhe.desdeDias).toBe(7);
+    // A prova de "a minha nao recebeu": sem a lista, o registro so diz um total.
+    expect(detalhe.numeros).toContain(licenca.numero);
+    expect(r.ok && r.resumo.licencas).toBe(detalhe.numeros.length);
+  });
+
+  it("alvo vazio devolve zero e nao deixa rastro", async () => {
+    const autor = await administrador();
+    const antes = await ultimoLote(autor);
+
+    // Uma janela de um dia numa data em que nada vence.
+    const r = await somarDiasEmLote(
+      autor,
+      5,
+      { quais: "vencidas", desdeDias: 1 },
+      new Date("2098-02-14T12:00:00Z"),
+    );
+
+    expect(r.ok && r.resumo.licencas).toBe(0);
+    expect((await ultimoLote(autor))?.id).toBe(antes?.id);
+  });
+});
+
+describe("contar o alvo do lote", () => {
+  const AGORA = new Date("2099-06-01T12:00:00Z");
+  const JANELA: AlvoDoLote = { quais: "vencidas", desdeDias: 7 };
+
+  /**
+   * A contagem e o que o painel mostra antes de aplicar, e aplicar nao tem volta.
+   * Se ela escrevesse, conferir viraria a propria acao.
+   */
+  it("conta sem mexer na validade, e sem contar suspensa", async () => {
+    const antes = (await contarAlvoDoLote(JANELA, AGORA))!;
+
+    const dentro = await comLicenca({ validaAte: new Date("2099-05-30T12:00:00Z") });
+    await comLicenca({ validaAte: new Date("2099-05-30T12:00:00Z"), status: "suspensa" });
+    await comLicenca({ validaAte: new Date("2099-05-01T12:00:00Z") });
+
+    expect(await contarAlvoDoLote(JANELA, AGORA)).toBe(antes + 1);
+
+    const [depois] = await db
+      .select({ validaAte: licencas.validaAte })
+      .from(licencas)
+      .where(eq(licencas.id, dentro.licenca.id))
+      .limit(1);
+
+    expect(depois.validaAte.toISOString()).toBe("2099-05-30T12:00:00.000Z");
+  });
+
+  it("todas inclui vencida de qualquer idade e exclui suspensa", async () => {
+    const antes = (await contarAlvoDoLote({ quais: "todas" }))!;
+
+    await comLicenca({ validaAte: new Date("2020-01-01T12:00:00Z") });
+    await comLicenca({ status: "suspensa" });
+
+    expect(await contarAlvoDoLote({ quais: "todas" })).toBe(antes + 1);
+  });
+
+  /** Nulo e nao zero: "nao pude contar" e "nao pega ninguem" pedem telas diferentes. */
+  it("janela invalida devolve nulo", async () => {
+    expect(await contarAlvoDoLote({ quais: "vencidas", desdeDias: 400 }, AGORA)).toBeNull();
+    expect(await contarAlvoDoLote({ quais: "vencidas" }, AGORA)).toBeNull();
   });
 });

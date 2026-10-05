@@ -23,7 +23,9 @@ export type IconePainel =
   | "vendas"
   | "registro"
   | "busca"
-  | "escudo";
+  | "escudo"
+  | "pontos"
+  | "calendario";
 
 const FORMA: Record<IconePainel, React.ReactNode> = {
   visao: (
@@ -125,6 +127,25 @@ const FORMA: Record<IconePainel, React.ReactNode> = {
   ),
 
   escudo: <path d="M12 2.5 20 5.2v6.1c0 4.9-3.3 8.4-8 10.2-4.7-1.8-8-5.3-8-10.2V5.2L12 2.5Z" />,
+
+  /*
+    Os tres pontinhos. Preenchidos e sem traco: no tamanho em que aparecem - 16px numa
+    celula de tabela - circulo vazado de 1.6 de traco fecha e vira uma mancha.
+  */
+  pontos: (
+    <>
+      <circle cx="12" cy="5.2" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="18.8" r="1.35" fill="currentColor" stroke="none" />
+    </>
+  ),
+
+  calendario: (
+    <>
+      <rect x="3.5" y="5.2" width="17" height="15.3" rx="2" />
+      <path d="M3.5 10h17M8.2 2.8v4.4M15.8 2.8v4.4" />
+    </>
+  ),
 };
 
 export function Icone({

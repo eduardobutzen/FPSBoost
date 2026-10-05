@@ -19,6 +19,8 @@ export type Acao =
   | "licenca.suspender"
   | "licenca.reativar"
   | "licenca.estender"
+  /** Dias somados em muitas licencas de uma vez, por uma falha nossa. */
+  | "licenca.lote"
   | "licenca.vagas"
   | "maquina.soltar"
   | "hwid.resetar"
@@ -70,6 +72,7 @@ export const NOME_DA_ACAO: Record<string, string> = {
   "licenca.suspender": "Suspendeu a licenca",
   "licenca.reativar": "Reativou a licenca",
   "licenca.estender": "Estendeu a validade",
+  "licenca.lote": "Somou dias em varias licencas",
   "licenca.vagas": "Mudou o limite de computadores",
   "maquina.soltar": "Soltou um computador",
   "hwid.resetar": "Resetou o HWID",

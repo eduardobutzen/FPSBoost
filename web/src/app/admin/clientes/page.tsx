@@ -3,19 +3,48 @@ import Link from "next/link";
 import { Icone } from "@/components/painel/icones";
 import { Cabecalho, Painel, Selo, Vazio, dataCurta } from "@/components/painel/pecas";
 import { exigirAdmin } from "@/lib/admin/acesso";
-import { listarClientes, type ClienteNaLista } from "@/lib/admin/clientes";
+import {
+  contarAlvoDoLote,
+  DIAS_MAXIMOS_EM_LOTE,
+  JANELA_MAXIMA_EM_LOTE,
+  listarClientes,
+  type ClienteNaLista,
+} from "@/lib/admin/clientes";
+
+import { AcoesRapidas } from "./acoes-rapidas";
+import { DiasEmLote } from "./dias-em-lote";
 
 export default async function Clientes({ searchParams }: PageProps<"/admin/clientes">) {
   await exigirAdmin();
 
   const { q, p } = await searchParams;
-  const pagina = await listarClientes(typeof q === "string" ? q : "", Number(p) || 1);
+
+  /*
+    Os dois tamanhos de alvo saem daqui, e nao do clique no radio.
+
+    Sao duas contagens em `licencas` - baratas - e chegam na tela antes de alguem
+    escolher. "Todas as licencas" ao lado de "2.431" e uma decisao; sozinho, e um
+    radio como qualquer outro.
+  */
+  const [pagina, emVigor, todas] = await Promise.all([
+    listarClientes(typeof q === "string" ? q : "", Number(p) || 1),
+    contarAlvoDoLote({ quais: "em-vigor" }),
+    contarAlvoDoLote({ quais: "todas" }),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
       <Cabecalho
         titulo="Clientes"
         sub={`${pagina.total} ${pagina.total === 1 ? "conta" : "contas"} cadastradas.`}
+        acao={
+          <DiasEmLote
+            emVigor={emVigor ?? 0}
+            todas={todas ?? 0}
+            diasMaximos={DIAS_MAXIMOS_EM_LOTE}
+            janelaMaxima={JANELA_MAXIMA_EM_LOTE}
+          />
+        }
       />
 
       <Busca valor={pagina.busca} />
@@ -38,6 +67,9 @@ export default async function Clientes({ searchParams }: PageProps<"/admin/clien
                   <th className="px-5 py-3 font-medium text-texto-suave">Vale ate</th>
                   <th className="px-5 py-3 font-medium text-texto-suave">PCs</th>
                   <th className="px-5 py-3 text-right font-medium text-texto-suave">Estado</th>
+                  <th className="px-2 py-3">
+                    <span className="sr-only">Acoes</span>
+                  </th>
                 </tr>
               </thead>
 
@@ -142,6 +174,18 @@ function Linha({ cliente }: { cliente: ClienteNaLista }) {
         ) : (
           <Selo>—</Selo>
         )}
+      </td>
+
+      <td className="px-2 py-3.5 text-right">
+        <AcoesRapidas
+          linha={{
+            usuarioId: cliente.id,
+            quem: cliente.nome ?? cliente.email,
+            licencaId: cliente.licencaId,
+            status: cliente.status,
+            maquinas: cliente.maquinas,
+          }}
+        />
       </td>
     </tr>
   );

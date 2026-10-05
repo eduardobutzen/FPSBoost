@@ -6,13 +6,17 @@ import { exigirAdmin } from "@/lib/admin/acesso";
 import { createClient } from "@supabase/supabase-js";
 
 import {
+  contarAlvoDoLote,
   criarLicenca,
+  DIAS_MAXIMOS_EM_LOTE,
   editarUsuario,
   resetarHwid,
   estenderLicenca,
   mudarEstadoDaLicenca,
   mudarVagas,
   soltarMaquina,
+  somarDiasEmLote,
+  type AlvoDoLote,
 } from "@/lib/admin/clientes";
 import { publicar, remover } from "@/lib/admin/publicacao";
 import { mudarStatus } from "@/lib/suporte/tickets";
@@ -211,6 +215,98 @@ export async function resetarHardware(dados: FormData): Promise<void> {
     const ticket = String(dados.get("ticket") ?? "");
     if (ticket) revalidatePath(`/admin/tickets/${ticket}`);
   }
+}
+
+// ------------------------------------------------------------------ em lote
+
+export type EstadoDoLote =
+  | { erro: string }
+  /** O ensaio: o que vai acontecer e em quantas licencas, antes de acontecer. */
+  | { confira: { dias: number; quais: AlvoDoLote["quais"]; desdeDias?: number; quantas: number } }
+  | { feito: string }
+  | undefined;
+
+function loteDoFormulario(dados: FormData): { dias: number; alvo: AlvoDoLote } {
+  const quais = String(dados.get("quais") ?? "");
+
+  return {
+    dias: Number(dados.get("dias")),
+    alvo: {
+      quais: quais === "todas" || quais === "vencidas" ? quais : "em-vigor",
+      desdeDias: Number(dados.get("desdeDias")) || undefined,
+    },
+  };
+}
+
+/**
+ * Soma dias em muitas licencas de uma vez, em duas etapas.
+ *
+ * <p>A primeira so conta e devolve o numero; a segunda escreve. Nao e cerimonia: o
+ * painel inteiro foi feito sem janela de "tem certeza?" justamente porque toda acao
+ * dele tem o oposto ali do lado - e esta nao tem. Errar o alvo aqui atinge a base de
+ * clientes inteira e nao da para voltar, entao a protecao e ver o numero antes: quem
+ * marcou "todas" querendo "em vigor" reconhece o engano em "2.431 licencas", nunca em
+ * um radio marcado.</p>
+ *
+ * <p>O numero conferido e do instante em que se conferiu. Para o alvo
+ * <code>vencidas</code> ele pode sair por uma ou duas entre a conferencia e o
+ * confirmar - uma licenca venceu nesse meio-tempo. O registro grava o que a escrita
+ * realmente tocou, e e esse o numero que vale.</p>
+ */
+export async function somarEmLote(
+  _anterior: EstadoDoLote,
+  dados: FormData,
+): Promise<EstadoDoLote> {
+  const eu = await exigirAdmin();
+  const etapa = String(dados.get("etapa") ?? "conferir");
+
+  // Voltar a editar custa uma ida ao servidor por um motivo pequeno e bom:
+  // `useActionState` nao tem reset, e um botao que devolve `undefined` apaga a
+  // conferencia sem um segundo estado no cliente para sair de sincronia com ela.
+  if (etapa === "voltar") {
+    return undefined;
+  }
+
+  const { dias, alvo } = loteDoFormulario(dados);
+
+  if (!Number.isFinite(dias) || dias < 1 || dias > DIAS_MAXIMOS_EM_LOTE) {
+    return { erro: `Diga de 1 a ${DIAS_MAXIMOS_EM_LOTE} dias. O lote so soma.` };
+  }
+
+  if (etapa !== "aplicar") {
+    const quantas = await contarAlvoDoLote(alvo);
+
+    if (quantas === null) {
+      return { erro: "A janela de vencimento precisa ser de 1 a 365 dias." };
+    }
+
+    return { confira: { dias, quais: alvo.quais, desdeDias: alvo.desdeDias, quantas } };
+  }
+
+  const r = await somarDiasEmLote(eu.usuarioId, dias, alvo);
+
+  if (!r.ok) {
+    return { erro: "Nao entendi o pedido. Confira os dias e o alvo." };
+  }
+
+  revalidatePath("/admin/clientes");
+  // O padrao da rota, e nao um endereco: o lote mexeu em fichas que nao da para
+  // listar aqui, e sem isto cada uma mostraria a validade antiga ate cair sozinha.
+  revalidatePath("/admin/clientes/[id]", "page");
+  revalidatePath("/admin");
+  revalidatePath("/admin/registro");
+
+  if (r.resumo.licencas === 0) {
+    return { feito: "Nenhuma licenca caiu nesse alvo. Nada mudou." };
+  }
+
+  const quantas = r.resumo.licencas;
+
+  return {
+    feito: `${r.resumo.dias} ${r.resumo.dias === 1 ? "dia" : "dias"} somados em ${quantas} ${
+      quantas === 1 ? "licenca" : "licencas"
+    }.`,
+  };
 }
 
 export type EstadoDaPublicacao = { erros?: string[]; feito?: string } | undefined;

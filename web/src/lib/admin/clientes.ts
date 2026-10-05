@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, ilike, isNull, lte, ne, or, sql } from "drizzle-orm";
 
 import { ativacoes, cobrancas, db, licencas, usuarios } from "@/lib/db";
 
@@ -19,6 +19,8 @@ export interface ClienteNaLista {
   nome: string | null;
   papel: "cliente" | "admin";
   criadoEm: Date;
+  /** Preciso para as acoes rapidas da lista: suspender e somar dias pedem a licenca. */
+  licencaId: string | null;
   numero: string | null;
   plano: "mensal" | "anual" | null;
   status: "ativa" | "inadimplente" | "suspensa" | null;
@@ -69,6 +71,7 @@ export async function listarClientes(busca = "", pagina = 1): Promise<PaginaDeCl
       nome: usuarios.nome,
       papel: usuarios.papel,
       criadoEm: usuarios.criadoEm,
+      licencaId: licencas.id,
       numero: licencas.numero,
       plano: licencas.plano,
       status: licencas.status,
@@ -529,4 +532,173 @@ export async function editarUsuario(
   });
 
   return { ok: true };
+}
+
+// ------------------------------------------------------------------ lote
+
+/**
+ * Dias para muita gente de uma vez.
+ *
+ * <p>Existe para um caso so, e e um caso que acontece: o servidor de licenca caiu
+ * numa sexta, ninguem conseguiu abrir o app no fim de semana, e a resposta decente e
+ * devolver os dias para quem perdeu. Fazer isso de um em um por quinhentas contas
+ * nao e trabalho, e a desistencia de compensar - e o cliente percebe.</p>
+ */
+
+/** A quem o lote atinge. Os tres recortes que o atendimento realmente precisa. */
+export interface AlvoDoLote {
+  quais:
+    /** Quem tem licenca valendo agora. O caso de "caiu e todo mundo perdeu o dia". */
+    | "em-vigor"
+    /** Toda licenca, vencida ou nao, de qualquer idade. */
+    | "todas"
+    /** Venceu, mas ha pouco tempo - quem talvez tenha desistido por causa da falha. */
+    | "vencidas";
+  /** Só para <code>vencidas</code>: ha no maximo quantos dias a licenca venceu. */
+  desdeDias?: number;
+}
+
+/**
+ * Limites do lote, e por que sao estreitos.
+ *
+ * <p>O lote e a unica acao do painel que <b>nao tem desfazer</b>. Todas as outras tem
+ * o oposto na mesma tela, mas aqui o conjunto muda com o relogio: "vencidas nos
+ * ultimos 7 dias" nao e o mesmo conjunto meia hora depois, e rodar de novo com o
+ * sinal trocado nao atinge as mesmas licencas.</p>
+ *
+ * <p>Daí só somar, e só até um ano: um <code>-300</code> digitado por engano aqui
+ * tiraria dez meses de todos os clientes pagantes de uma vez, e ninguem confere a
+ * validade da propria licenca todo dia para reclamar em tempo.</p>
+ */
+export const DIAS_MAXIMOS_EM_LOTE = 365;
+export const JANELA_MAXIMA_EM_LOTE = 365;
+
+function alvoValido(alvo: AlvoDoLote): AlvoDoLote | null {
+  if (alvo.quais === "em-vigor" || alvo.quais === "todas") {
+    return { quais: alvo.quais };
+  }
+
+  if (alvo.quais !== "vencidas") {
+    return null;
+  }
+
+  const janela = Math.trunc(alvo.desdeDias ?? 0);
+
+  if (!Number.isFinite(janela) || janela < 1 || janela > JANELA_MAXIMA_EM_LOTE) {
+    return null;
+  }
+
+  return { quais: "vencidas", desdeDias: janela };
+}
+
+/**
+ * O recorte em SQL.
+ *
+ * <p>Licenca suspensa nunca entra, em nenhum dos tres alvos. Suspender e cancelamento
+ * ou estorno, e <code>podeAtivar</code> nega antes de olhar a validade - dias a mais
+ * ali nao devolvem acesso a ninguem, so inflam a conta de "quantas foram atendidas" e
+ * dao a quem pediu estorno um prazo que ele nao tem.</p>
+ */
+function filtroDoLote(alvo: AlvoDoLote, agora: Date) {
+  const naoSuspensa = ne(licencas.status, "suspensa");
+
+  if (alvo.quais === "em-vigor") {
+    return and(naoSuspensa, gt(licencas.validaAte, agora));
+  }
+
+  if (alvo.quais === "vencidas") {
+    const limite = new Date(agora.getTime() - alvo.desdeDias! * 86_400_000);
+
+    return and(naoSuspensa, lte(licencas.validaAte, agora), gte(licencas.validaAte, limite));
+  }
+
+  return naoSuspensa;
+}
+
+/**
+ * Quantas licencas o alvo pega, sem escrever nada.
+ *
+ * <p>E a metade mais importante deste recurso. O painel pergunta antes de aplicar -
+ * "vai somar 3 dias em 82 licencas, confirma?" - porque a diferenca entre acertar e
+ * errar aqui e um radio marcado errado, e sem o numero na frente ninguem percebe que
+ * marcou "todas" quando queria "em vigor".</p>
+ *
+ * <p>Devolve <code>null</code> quando o alvo nao faz sentido, para a tela nao
+ * confundir "nao pude contar" com "nao pega ninguem".</p>
+ */
+export async function contarAlvoDoLote(
+  alvo: AlvoDoLote,
+  agora: Date = new Date(),
+): Promise<number | null> {
+  const pedido = alvoValido(alvo);
+
+  if (!pedido) {
+    return null;
+  }
+
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(licencas)
+    .where(filtroDoLote(pedido, agora));
+
+  return total;
+}
+
+export interface ResumoDoLote {
+  /** Quantas licencas receberam os dias. Zero e resposta valida: o alvo estava vazio. */
+  licencas: number;
+  dias: number;
+}
+
+export type ResultadoDoLote =
+  | { ok: true; resumo: ResumoDoLote }
+  | { ok: false; motivo: "parametros" };
+
+/**
+ * Soma os dias em todas as licencas do alvo.
+ *
+ * <p>Uma consulta, nao uma por licenca: a conta de <code>estenderLicenca</code> -
+ * somar a partir do vencimento quando ainda vale, e a partir de hoje quando ja venceu
+ * - cabe num <code>greatest</code> e vai para o banco. Em cem contas a diferenca e de
+ * tempo; em mil e de integridade, porque um laco que morre no meio deixa metade dos
+ * clientes compensados e a outra metade nao, sem registro de onde parou.</p>
+ *
+ * <p>Nao mexe em <code>status</code>: quem estava inadimplente continua, e e o certo.
+ * O lote compensa uma falha nossa, nao perdoa uma fatura.</p>
+ */
+export async function somarDiasEmLote(
+  autorId: string,
+  dias: number,
+  alvo: AlvoDoLote,
+  agora: Date = new Date(),
+): Promise<ResultadoDoLote> {
+  const quantos = Math.trunc(dias);
+  const pedido = alvoValido(alvo);
+
+  if (!pedido || !Number.isFinite(quantos) || quantos < 1 || quantos > DIAS_MAXIMOS_EM_LOTE) {
+    return { ok: false, motivo: "parametros" };
+  }
+
+  const tocadas = await db
+    .update(licencas)
+    .set({
+      validaAte: sql`greatest(${licencas.validaAte}, ${agora.toISOString()}::timestamptz)
+                     + (${quantos}::int * interval '1 day')`,
+    })
+    .where(filtroDoLote(pedido, agora))
+    .returning({ numero: licencas.numero });
+
+  if (tocadas.length > 0) {
+    await anotar(autorId, "licenca.lote", `${tocadas.length} licencas`, {
+      dias: quantos,
+      alvo: pedido.quais,
+      desdeDias: pedido.desdeDias,
+      // Quais, e nao so quantas. "A minha nao recebeu" e "a minha recebeu duas vezes"
+      // sao chamados que chegam depois de um lote, e a unica resposta que serve e a
+      // lista dos numeros - ela cabe num jsonb e vale mais que o total.
+      numeros: tocadas.map((l) => l.numero),
+    });
+  }
+
+  return { ok: true, resumo: { licencas: tocadas.length, dias: quantos } };
 }
