@@ -122,3 +122,65 @@ body {
 .pergunta summary::-webkit-details-marker {
   display: none;
 }
+
+/* ===================== Esqueleto de carregamento ===================== */
+
+/**
+ * O bloco que ocupa o lugar do conteudo que ainda nao chegou.
+ *
+ * <p>A varredura e um gradiente deslocado por `transform`, e nao uma mudanca de cor:
+ * transform e opacity sao as duas propriedades que o navegador animar fora da thread
+ * principal. E o detalhe que importa aqui mais que em qualquer outra animacao do site
+ * - este desenho aparece exatamente quando a thread principal esta ocupada montando a
+ * pagina que chegou. Uma animacao que disputasse esse tempo deixaria a espera mais
+ * longa para poder parecer mais curta.</p>
+ *
+ * <p>Sem JavaScript, por isso mesmo. Uma biblioteca de animacao custaria hidratacao em
+ * toda troca de pagina: peso novo no caminho critico para encobrir uma lentidao.</p>
+ *
+ * <p>Quem pediu menos movimento ve o bloco parado: a regra de `prefers-reduced-motion`
+ * la em cima zera a duracao, e sobra o retangulo cinza, que e o que de fato comunica
+ * "aqui vem conteudo".</p>
+ */
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background: var(--superficie-2);
+}
+
+.esqueleto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--borda) 70%, transparent),
+    transparent
+  );
+  animation: varrer 1.4s ease-in-out infinite;
+}
+
+@keyframes varrer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/**
+ * A entrada do esqueleto inteiro.
+ *
+ * Curta de proposito. O esqueleto costuma viver poucas centenas de milissegundos, e
+ * uma entrada longa - ou escalonada, cartao por cartao - terminaria junto com a
+ * chegada do conteudo real: dois movimentos brigando, que e pior que nenhum.
+ */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.esqueleto-entra {
+  animation: aparecer 0.15s ease-out;
+}
