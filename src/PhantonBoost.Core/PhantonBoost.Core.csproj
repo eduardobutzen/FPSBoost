@@ -14,4 +14,13 @@
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!--
+      Abre o interno para os testes. E so o que permite exercitar `RodarAsync` com um
+      comando que enche os dois tubos de uma vez - o caso que travava o painel e que
+      nenhuma chamada publica consegue provocar de forma confiavel.
+    -->
+    <InternalsVisibleTo Include="PhantonBoost.Core.Tests" />
+  </ItemGroup>
+
 </Project>
