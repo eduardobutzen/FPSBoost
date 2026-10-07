@@ -284,19 +284,17 @@ public sealed partial class OptimizationsViewModel : ObservableObject, INavigabl
     /// </summary>
     private static bool ConfirmConsent(IReadOnlyList<TweakItemViewModel> items)
     {
-        var warnings = items.Select(t => t.ConsentWarning is { } warning
-            ? $"{t.Name}\n{warning}"
-            : $"{t.Name}\n{t.Description}");
-
-        var message = string.Join("\n\n", warnings)
-                      + "\n\nTudo isto pode ser desfeito na aba Historico.";
+        var itens = items
+            .Select(t => new ItemDeConfirmacao(t.Name, t.ConsentWarning ?? t.Description))
+            .ToList();
 
         return ConfirmDialog.Show(
             Application.Current.MainWindow,
             items.Count == 1
                 ? "Esta otimizacao tem contrapartida"
                 : $"{items.Count} otimizacoes tem contrapartida",
-            message);
+            itens,
+            nota: "Tudo isto pode ser desfeito na aba Historico.");
     }
 
     private void ReportResult(ApplyReport report)

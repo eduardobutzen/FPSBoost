@@ -229,16 +229,16 @@ public sealed partial class GamesViewModel(AppServices services) : ObservableObj
 
     private static bool Confirmar(GameCardViewModel cartao, IReadOnlyList<ITweak> pendentes)
     {
-        var linhas = pendentes.Select(t => $"- {t.Name}\n  {t.ExpectedGain}");
-
-        var mensagem = string.Join("\n\n", linhas)
-                       + "\n\nO painel guarda uma copia do arquivo de configuracao antes de "
-                       + "escrever, e tudo isto pode ser desfeito na aba Historico.";
+        var itens = pendentes
+            .Select(t => new ItemDeConfirmacao(t.Name, t.ExpectedGain))
+            .ToList();
 
         return ConfirmDialog.Show(
             Application.Current.MainWindow,
             $"Ajustar {cartao.Name}",
-            mensagem,
+            itens,
+            nota: "O painel guarda uma copia do arquivo de configuracao antes de escrever, "
+                  + "e tudo isto pode ser desfeito na aba Historico.",
             confirmText: "Ajustar");
     }
 

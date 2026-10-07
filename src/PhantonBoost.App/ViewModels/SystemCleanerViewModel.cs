@@ -247,19 +247,18 @@ public sealed partial class SystemCleanerViewModel : ObservableObject, INavigabl
     {
         var total = escolhidos.Sum(i => i.Bytes);
 
-        var linhas = escolhidos.Select(i =>
-            i.HasWarning ? $"- {i.Name} ({ByteText.Format(i.Bytes)})\n  {i.Warning}"
-                         : $"- {i.Name} ({ByteText.Format(i.Bytes)})");
-
-        var mensagem = string.Join("\n\n", linhas)
-                       + $"\n\nAo todo: {ByteText.Format(total)}."
-                       + "\n\nApagar arquivo nao tem volta. Diferente das otimizacoes, isto nao "
-                       + "aparece na aba Historico e nao pode ser desfeito.";
+        var itens = escolhidos
+            .Select(i => new ItemDeConfirmacao(
+                $"{i.Name} ({ByteText.Format(i.Bytes)})",
+                i.HasWarning ? i.Warning : null))
+            .ToList();
 
         return ConfirmDialog.Show(
             Application.Current.MainWindow,
             escolhidos.Count == 1 ? "Confirmar limpeza" : $"Confirmar limpeza de {escolhidos.Count} itens",
-            mensagem,
+            itens,
+            nota: $"Ao todo: {ByteText.Format(total)}. Apagar arquivo nao tem volta: diferente "
+                  + "das otimizacoes, isto nao aparece na aba Historico e nao pode ser desfeito.",
             confirmText: "Limpar agora");
     }
 
