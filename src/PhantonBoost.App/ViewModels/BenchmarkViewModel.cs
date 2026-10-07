@@ -106,8 +106,17 @@ public sealed partial class BenchmarkViewModel(BenchmarkService service) : Obser
 
         try
         {
+            // A captura dura mais que a medicao: os primeiros segundos sao o alt-tab de
+            // volta ao jogo e vao para o lixo. Dizer "aquecendo" em vez de ja contar os
+            // sessenta evita a impressao de que o cronometro travou.
             var progress = new Progress<TimeSpan>(left =>
-                Countdown = $"{Math.Max(0, (int)left.TotalSeconds)} s");
+            {
+                var restante = Math.Max(0, (int)left.TotalSeconds);
+
+                Countdown = restante > CaptureDuration.TotalSeconds
+                    ? "aquecendo..."
+                    : $"{restante} s";
+            });
 
             var run = await service.RunAsync(phase, CaptureDuration, progress);
 

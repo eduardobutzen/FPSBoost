@@ -29,7 +29,64 @@ public sealed class BenchmarkService(string? directory = null)
 
     private readonly string _directory = directory ?? AppPaths.Benchmarks;
 
+    /// <summary>
+    /// Tempo jogado fora no comeco de cada medicao.
+    /// <para>
+    /// Entre clicar em "Medir" e o jogo voltar para a frente passam alguns segundos, e
+    /// esses segundos nao sao jogo: sao o alt-tab, a tela cheia sendo retomada e as
+    /// texturas voltando para a memoria da placa. Eles produzem uma rajada de quadros de
+    /// 20 a 60 ms que nao representa nada do que o jogador sente jogando.
+    /// </para>
+    /// <para>
+    /// E o 1% low e feito exatamente dos piores quadros, entao essa rajada <b>era</b> o
+    /// 1% low. Medido nas capturas reais de uma sessao de CS2: 40% dos piores quadros
+    /// caiam nos tres primeiros segundos, e por isso duas medicoes da mesma maquina, com
+    /// a mesma configuracao, davam 71,8 e 49,4 de 1% low - a diferenca era o alt-tab ter
+    /// demorado mais numa delas. Descartando a largada, as mesmas duas capturas davam
+    /// 76,9 e 73,7: a queda de 31% que a tela anunciava era inteira da medicao.
+    /// </para>
+    /// <para>
+    /// A captura e esticada por este tanto em vez de encurtar a medicao: quem pediu
+    /// sessenta segundos de jogo continua recebendo sessenta segundos de jogo.
+    /// </para>
+    /// </summary>
+    public static readonly TimeSpan Aquecimento = TimeSpan.FromSeconds(5);
+
     public static bool IsSupported => FrameCapture.IsSupported;
+
+    /// <summary>
+    /// Joga fora os quadros dos primeiros segundos de captura.
+    /// <para>
+    /// Corta por tempo acumulado, e nao por quantidade de quadros: um numero fixo de
+    /// quadros descartaria pouco tempo quando o jogo esta rapido e tempo demais quando
+    /// esta lento - exatamente ao contrario do que o problema pede.
+    /// </para>
+    /// </summary>
+    public static IReadOnlyList<double> SemAquecimento(
+        IReadOnlyList<double> frameTimesMs,
+        TimeSpan aquecimento)
+    {
+        var corte = aquecimento.TotalMilliseconds;
+        var acumulado = 0.0;
+        var restantes = new List<double>();
+
+        foreach (var d in frameTimesMs)
+        {
+            // Compara antes de somar: o que decide e quando o quadro <b>comecou</b>. Somando
+            // primeiro, o quadro que cruza a marca entraria na conta mesmo tendo acontecido
+            // quase inteiro dentro do aquecimento - e e justamente um dos lentos.
+            if (acumulado >= corte)
+            {
+                restantes.Add(d);
+            }
+
+            acumulado += d;
+        }
+
+        // Captura curta demais para ter aquecimento e sobra: devolver vazio aqui faria a
+        // medicao falhar por um detalhe de metodologia. Melhor medir o que ha.
+        return restantes.Count > 0 ? restantes : frameTimesMs;
+    }
 
     /// <summary>
     /// Mede por um tempo e guarda o resultado do processo que mais apresentou quadros -
@@ -41,7 +98,8 @@ public sealed class BenchmarkService(string? directory = null)
         IProgress<TimeSpan>? remaining = null,
         CancellationToken ct = default)
     {
-        var captured = await new FrameCapture().CaptureAsync(duration, remaining, ct);
+        // Captura o aquecimento alem do tempo pedido, e o descarta logo abaixo.
+        var captured = await new FrameCapture().CaptureAsync(duration + Aquecimento, remaining, ct);
 
         // Prefere um jogo conhecido; sem jogo, fica o que mais apresentou, para o usuario
         // ainda conseguir medir o que quiser.
@@ -54,6 +112,11 @@ public sealed class BenchmarkService(string? directory = null)
             return null;
         }
 
+        var medidos = SemAquecimento(target.FrameTimesMs, Aquecimento);
+
+        AppLog.Debug($"Aquecimento descartou {target.FrameTimesMs.Count - medidos.Count} "
+                     + $"de {target.FrameTimesMs.Count} quadros.");
+
         var run = new BenchmarkRun
         {
             Id = BenchmarkRun.NewId(),
@@ -61,8 +124,8 @@ public sealed class BenchmarkService(string? directory = null)
             Phase = phase,
             Game = GameOf(target.ProcessName),
             ProcessName = target.ProcessName,
-            Metrics = BenchmarkMetrics.FromFrameTimes(target.FrameTimesMs),
-            FrameTimesMs = target.FrameTimesMs.Select(t => Math.Round(t, 3)).ToList()
+            Metrics = BenchmarkMetrics.FromFrameTimes(medidos),
+            FrameTimesMs = medidos.Select(t => Math.Round(t, 3)).ToList()
         };
 
         Save(run);
