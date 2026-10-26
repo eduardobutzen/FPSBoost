@@ -156,5 +156,58 @@ public sealed class HealthScanner
                             + "para um SSD e o upgrade de maior impacto que existe hoje no seu PC.",
                 FixableInApp: false));
         }
+
+        AddFreeSpaceFinding(systemDisk, findings);
+    }
+
+    /// <summary>
+    /// Disco do sistema quase cheio.
+    /// <para>
+    /// Faltava, e e um dos achados mais uteis que existem. Um SSD lotado nao fica so
+    /// "sem espaco": ele fica <b>lento</b>. O cache rapido dele mora nas celulas vazias,
+    /// e sem elas toda escrita passa a custar leitura-modificacao-escrita. Em jogo isso
+    /// aparece como travada curta - exatamente o 1% low que o benchmark mede e que
+    /// nenhuma otimizacao de registro conserta.
+    /// </para>
+    /// <para>
+    /// Soma-se a isso o que o Windows deixa de fazer sem espaco: ponto de restauracao
+    /// nao e criado, restauracao agendada falha no meio do boot, cache de shader do jogo
+    /// nao persiste. Uma maquina com 1% livre tem um problema maior que qualquer tweak
+    /// deste painel resolve, e o painel precisa dizer isso em vez de otimizar por cima.
+    /// </para>
+    /// </summary>
+    private static void AddFreeSpaceFinding(DiskInfo? systemDisk, List<Finding> findings)
+    {
+        if (systemDisk?.FreeFraction is not { } fracao || systemDisk.FreeBytes <= 0)
+        {
+            return;
+        }
+
+        // Dois gatilhos, porque nenhum sozinho serve: 10% de um disco de 2 TB ainda sao
+        // 200 GB, e 25 GB livres num disco de 240 GB ja apertam o cache do SSD.
+        var critico = fracao < 0.05 || systemDisk.FreeGb < 15;
+        var atencao = fracao < 0.12 || systemDisk.FreeGb < 30;
+
+        if (!critico && !atencao)
+        {
+            return;
+        }
+
+        var quanto = $"{systemDisk.FreeGb:0.#} GB livres de {systemDisk.SizeGb:0} GB ({fracao:P0})";
+
+        findings.Add(new Finding(
+            Id: "hw.disk-almost-full",
+            Severity: critico ? FindingSeverity.Critical : FindingSeverity.Warning,
+            Title: $"Disco do Windows quase cheio: {quanto}",
+            Detail: systemDisk.Media == MediaKind.Ssd
+                ? "SSD cheio perde velocidade de escrita, porque o cache rapido dele depende de "
+                  + "celulas vazias. O efeito em jogo e travada curta, nao FPS medio menor - e e o "
+                  + "tipo de travada que nenhuma otimizacao de sistema resolve."
+                : "Com o disco quase cheio o Windows nao consegue trabalhar direito: arquivo de "
+                  + "paginacao sem espaco para crescer, cache de jogo descartado e gravacao mais lenta.",
+            ActionHint: "Libere espaco antes de otimizar. A aba Limpeza do painel ajuda, mas o que "
+                        + "costuma ocupar de verdade sao jogos instalados e a pasta de downloads. "
+                        + "Mire em deixar pelo menos 15% do disco livre.",
+            FixableInApp: false));
     }
 }

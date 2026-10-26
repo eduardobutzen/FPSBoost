@@ -89,13 +89,30 @@ public sealed record MemoryInfo(long TotalBytes, IReadOnlyList<MemoryModule> Mod
     };
 }
 
+/// <param name="FreeBytes">
+/// Soma do espaco livre das unidades deste disco. Zero quando nao ha letra montada ou
+/// nao deu para medir.
+/// </param>
 public sealed record DiskInfo(
     string Model,
     MediaKind Media,
     long SizeBytes,
-    IReadOnlyList<string> DriveLetters)
+    IReadOnlyList<string> DriveLetters,
+    long FreeBytes = 0)
 {
     public double SizeGb => SizeBytes / 1024d / 1024d / 1024d;
+
+    public double FreeGb => FreeBytes / 1024d / 1024d / 1024d;
+
+    /// <summary>
+    /// Fracao livre, de 0 a 1. Nulo quando o tamanho e desconhecido.
+    /// <para>
+    /// A fracao importa mais que os gigabytes soltos: SSD perde desempenho de escrita
+    /// quando sobra pouco espaco <i>proporcional</i>, porque o cache rapido dele vive
+    /// justamente nas celulas vazias.
+    /// </para>
+    /// </summary>
+    public double? FreeFraction => SizeBytes > 0 ? FreeBytes / (double)SizeBytes : null;
 }
 
 public sealed record DisplayInfo(

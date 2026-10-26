@@ -155,17 +155,53 @@ public sealed class SystemProbe
             using (drive)
             {
                 var index = ToInt(drive["Index"]);
+                var letras = ReadDriveLetters(drive);
 
                 disks.Add(new DiskInfo(
                     Model: (drive["Model"] as string)?.Trim() ?? "Disco desconhecido",
                     Media: mediaByIndex.GetValueOrDefault(index, MediaKind.Unknown),
                     SizeBytes: ToInt64(drive["Size"]),
-                    DriveLetters: ReadDriveLetters(drive)));
+                    DriveLetters: letras,
+                    FreeBytes: EspacoLivre(letras)));
             }
         }
 
         return (IReadOnlyList<DiskInfo>)disks;
     }, Array.Empty<DiskInfo>(), "discos");
+
+    /// <summary>
+    /// Espaco livre somado das unidades do disco.
+    /// <para>
+    /// Vem do <see cref="DriveInfo"/>, e nao de outra consulta WMI: aqui a pergunta e
+    /// quanto cabe para quem escreve, e e isso que o sistema de arquivos responde -
+    /// descontando cota e area reservada, que a capacidade bruta do disco ignora.
+    /// </para>
+    /// </summary>
+    private static long EspacoLivre(IReadOnlyList<string> letras)
+    {
+        var total = 0L;
+
+        foreach (var letra in letras)
+        {
+            try
+            {
+                var unidade = new DriveInfo(letra);
+
+                if (unidade.IsReady)
+                {
+                    total += unidade.AvailableFreeSpace;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Unidade sem midia, sem permissao ou removida no meio da varredura.
+                // Nao medir uma nao invalida o retrato das outras.
+                AppLog.Debug($"Nao consegui medir o espaco livre de {letra}: {ex.Message}");
+            }
+        }
+
+        return total;
+    }
 
     /// <summary>MSFT_PhysicalDisk e a fonte confiavel de SSD vs HDD (MediaType 3 = HDD, 4 = SSD).</summary>
     private static Dictionary<int, MediaKind> ReadPhysicalDiskMedia()
